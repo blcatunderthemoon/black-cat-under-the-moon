@@ -9,6 +9,12 @@
 export const MOONLIGHT_GATHERING_001_ID = 'moonlight-gathering-001';
 export const MOONLIGHT_GATHERING_001_OPS_KEY = 'moonlight_gathering_001';
 
+/**
+ * Thank-you（ack）已寄名單 → 出席人數時，先扣減呢個數（主辦／測試信唔佔公開名額）。
+ * approved = max(0, ackEmails − offset)，再 cap 喺 capacity。
+ */
+export const MOONLIGHT_GATHERING_001_ACK_ATTENDANCE_OFFSET = 2;
+
 /** Code defaults — used when ops_settings has no row / table missing. */
 export const MOONLIGHT_GATHERING_001_DEFAULTS = Object.freeze({
   title: 'Moonlight Gathering #001',

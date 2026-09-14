@@ -10,6 +10,7 @@ import { normalizeEmailForPersonKey } from './response-dedupe.js';
 import {
   loadMoonlightGathering001Config,
   saveMoonlightGathering001Config,
+  MOONLIGHT_GATHERING_001_ACK_ATTENDANCE_OFFSET,
 } from './moonlight-gathering-001.js';
 
 export const MOONLIGHT_INVITE_SENT_OPS_KEY = 'moonlight_gathering_001_invite_sent';
@@ -22,6 +23,17 @@ function normalizeEmailList(raw) {
     if (n && n.includes('@')) out.add(n);
   }
   return [...out].sort();
+}
+
+/**
+ * Map thank-you sent emails → approved guest count.
+ * Subtracts host/test offset so those seats are not shown as filled guests.
+ */
+export function approvedCountFromAckEmails(emailCount, capacity, offset = MOONLIGHT_GATHERING_001_ACK_ATTENDANCE_OFFSET) {
+  const cap = Math.max(0, Number(capacity) || 0);
+  const raw = Math.max(0, Number(emailCount) || 0);
+  const deduct = Math.max(0, Number(offset) || 0);
+  return Math.max(0, Math.min(cap, raw - deduct));
 }
 
 /**
@@ -51,8 +63,9 @@ export async function loadMoonlightOutreachSentEmails(admin, key) {
 
 /**
  * Thank-you（參加表）已寄名單 → 月曆出席人數。
- * approved = unique ack emails（上限 capacity）；seats_left = capacity − approved.
- * @returns {{ ok: true, approved: number, seats_left: number, capacity: number, skipped?: boolean } | { ok: false, error: string }}
+ * approved = max(0, unique ack emails − host/test offset)，上限 capacity；
+ * seats_left = capacity − approved.
+ * @returns {{ ok: true, approved: number, seats_left: number, capacity: number, ack_emails?: number, offset?: number, skipped?: boolean } | { ok: false, error: string }}
  */
 export async function syncMoonlight001AttendanceFromAckSent(admin) {
   if (!admin) return { ok: false, error: 'No admin client' };
@@ -60,7 +73,8 @@ export async function syncMoonlight001AttendanceFromAckSent(admin) {
     const emails = await loadMoonlightOutreachSentEmails(admin, MOONLIGHT_ACK_SENT_OPS_KEY);
     const current = await loadMoonlightGathering001Config(admin);
     const capacity = current.capacity;
-    const approved = Math.max(0, Math.min(capacity, emails.length));
+    const offset = MOONLIGHT_GATHERING_001_ACK_ATTENDANCE_OFFSET;
+    const approved = approvedCountFromAckEmails(emails.length, capacity, offset);
     const seatsLeft = Math.max(0, capacity - approved);
 
     if (current.seats_left === seatsLeft) {
@@ -69,6 +83,8 @@ export async function syncMoonlight001AttendanceFromAckSent(admin) {
         approved,
         seats_left: seatsLeft,
         capacity,
+        ack_emails: emails.length,
+        offset,
         skipped: true,
       };
     }
@@ -85,6 +101,8 @@ export async function syncMoonlight001AttendanceFromAckSent(admin) {
       approved,
       seats_left: seatsLeft,
       capacity,
+      ack_emails: emails.length,
+      offset,
     };
   } catch (err) {
     console.warn('[moonlight-outreach] attendance sync failed:', err?.message || err);
