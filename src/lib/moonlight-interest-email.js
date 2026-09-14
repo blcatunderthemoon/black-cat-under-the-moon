@@ -21,7 +21,7 @@ export function buildMoonlightInterestEmailSubject() {
 export function buildMoonlightInterestEmailHtml(opts = {}) {
   const siteUrl = String(opts.siteUrl || getSiteUrl()).replace(/\/$/, '');
   const surveyUrl = moonlightInterestSurveyUrl(siteUrl);
-  const posterUrl = `${siteUrl}/poster001.png`;
+  const posterUrl = `${siteUrl}/poster001.jpg`;
   const name = typeof opts.recipientName === 'string' ? opts.recipientName.trim() : '';
   const greeting = name
     ? `你好 <strong style="color:#ffe066;">${esc(name)}</strong>，`
@@ -34,7 +34,7 @@ export function buildMoonlightInterestEmailHtml(opts = {}) {
   <div style="text-align:center;margin-bottom:22px;">
     <div style="font-size:11px;letter-spacing:0.18em;color:#a89cc8;text-transform:uppercase;margin-bottom:8px;">Black Cat Under The Moon</div>
     <h1 style="margin:0 0 8px;font-size:22px;color:#ffe066;letter-spacing:0.04em;line-height:1.35;">Moonlight Gathering #001</h1>
-    <div style="font-size:13px;color:#a89cc8;line-height:1.7;">12 人小型聚會 · 邀請你參加</div>
+    <div style="font-size:13px;color:#a89cc8;line-height:1.7;">一班 Pure · 認真傾偈 · 輕鬆識人</div>
   </div>
 
   <div style="text-align:center;margin:0 0 20px;">
@@ -73,8 +73,12 @@ export function buildMoonlightInterestEmailHtml(opts = {}) {
         <td style="padding:4px 0;font-weight:700;">下午 2:00–5:00</td>
       </tr>
       <tr>
+        <td style="padding:4px 0;color:#8880a8;vertical-align:top;">地點</td>
+        <td style="padding:4px 0;font-weight:700;">觀塘（初定）</td>
+      </tr>
+      <tr>
         <td style="padding:4px 0;color:#8880a8;vertical-align:top;">對象 Label</td>
-        <td style="padding:4px 0;font-weight:700;color:#00e5ff;">Pure / Bi</td>
+        <td style="padding:4px 0;font-weight:700;color:#00e5ff;">Pure</td>
       </tr>
       <tr>
         <td style="padding:4px 0;color:#8880a8;vertical-align:top;">年齡範圍</td>
@@ -82,7 +86,11 @@ export function buildMoonlightInterestEmailHtml(opts = {}) {
       </tr>
       <tr>
         <td style="padding:4px 0;color:#8880a8;vertical-align:top;">人數</td>
-        <td style="padding:4px 0;font-weight:700;">12 人 · Party Room</td>
+        <td style="padding:4px 0;font-weight:700;">上限 12 人</td>
+      </tr>
+      <tr>
+        <td style="padding:4px 0;color:#8880a8;vertical-align:top;">費用</td>
+        <td style="padding:4px 0;font-weight:700;color:#ffe066;">HK$300／人（包飲品同零食）</td>
       </tr>
       <tr>
         <td style="padding:4px 0;color:#8880a8;vertical-align:top;">環節</td>
@@ -92,7 +100,7 @@ export function buildMoonlightInterestEmailHtml(opts = {}) {
   </div>
 
   <div style="font-size:14px;line-height:1.9;color:#e8e0d0;margin-bottom:22px;">
-    如果有興趣出席，可以填以下參加表，我哋會加你入 TG group。
+    如果有興趣出席，可以填以下參加表，我哋會加你入 TG group。海報亦已附件，方便轉傳。
   </div>
 
   <div style="text-align:center;margin:8px 0 24px;">
@@ -131,9 +139,11 @@ export function buildMoonlightInterestEmailText(opts = {}) {
     greeting,
     'Black Cat 一直都希望，唔止係一個配對網站，而係一個可以真正認識新朋友、建立連結嘅地方。',
     '',
-    '第一場 Moonlight Gathering：2026年9月19日（六）下午 2:00–5:00（12 人）',
+    '第一場 Moonlight Gathering：2026年9月19日（六）下午 2:00–5:00',
+    '地點：觀塘（初定）｜上限 12 人',
+    '對象：Pure｜年齡：23–34 歲',
+    '費用：HK$300／人（包飲品同零食）',
     '尋貓 Bingo、Topic Card 小組聊天、Moonlight Mail。',
-    '對象 Label：Pure / Bi｜年齡：23–34 歲',
     '',
     '如果有興趣出席，可以填以下參加表，我哋會加你入 TG group。',
     '',

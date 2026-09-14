@@ -21,7 +21,7 @@ function normalizeAddressList(value) {
   return s || undefined;
 }
 
-async function buildRawMime({ from, to, cc, bcc, subject, html, text }) {
+async function buildRawMime({ from, to, cc, bcc, subject, html, text, attachments }) {
   const streamTransport = nodemailer.createTransport({ streamTransport: true, newline: 'unix' });
   const info = await streamTransport.sendMail({
     from,
@@ -31,6 +31,7 @@ async function buildRawMime({ from, to, cc, bcc, subject, html, text }) {
     subject,
     html,
     text,
+    ...(attachments?.length ? { attachments } : {}),
   });
   const chunks = [];
   for await (const chunk of info.message) chunks.push(chunk);
@@ -62,6 +63,12 @@ async function findDraftsPath(client) {
  *   subject: string,
  *   html: string,
  *   text?: string,
+ *   attachments?: Array<{
+ *     filename: string,
+ *     content: Buffer | string,
+ *     contentType?: string,
+ *     cid?: string,
+ *   }>,
  * }} opts
  * @returns {Promise<{ ok: true, draftsPath: string } | { ok: false, error: string, hint?: string }>}
  */
@@ -81,6 +88,7 @@ export async function appendGmailDraft(opts) {
   const to = normalizeAddressList(opts.to);
   const cc = normalizeAddressList(opts.cc);
   const bcc = normalizeAddressList(opts.bcc);
+  const attachments = Array.isArray(opts.attachments) ? opts.attachments : undefined;
 
   if (!subject || !html) {
     return { ok: false, error: 'subject and html are required.' };
@@ -94,6 +102,7 @@ export async function appendGmailDraft(opts) {
     subject,
     html,
     text,
+    attachments,
   });
 
   const client = new ImapFlow({

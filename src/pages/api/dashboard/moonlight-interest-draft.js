@@ -27,6 +27,7 @@ import {
 import { getSiteUrlFromRequest } from '../../../lib/site-seo.js';
 import {
   MOONLIGHT_INVITE_SENT_OPS_KEY,
+  MOONLIGHT_ACK_SENT_OPS_KEY,
   filterCandidatesExcludingSent,
   loadMoonlightOutreachSentEmails,
   recordMoonlightOutreachSentEmails,
@@ -149,6 +150,28 @@ async function resolveRecipientsByIds(ids) {
   return { error: null, recipients: ordered, skipped };
 }
 
+async function loadMoonlightInterestEmails(admin) {
+  try {
+    const { data, error } = await fetchAllRows(() => admin
+      .from('moonlight_interest')
+      .select('email')
+      .not('email', 'is', null)
+      .neq('email', ''));
+    if (error) {
+      console.warn('[moonlight-interest-draft] moonlight_interest:', error.message);
+      return [];
+    }
+    return [...new Set(
+      (data || [])
+        .map((r) => normalizeEmail(r.email))
+        .filter((e) => e && EMAIL_RE.test(e)),
+    )];
+  } catch (err) {
+    console.warn('[moonlight-interest-draft] moonlight_interest failed:', err?.message || err);
+    return [];
+  }
+}
+
 async function loadFilteredCandidates({ identities, ageMin, ageMax }) {
   const admin = getAdminClient();
   const { data, error } = await fetchAllRows(() => {
@@ -156,7 +179,8 @@ async function loadFilteredCandidates({ identities, ageMin, ageMax }) {
       .from('responses')
       .select('id, name, email, normalized_email, identity, age')
       .not('email', 'is', null)
-      .neq('email', '');
+      .neq('email', '')
+      .or('claim_status.neq.duplicate,claim_status.is.null');
     if (identities.length) q = q.in('identity', identities);
     if (ageMin != null) q = q.gte('age', ageMin);
     if (ageMax != null) q = q.lte('age', ageMax);
@@ -203,8 +227,14 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: '無法讀取 responses。' });
     }
 
-    const sentEmails = await loadMoonlightOutreachSentEmails(admin, MOONLIGHT_INVITE_SENT_OPS_KEY);
-    const { visible, hidden } = filterCandidatesExcludingSent(candidates, sentEmails);
+    const [sentEmails, interestEmails, ackEmails] = await Promise.all([
+      loadMoonlightOutreachSentEmails(admin, MOONLIGHT_INVITE_SENT_OPS_KEY),
+      loadMoonlightInterestEmails(admin),
+      loadMoonlightOutreachSentEmails(admin, MOONLIGHT_ACK_SENT_OPS_KEY),
+    ]);
+    // Hide anyone already on the gathering form / thank-you list, plus prior invite drafts.
+    const excludeSet = [...sentEmails, ...interestEmails, ...ackEmails];
+    const { visible, hidden } = filterCandidatesExcludingSent(candidates, excludeSet);
 
     return res.status(200).json({
       success: true,
@@ -212,6 +242,8 @@ export default async function handler(req, res) {
       count: visible.length,
       hidden_already_sent: hidden,
       already_sent_total: sentEmails.length,
+      excluded_moonlight_interest: interestEmails.length,
+      excluded_ack_sent: ackEmails.length,
       candidates: visible,
       identity_options: [...IDENTITY_OPTIONS],
     });
