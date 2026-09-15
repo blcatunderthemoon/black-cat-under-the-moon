@@ -1,6 +1,6 @@
 /**
  * Admin editor for Moonlight Gathering #001 calendar card
- * (capacity, remaining seats, title, location, host, schedule copy).
+ * (capacity, remaining seats, title, location, host, schedule copy, cancel).
  */
 
 import { useCallback, useEffect, useState } from 'react';
@@ -11,11 +11,20 @@ const EMPTY = {
   capacity: 12,
   seats_left: 6,
   approved_count: 4,
+  status: 'open',
   time_range_hk: '',
   location_public: '',
   host_name: '',
   starts_at_hk: '',
 };
+
+function statusLabel(status) {
+  if (status === 'cancelled') return '已取消';
+  if (status === 'full') return '已滿額';
+  if (status === 'completed') return '已結束';
+  if (status === 'open') return '招募中';
+  return status || '—';
+}
 
 /**
  * @param {{ apiFetch: (url: string, options?: RequestInit) => Promise<Response> }} props
@@ -48,6 +57,7 @@ export default function MoonlightGathering001Editor({ apiFetch }) {
         capacity,
         seats_left: seatsLeft,
         approved_count: Math.max(0, capacity - seatsLeft),
+        status: cfg.status || data.card?.status || 'open',
         time_range_hk: cfg.time_range_hk || '',
         location_public: cfg.location_public || '',
         host_name: cfg.host_name || '',
@@ -102,6 +112,7 @@ export default function MoonlightGathering001Editor({ apiFetch }) {
           title: form.title,
           capacity: Number(form.capacity),
           seats_left: Number(form.seats_left),
+          status: form.status,
           time_range_hk: form.time_range_hk,
           location_public: form.location_public,
           host_name: form.host_name,
@@ -124,6 +135,41 @@ export default function MoonlightGathering001Editor({ apiFetch }) {
         capacity,
         seats_left: seatsLeft,
         approved_count: Math.max(0, capacity - seatsLeft),
+        status: cfg.status || data.card?.status || prev.status,
+      }));
+    } catch {
+      setError('網絡錯誤');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function setGatheringStatus(nextStatus) {
+    if (!apiFetch || saving) return;
+    if (nextStatus === 'cancelled') {
+      if (!confirm('確認取消 Moonlight Gathering #001？\n月曆會顯示「已取消」，參加表唔再接受新申請。')) {
+        return;
+      }
+    }
+    setSaving(true);
+    setError('');
+    setOkMsg('');
+    try {
+      const res = await apiFetch('/api/dashboard/moonlight-gathering-001', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || '更新狀態失敗');
+        return;
+      }
+      setOkMsg(data.message || (nextStatus === 'cancelled' ? '已標記為取消' : '已重新開放'));
+      setPreview(data.card || null);
+      setForm((prev) => ({
+        ...prev,
+        status: data.config?.status || data.card?.status || nextStatus,
       }));
     } catch {
       setError('網絡錯誤');
@@ -150,6 +196,7 @@ export default function MoonlightGathering001Editor({ apiFetch }) {
             改名額／剩餘座位／文案後會即時反映喺月光聚會月曆同 Forum「仲有 N 個位」。
             Thank you 確認信寄出／建草稿／標記已寄出後，出席人數會跟參加表已寄名單自動更新
             （計算時會先扣 2 個主辦／測試位，唔計入公開名額）。
+            標記取消後，月曆顯示「已取消」，參加表唔再接受新申請。
             首次使用請喺 Supabase 執行 <code>scripts/sql/ops-settings.sql</code>。
           </p>
         </div>
@@ -165,11 +212,39 @@ export default function MoonlightGathering001Editor({ apiFetch }) {
         <p className={styles.editorPreview}>
           預覽：<strong>{preview.approved_count}/{preview.max_participants}</strong>
           {' · '}
-          {preview.status === 'open' ? `仲有 ${preview.seats_left} 個位` : preview.status}
+          {preview.status === 'open'
+            ? `仲有 ${preview.seats_left} 個位`
+            : statusLabel(preview.status)}
           {' · '}
           {preview.tag_labels?.join(' / ')}
         </p>
       ) : null}
+
+      <div className={styles.editorStatusRow}>
+        <span className={styles.editorStatusLabel}>
+          狀態：
+          <strong>{statusLabel(form.status)}</strong>
+        </span>
+        {form.status === 'cancelled' ? (
+          <button
+            type="button"
+            className={styles.editorReopen}
+            disabled={saving}
+            onClick={() => setGatheringStatus('open')}
+          >
+            重新開放報名
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={styles.editorCancel}
+            disabled={saving}
+            onClick={() => setGatheringStatus('cancelled')}
+          >
+            取消聚會
+          </button>
+        )}
+      </div>
 
       <form className={styles.editorForm} onSubmit={onSave}>
         <label className={styles.editorField}>

@@ -19,6 +19,10 @@ import {
   PROFILE_QUESTIONS,
   isMoonlightEligibleIdentity,
 } from '../../lib/moonlight-interest-meta.js';
+import {
+  isMoonlightGathering001AcceptingApplications,
+  loadMoonlightGathering001Config,
+} from '../../lib/moonlight-gathering-001.js';
 
 const INTEREST = new Set(['interested', 'unsure', 'skip']);
 const TIME_SLOTS = new Set(['sat_afternoon', 'sat_eve', 'sun_afternoon', 'sun_eve']);
@@ -98,6 +102,18 @@ export default async function handler(req, res) {
       if (!success) {
         return res.status(429).json({ error: '傳送太頻繁，請稍後再試。' });
       }
+    }
+
+    const adminEarly = getAdminClient();
+    const gatheringCfg = await loadMoonlightGathering001Config(adminEarly);
+    if (!isMoonlightGathering001AcceptingApplications(gatheringCfg)) {
+      return res.status(403).json({
+        error: gatheringCfg.status === 'cancelled'
+          ? 'Moonlight Gathering #001 已取消，唔再接受新申請。'
+          : 'Moonlight Gathering #001 已結束，唔再接受新申請。',
+        code: 'applications_closed',
+        status: gatheringCfg.status,
+      });
     }
 
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};

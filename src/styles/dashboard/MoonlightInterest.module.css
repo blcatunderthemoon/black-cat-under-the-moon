@@ -352,6 +352,70 @@
   display: flex;
   justify-content: flex-end;
   margin-top: 4px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.editorStatusRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.editorStatusLabel {
+  font-size: 0.88rem;
+  color: var(--text-dim, #a89cc8);
+}
+
+.editorStatusLabel strong {
+  margin-left: 6px;
+  color: var(--text, #f0ebd8);
+}
+
+.editorCancel {
+  appearance: none;
+  border: 1.5px solid rgba(248, 113, 113, 0.55);
+  background: rgba(248, 113, 113, 0.12);
+  color: #fca5a5;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editorCancel:hover:not(:disabled) {
+  background: rgba(248, 113, 113, 0.22);
+  color: #fecaca;
+}
+
+.editorReopen {
+  appearance: none;
+  border: 1.5px solid rgba(74, 222, 128, 0.45);
+  background: rgba(74, 222, 128, 0.1);
+  color: #86efac;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editorReopen:hover:not(:disabled) {
+  background: rgba(74, 222, 128, 0.2);
+}
+
+.editorCancel:disabled,
+.editorReopen:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .editorSave {

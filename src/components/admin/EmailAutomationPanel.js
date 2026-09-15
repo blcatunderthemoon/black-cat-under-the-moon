@@ -102,6 +102,8 @@ export function EmailAutomationPanel() {
   const [savingDraft, setSavingDraft] = useState(false);
   const [sending, setSending]         = useState(false);
   const [sendResults, setSendResults] = useState(null);   // per-pair result map
+  /** Brief success banner after send — stay on「未發送」, list updates in place. */
+  const [sendFlash, setSendFlash] = useState(null); // { recorded, failed, at }
 
   // ── Draft-row send/delete state ───────────────────────────────────────────
   const [draftActionId, setDraftActionId] = useState(null);
@@ -110,10 +112,13 @@ export function EmailAutomationPanel() {
   // Fetch helpers
   // ─────────────────────────────────────────────────────────────────────────
 
-  const fetchPairs = useCallback(async () => {
-    setLoadingPairs(true);
-    setChecked({});
-    setSendResults(null);
+  const fetchPairs = useCallback(async ({ quiet = false } = {}) => {
+    if (!quiet) {
+      setLoadingPairs(true);
+      setChecked({});
+      setSendResults(null);
+      setSendFlash(null);
+    }
     setLoadError('');
     try {
       const params = new URLSearchParams({ mode: 'pairs', minScore: minScore || '0' });
@@ -121,9 +126,11 @@ export function EmailAutomationPanel() {
       const res  = await apiFetch(`/api/dashboard/email-automation?${params}`);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setPairs(null);
-        setPairsTotal(0);
-        setPairsSummary(null);
+        if (!quiet) {
+          setPairs(null);
+          setPairsTotal(0);
+          setPairsSummary(null);
+        }
         setLoadError(
           data.error
           || (res.status === 401 || res.status === 403
@@ -138,11 +145,13 @@ export function EmailAutomationPanel() {
       setPairsTotal(data.total || 0);
       setPairsSummary(data.summary || null);
     } catch (err) {
-      setPairs(null);
-      setPairsSummary(null);
+      if (!quiet) {
+        setPairs(null);
+        setPairsSummary(null);
+      }
       setLoadError(err?.message || '網絡錯誤，請稍後再試。');
     } finally {
-      setLoadingPairs(false);
+      if (!quiet) setLoadingPairs(false);
     }
   }, [minScore, viewMode, apiFetch]);
 
@@ -422,17 +431,39 @@ export function EmailAutomationPanel() {
 
       // Build a result map keyed by normalised pair key for inline display
       const resultMap = {};
+      let recordedCount = 0;
       for (const r of data.results || []) {
         const [a, b] = r.userAId <= r.userBId ? [r.userAId, r.userBId] : [r.userBId, r.userAId];
         resultMap[`${a}:${b}`] = r;
+        if (r.recorded) recordedCount += 1;
       }
       setSendResults(resultMap);
 
-      // Refresh data — jump to「已發送」so newly recorded pairs are visible
-      const anyRecorded = (data.results || []).some((r) => r.recorded);
-      await Promise.all([fetchPairs(), fetchDrafts()]);
-      if (anyRecorded) setSentFilter('sent');
+      // Stay on「未發送」and peel successful pairs out of the live list immediately
+      // so checkboxes / send bar remain for whatever is left — no jump to「已發送」.
+      if (recordedCount > 0) {
+        setPairs((prev) => (prev || []).map((p) => {
+          const key = pairKey(p);
+          const r = key ? resultMap[key] : null;
+          if (!r?.recorded) return p;
+          return {
+            ...p,
+            already_sent: true,
+            sent_match_id: r.sent_match_id ?? p.sent_match_id ?? true,
+            in_draft: false,
+            premium_instant_ready: false,
+          };
+        }));
+        setSentFilter('unsent');
+        setSendFlash({
+          recorded: recordedCount,
+          failed: hardFailures.length,
+          at: Date.now(),
+        });
+      }
       setChecked({});
+      // Quiet refresh so counts / quota badges catch up without blanking the table.
+      await Promise.all([fetchPairs({ quiet: true }), fetchDrafts()]);
     } finally {
       setSending(false);
     }
@@ -669,6 +700,30 @@ export function EmailAutomationPanel() {
             <span className={styles.quotaResetHint} title={MATCH_QUOTA_RESET_LABEL}>
               免費會員配額：{MATCH_QUOTA_RESET_LABEL}
             </span>
+          </div>
+        )}
+
+        {sendFlash && (
+          <div className={styles.sendFlash} role="status">
+            <span>
+              已發送 <strong>{sendFlash.recorded}</strong> 對，已從未發送清單移除
+              {sendFlash.failed > 0 ? `（${sendFlash.failed} 對未成功，仍留在清單）` : ''}。
+            </span>
+            <button
+              type="button"
+              className={styles.sendFlashLink}
+              onClick={() => setSentFilter('sent')}
+            >
+              查看已發送
+            </button>
+            <button
+              type="button"
+              className={styles.sendFlashDismiss}
+              onClick={() => setSendFlash(null)}
+              aria-label="關閉"
+            >
+              ×
+            </button>
           </div>
         )}
 

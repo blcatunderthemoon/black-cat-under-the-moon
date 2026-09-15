@@ -859,3 +859,59 @@
   color: var(--text-dim);
   line-height: 1.9;
 }
+
+/* Post-send flash — stay on unsent, confirm list updated */
+.sendFlash {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: var(--r-lg);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  background: rgba(74, 222, 128, 0.1);
+  color: #bbf7d0;
+  font-size: 13px;
+  line-height: 1.5;
+  animation: sendFlashIn 0.25s ease;
+}
+
+.sendFlash strong {
+  color: #4ade80;
+  font-variant-numeric: tabular-nums;
+}
+
+.sendFlashLink {
+  margin-left: auto;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  background: rgba(74, 222, 128, 0.12);
+  color: #86efac;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sendFlashLink:hover {
+  background: rgba(74, 222, 128, 0.22);
+  color: #bbf7d0;
+}
+
+.sendFlashDismiss {
+  padding: 0 6px;
+  border: none;
+  background: transparent;
+  color: #86efac;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.sendFlashDismiss:hover { opacity: 1; }
+
+@keyframes sendFlashIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

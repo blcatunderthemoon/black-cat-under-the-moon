@@ -28763,6 +28763,11 @@ a.moon-journey-dropdown-card__checkin--done {
   background: rgba(80, 250, 123, 0.06);
 }
 
+.mi-card--closed {
+  border-color: rgba(248, 113, 113, 0.32);
+  background: rgba(248, 113, 113, 0.06);
+}
+
 .mi-card__title {
   display: flex;
   align-items: center;

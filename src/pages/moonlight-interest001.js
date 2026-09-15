@@ -123,6 +123,9 @@ export default function MoonlightInterest001Page() {
   const [error, setError] = useState('');
   const [openScheduleId, setOpenScheduleId] = useState('');
   const [posterOpen, setPosterOpen] = useState(false);
+  const [gatheringStatus, setGatheringStatus] = useState(null); // null=loading | open|full|cancelled|completed
+
+  const applicationsClosed = gatheringStatus === 'cancelled' || gatheringStatus === 'completed';
 
   const emailFilled = Boolean(email.trim());
   const telegramFilled = Boolean(telegram.trim());
@@ -131,6 +134,21 @@ export default function MoonlightInterest001Page() {
   function setAnswer(key, value) {
     setAnswers((prev) => ({ ...prev, [key]: value }));
   }
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/gatherings/moonlight-001');
+        const data = await res.json().catch(() => ({}));
+        if (cancelled) return;
+        setGatheringStatus(data?.card?.status || 'open');
+      } catch {
+        if (!cancelled) setGatheringStatus('open');
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     if (!posterOpen) return undefined;
@@ -161,6 +179,15 @@ export default function MoonlightInterest001Page() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
+
+    if (applicationsClosed) {
+      setError(
+        gatheringStatus === 'cancelled'
+          ? 'Moonlight Gathering #001 已取消，唔再接受新申請。'
+          : 'Moonlight Gathering #001 已結束，唔再接受新申請。',
+      );
+      return;
+    }
 
     if (!email.trim()) {
       setError('請留下電郵方便聯絡。');
@@ -425,6 +452,18 @@ export default function MoonlightInterest001Page() {
               </h2>
               <p className="mi-success-copy">
                 已收到你嘅參加資料。我哋會加你入 TG group，同你確認名額同之後安排。
+              </p>
+            </section>
+          ) : applicationsClosed ? (
+            <section className="mi-card mi-card--closed" role="status">
+              <h2 className="mi-card__title">
+                <HeaderCancelIcon size={15} />
+                {gatheringStatus === 'cancelled' ? '活動已取消' : '報名已結束'}
+              </h2>
+              <p className="mi-success-copy">
+                {gatheringStatus === 'cancelled'
+                  ? 'Moonlight Gathering #001 已取消，唔再接受新申請。多謝你嘅關注，之後有新場次會再通知。'
+                  : 'Moonlight Gathering #001 報名已結束。多謝你嘅關注。'}
               </p>
             </section>
           ) : (

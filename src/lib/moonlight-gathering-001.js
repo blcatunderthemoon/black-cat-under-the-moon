@@ -21,6 +21,11 @@ export const MOONLIGHT_GATHERING_001_DEFAULTS = Object.freeze({
   capacity: 12,
   /** Remaining open seats — prefer ops_settings; this is only the cold-start fallback. */
   seats_left: 12,
+  /**
+   * Ops lifecycle: open | full | completed | cancelled
+   * `cancelled` stops public applications and shows「已取消」on the calendar.
+   */
+  status: 'open',
   starts_at: '2026-09-19T06:00:00.000Z', // 14:00 HKT
   ends_at: '2026-09-19T09:00:00.000Z', // 17:00 HKT
   starts_at_hk: '19/09/2026 (週六) 14:00',
@@ -30,6 +35,8 @@ export const MOONLIGHT_GATHERING_001_DEFAULTS = Object.freeze({
   href: '/moonlight-interest001',
   date_key: '2026-09-19',
 });
+
+const ALLOWED_STATUSES = new Set(['open', 'full', 'completed', 'cancelled']);
 
 /** @deprecated use MOONLIGHT_GATHERING_001_DEFAULTS.capacity */
 export const MOONLIGHT_GATHERING_001_CAPACITY = MOONLIGHT_GATHERING_001_DEFAULTS.capacity;
@@ -44,11 +51,20 @@ function clampInt(n, lo, hi, fallback) {
   return Math.max(lo, Math.min(hi, Math.round(v)));
 }
 
+function normalizeStatus(raw, { seatsLeft, isPast }) {
+  const s = String(raw || '').trim().toLowerCase();
+  if (ALLOWED_STATUSES.has(s)) return s;
+  if (isPast) return 'completed';
+  if (seatsLeft <= 0) return 'full';
+  return 'open';
+}
+
 /**
  * Merge stored ops JSON with code defaults; sanitize numbers.
  * @param {Record<string, unknown>|null|undefined} raw
+ * @param {{ now?: Date }} [opts]
  */
-export function normalizeMoonlightGathering001Config(raw) {
+export function normalizeMoonlightGathering001Config(raw, opts = {}) {
   const d = MOONLIGHT_GATHERING_001_DEFAULTS;
   const src = raw && typeof raw === 'object' ? raw : {};
   const capacity = clampInt(src.capacity ?? src.max_participants, 1, 100, d.capacity);
@@ -59,12 +75,18 @@ export function normalizeMoonlightGathering001Config(raw) {
   }
   seatsLeft = Math.max(0, Math.min(capacity, seatsLeft));
 
+  const endsAt = String(src.ends_at || d.ends_at);
+  const now = opts.now instanceof Date ? opts.now : new Date();
+  const isPast = now.getTime() > new Date(endsAt).getTime();
+  const status = normalizeStatus(src.status, { seatsLeft, isPast });
+
   return {
     title: String(src.title || d.title).trim() || d.title,
     capacity,
     seats_left: seatsLeft,
+    status,
     starts_at: String(src.starts_at || d.starts_at),
-    ends_at: String(src.ends_at || d.ends_at),
+    ends_at: endsAt,
     starts_at_hk: String(src.starts_at_hk || d.starts_at_hk).trim() || d.starts_at_hk,
     time_range_hk: String(src.time_range_hk || d.time_range_hk).trim() || d.time_range_hk,
     location_public: String(src.location_public || d.location_public).trim() || d.location_public,
@@ -78,21 +100,36 @@ export function capacityTagLabel(capacity) {
   return `${capacity} 人局`;
 }
 
+/** True when the public participation form may accept new applications. */
+export function isMoonlightGathering001AcceptingApplications(config) {
+  const cfg = config && typeof config === 'object'
+    ? config
+    : normalizeMoonlightGathering001Config(null);
+  return cfg.status === 'open' || cfg.status === 'full';
+}
+
 /**
  * @param {Date} [now]
  * @param {ReturnType<typeof normalizeMoonlightGathering001Config>|null} [config]
  */
 export function buildMoonlightGathering001Card(now = new Date(), config = null) {
-  const cfg = config || normalizeMoonlightGathering001Config(null);
+  const cfg = config || normalizeMoonlightGathering001Config(null, { now });
   const max = cfg.capacity;
   const seatsLeft = cfg.seats_left;
   const approved = Math.max(0, max - seatsLeft);
   const isPast = now.getTime() > new Date(cfg.ends_at).getTime();
 
+  let status = cfg.status;
+  if (status !== 'cancelled') {
+    if (isPast) status = 'completed';
+    else if (seatsLeft <= 0) status = 'full';
+    else status = 'open';
+  }
+
   return {
     id: MOONLIGHT_GATHERING_001_ID,
     title: cfg.title,
-    status: isPast ? 'completed' : (seatsLeft <= 0 ? 'full' : 'open'),
+    status,
     is_online: false,
     max_participants: max,
     approved_count: approved,
@@ -110,6 +147,7 @@ export function buildMoonlightGathering001Card(now = new Date(), config = null) 
     href: cfg.href,
     featured: true,
     featured_label: '官方',
+    applications_closed: status === 'cancelled' || status === 'completed',
   };
 }
 
@@ -199,6 +237,9 @@ export function withFeaturedMoonlightGatherings(
 /** Compact teaser for Forum「社群活動」tile (sync defaults; prefer live card when fetched). */
 export function getForumMoonlightGatheringTeaser(now = new Date(), card = null) {
   const c = card || buildMoonlightGathering001Card(now);
+  if (c.status === 'cancelled') {
+    return { href: '/gatherings', hint: '已取消', featured: false };
+  }
   if (c.status === 'completed') {
     return { href: '/gatherings', hint: '約人出沒', featured: false };
   }
