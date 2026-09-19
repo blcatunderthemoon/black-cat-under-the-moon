@@ -42,10 +42,26 @@
 <link rel="stylesheet" href="css/mobile-webview-scroll.css?v=20260726stickyhdr">
 <link rel="stylesheet" href="css/welcome-atmosphere.css?v=20260808officialpin">
 <link rel="stylesheet" href="css/home-carousel.css?v=20260726fullhdr">
+<link rel="stylesheet" href="css/site-pause.css?v=20260919pause">
 <script src="/js/posthog-page-context.js" defer></script>
 <script src="/js/posthog-init.js" defer></script>
 </head>
-<body data-analytics-surface="static" data-analytics-page="home">
+<body data-analytics-surface="static" data-analytics-page="home" class="site-paused">
+
+<!--
+  Site pause overlay — existing landing markup below is unchanged.
+  To restore the normal homepage: remove class "site-paused" from <body>
+  and delete this #site-pause-overlay block (and optionally the site-pause.css link).
+-->
+<div id="site-pause-overlay" role="dialog" aria-modal="true" aria-labelledby="site-pause-title" aria-describedby="site-pause-desc">
+  <div class="site-pause__panel">
+    <img class="site-pause__logo" src="BlackCatPixLogo.png" alt="" width="88" height="88" decoding="async">
+    <p class="site-pause__brand">Black Cat Under The Moon</p>
+    <hr class="site-pause__rule" aria-hidden="true">
+    <h1 id="site-pause-title" class="site-pause__message">感謝大家一直支持</h1>
+    <p id="site-pause-desc" class="site-pause__sub">此網站暫停營運</p>
+  </div>
+</div>
 
 <!-- Unified home top bar: auth (right) -->
 <div class="mode-top-bar mode-top-bar--index">

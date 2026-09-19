@@ -1,0 +1,101 @@
+/**
+ * Site pause overlay — covers the homepage without removing existing content.
+ * Toggle: remove body.site-paused + #site-pause-overlay (or this stylesheet link)
+ * to restore the normal landing page.
+ */
+
+body.site-paused {
+  overflow: hidden !important;
+}
+
+body.site-paused > :not(#site-pause-overlay) {
+  pointer-events: none !important;
+}
+
+#site-pause-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(ellipse at 50% 28%, rgba(124, 92, 252, 0.22) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 100%, rgba(0, 229, 255, 0.08) 0%, transparent 45%),
+    rgba(7, 6, 14, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #f0ebd8;
+  text-align: center;
+  pointer-events: auto;
+}
+
+.site-pause__panel {
+  max-width: 420px;
+  width: 100%;
+}
+
+.site-pause__logo {
+  display: block;
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 20px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 0 18px rgba(189, 147, 249, 0.35));
+}
+
+.site-pause__brand {
+  margin: 0 0 28px;
+  font-family: 'Press Start 2P', 'Zpix', monospace;
+  font-size: 11px;
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+  color: #bd93f9;
+  text-shadow: 0 0 12px rgba(189, 147, 249, 0.35);
+}
+
+.site-pause__message {
+  margin: 0 0 12px;
+  font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.55;
+  color: #ffe066;
+  letter-spacing: 0.04em;
+}
+
+.site-pause__sub {
+  margin: 0;
+  font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.7;
+  color: #a89cc8;
+  letter-spacing: 0.02em;
+}
+
+.site-pause__rule {
+  width: 48px;
+  height: 1px;
+  margin: 22px auto;
+  background: linear-gradient(90deg, transparent, rgba(189, 147, 249, 0.55), transparent);
+  border: 0;
+}
+
+@media (max-width: 480px) {
+  .site-pause__logo {
+    width: 72px;
+    height: 72px;
+  }
+
+  .site-pause__message {
+    font-size: 1.15rem;
+  }
+
+  .site-pause__sub {
+    font-size: 0.9rem;
+  }
+}
