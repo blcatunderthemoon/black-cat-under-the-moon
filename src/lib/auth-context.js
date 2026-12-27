@@ -262,8 +262,11 @@ export function AuthProvider({ children }) {
     }
 
     let res;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
     try {
       res = await fetch('/api/auth/login', {
+        signal: controller.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -271,8 +274,10 @@ export function AuthProvider({ children }) {
     } catch {
       return {
         data: { session: null, user: null },
-        error: { message: '無法連線，請稍後再試。', status: 0, code: 'NETWORK_ERROR' },
+        error: { message: controller.signal.aborted ? '登入等候時間過長，請再試。' : '無法連線，請稍後再試。', status: 0, code: 'NETWORK_ERROR' },
       };
+    } finally {
+      clearTimeout(timeout);
     }
 
     const payload = await res.json().catch(() => ({}));

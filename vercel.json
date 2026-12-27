@@ -4,6 +4,7 @@
   "buildCommand": "npm run build",
   "devCommand": "npm run dev",
   "crons": [
+    {"path":"/api/eros/cleanup","schedule":"15 2 * * *"},
     {
       "path": "/api/cron/forum-hit-topics",
       "schedule": "0 1 * * *"

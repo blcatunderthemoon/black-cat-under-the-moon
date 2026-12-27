@@ -1,7 +1,7 @@
 /**
  * POST /api/auth/init-profile
  * Creates a profile for the logged-in user if one does not already exist.
- * Called explicitly from the login page after a successful sign-in.
+ * Password login now initializes profiles before returning the session.
  *
  * Returns { profile, created: boolean }
  */

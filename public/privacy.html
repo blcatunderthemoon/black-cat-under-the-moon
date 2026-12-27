@@ -1,226 +1,143 @@
-﻿<!DOCTYPE html>
-<html lang="zh-TW">
+<!doctype html>
+<html lang="zh-HK">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="description" content="Black Cat Under The Moon 私隱政策 — 了解我們如何收集、使用與保護你的個人資料，以及平台的責任限制。">
-  <meta name="robots" content="index, follow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="了解月下配對如何使用問卷、保護對話，以及如何撤回報名、退出配對或提出資料要求。">
   <link rel="canonical" href="https://www.blackcatunderthemoon.com/privacy.html">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>私隱政策 · Black Cat Under The Moon</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20260725cat11">
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/auth-nav.css?v=20260726catglow">
-  <link rel="stylesheet" href="css/mobile-webview-scroll.css?v=20260726stickyhdr">
-  <link rel="stylesheet" href="css/legal-ui-icons.css?v=20260725icons">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { --bg:#050914; --card:#0b0d22; --border:#1d2055; --pink:#ff6b9d; --cyan:#00e5ff; --yellow:#ffe066; --cream:#f0ebd8; --purple-l:#bd93f9; --dim:#7a7590; --font-main:'M PLUS Rounded 1c','Noto Sans TC',sans-serif; --font-px:'Press Start 2P',monospace; }
-    html, body { min-height: 100vh; background: var(--bg); color: var(--cream); font-family: var(--font-main); line-height: 1.85; }
-    .page { max-width: 720px; margin: 0 auto; padding: 0 1.5rem 5rem; }
-    .section { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.6rem 1.8rem; margin-bottom: 1.2rem; }
-    .section-title { font-size: .78rem; font-weight: 700; color: var(--purple-l); margin-bottom: .9rem; display: flex; align-items: center; gap: .5rem; }
-    .section-body { font-size: .88rem; } .section-body p { margin-bottom: .7rem; } .section-body ul { padding-left: 1.4rem; margin-bottom: .7rem; }
-    .section-body li { margin-bottom: .35rem; }
-    .highlight { color: var(--yellow); font-weight: 700; }
-    .danger { color: var(--pink); font-weight: 700; }
-    .legal-footer { text-align: center; font-size: .72rem; color: var(--dim); margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid rgba(124,92,252,.15); line-height: 2; }
-    .legal-footer a { color: var(--purple-l); text-decoration: none; } .legal-footer a:hover { text-decoration: underline; }
-    .en { display: none; } body.lang-en .zh { display: none; } body.lang-en span.en, body.lang-en div.en { display: inline; } body.lang-en div.en { display: block; }
-    .lang-btn.mode-header-chip--lang { border: 1px solid rgba(189, 147, 249, 0.38); }
-    a { color: var(--purple-l); }
+    @font-face{font-family:Zpix;src:url('/js/zpix.woff2') format('woff2');font-display:swap}
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(#1e1230,#07060e 35rem);color:#e2daef;font:16px/1.8 system-ui,sans-serif}
+    main,header,footer{width:min(100%,720px);margin:auto;padding:0 max(20px,env(safe-area-inset-left)) 0 max(20px,env(safe-area-inset-right))}
+    header{display:flex;align-items:center;justify-content:space-between;padding-top:max(12px,env(safe-area-inset-top))}
+    a,button{color:#e5c7ff;text-underline-offset:4px;overflow-wrap:anywhere}
+    button,header a{display:inline-flex;align-items:center;min-height:44px}
+    button{font:inherit;border:1px solid #806893;border-radius:12px;padding:0 16px;background:#251932;cursor:pointer}
+    h1,h2,strong{color:#f2e8cc}
+    h1{font:normal 32px/1.5 Zpix,system-ui;margin:8px 0}
+    h2{font-size:1.18rem;line-height:1.5;margin:0 0 12px;color:#efbad0}
+    section{border-top:1px solid #42344e;padding:22px 0}
+    p{margin:0 0 12px}
+    p:last-child{margin-bottom:0}
+    .brand,footer{text-align:center;color:#c1b4d1;font-size:.9rem}
+    .brand{margin:12px 0 24px}
+    img{display:block;margin:auto;image-rendering:pixelated}
+    aside{background:#251a36;border:1px solid #59416b;border-radius:16px;padding:18px;margin-bottom:24px}
+    footer{padding-bottom:max(32px,env(safe-area-inset-bottom))}
   </style>
 </head>
 <body>
-  <div class="mode-top-bar mode-top-bar--legal">
-    <div class="mode-top-bar__row">
-      <a href="index.html" class="home-back-btn mode-header-chip"><span class="home-back-btn__icon" aria-hidden="true">⌂</span><span class="home-back-btn__label"><span class="zh">主頁</span><span class="en">Home</span></span></a>
-      <span class="mode-top-bar__center mode-top-bar__mode-tag"><span class="zh">私隱政策</span><span class="en">Privacy</span></span>
-      <div class="mode-top-bar__nav-slot">
-        <button type="button" class="lang-btn mode-header-chip mode-header-chip--lang" onclick="toggleLang()"><span class="zh">EN</span><span class="en">中文</span></button>
-      </div>
+  <header><a href="/" id="home">← 返回主頁</a><button id="language" lang="en" type="button">English</button></header>
+  <main>
+    <div class="brand">
+      <img src="/BlackCatPixLogo.png" alt="" width="78" height="78">
+      Black Cat Under The Moon
+      <h1 id="heading">私隱政策</h1>
+      <time datetime="2026-12-27" id="updated">最後更新：2026 年 12 月 27 日</time>
     </div>
-  </div>
-  <div class="page">
-
-    <div class="section">
-      <div class="section-title"><span class="ui-ico ui-ico--clipboard" aria-hidden="true"></span><span class="zh">概述與同意</span><span class="en">Overview & Consent</span></div>
-      <div class="section-body zh">
-        <p>本私隱政策說明 Black Cat Under The Moon（「本平台」「我們」）如何收集、使用、儲存、披露與處理個人資料。本平台主要為香港社群而設，並以香港法律為準。</p>
-        <p>使用本平台（包括瀏覽、註冊、登入、填寫問卷、發佈內容、參加聚會、許願、訂閱或聯絡我們），即表示你已閱讀並同意本政策及<a href="tos.html">使用條款</a>。若不同意，請立即停止使用。</p>
-        <p class="danger">重要：本政策旨在說明資料慣例與責任範圍，並不構成對絕對安全、零事故或特定結果的保證。法律強制規定不可免除或限制的責任，不受本政策影響。</p>
-      </div>
-      <div class="section-body en">
-        <p>This Privacy Policy explains how Black Cat Under The Moon ("the Platform", "we") collects, uses, stores, discloses and processes personal data. The Platform is primarily intended for the Hong Kong community and is governed by Hong Kong law.</p>
-        <p>By using the Platform (including browsing, registering, logging in, submitting questionnaires, posting content, joining gatherings, making wishes, subscribing, or contacting us), you confirm that you have read and agree to this Policy and the <a href="tos.html">Terms of Use</a>. If you do not agree, please stop using the Platform immediately.</p>
-        <p class="danger">Important: This Policy describes our data practices and the limits of our responsibility. It does not guarantee absolute security, zero incidents, or any particular outcome. Liability that cannot be excluded or limited under applicable law remains unaffected.</p>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title"><span class="ui-ico ui-ico--lock" aria-hidden="true"></span><span class="zh">我們收集什麼</span><span class="en">What We Collect</span></div>
-      <div class="section-body zh">
-        <p>視乎你使用的功能，我們可能收集包括但不限於：</p>
-        <ul>
-          <li><span class="highlight">帳號與聯絡資料</span>：電郵、顯示名稱、自我介紹、通知偏好、密碼相關憑證（由身份驗證服務處理）。</li>
-          <li><span class="highlight">問卷／契合度評估數據</span>：你自願提交的答案、暱稱、年齡、Instagram／Telegram 等聯絡方式（用於共鳴分析與連線）。</li>
-          <li><span class="highlight">用戶內容</span>：漂流瓶與回聲、論壇帖文／留言／投票、Mirror Card、收件箱訊息、月光心願、聚會資料（含你提供的聯絡與場地資訊）、交換相照片、意見箱內容等。</li>
-          <li><span class="highlight">遊戲與訂閱資料</span>：月光旅程／貓咪相關進度、Moonlight Passport 訂閱狀態；付款由 PayPal 或其他人手核對流程處理，我們一般<span class="highlight">不儲存完整支付卡號碼</span>。</li>
-          <li><span class="highlight">技術與安全資料</span>：IP 地址、裝置／瀏覽器資訊、Cookies 或類似技術、存取日誌、濫用防護與速率限制紀錄。保留期視營運與安全需要而定，未必固定為特定時數。</li>
-          <li><span class="highlight">分析資料</span>：可能使用第三方分析工具（例如頁面瀏覽、功能使用統計）以改善服務；該等工具可能自行設定 Cookies 或識別碼。</li>
-        </ul>
-        <p>你提交的資料由你自行決定內容。<span class="highlight">請勿提交你無權分享、或不想被其他用戶或管理員看見的敏感資料。</span></p>
-      </div>
-      <div class="section-body en">
-        <p>Depending on the features you use, we may collect (including without limitation):</p>
-        <ul>
-          <li><span class="highlight">Account & contact data</span>: email, display name, bio, notification preferences, and authentication credentials (handled by our identity provider).</li>
-          <li><span class="highlight">Questionnaire / Compatibility Assessment Data</span>: voluntarily submitted answers, nickname, age, Instagram/Telegram or similar handles (for resonance analysis and connections).</li>
-          <li><span class="highlight">User content</span>: drift bottles and echoes, forum posts/comments/polls, Mirror Cards, inbox messages, moonlight wishes, gathering details (including contact and venue information you provide), photo-exchange images, contact-form messages, and similar content.</li>
-          <li><span class="highlight">Gameplay & subscription data</span>: Moon Journey / cat-related progress, Moonlight Passport status. Payments are processed via PayPal or manual verification flows; we generally <span class="highlight">do not store full payment card numbers</span>.</li>
-          <li><span class="highlight">Technical & security data</span>: IP address, device/browser information, cookies or similar technologies, access logs, and abuse-prevention / rate-limit records. Retention depends on operational and security needs and is not guaranteed to be a fixed short window.</li>
-          <li><span class="highlight">Analytics data</span>: we may use third-party analytics (e.g. page views, feature usage) to improve the service; those tools may set their own cookies or identifiers.</li>
-        </ul>
-        <p>You choose what you submit. <span class="highlight">Do not submit information you are not entitled to share, or sensitive information you do not want other users or administrators to see.</span></p>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title"><span class="ui-ico ui-ico--pin" aria-hidden="true"></span><span class="zh">我們如何使用</span><span class="en">How We Use Data</span></div>
-      <div class="section-body zh">
-        <ul>
-          <li>提供、維護、改善與除錯平台功能（帳號、漂流瓶、問卷、Mirror、論壇、收件箱、聚會、心願、貓咪遊戲、會員等）。</li>
-          <li>進行共鳴分析、連線通知，以及你選擇接收的電郵／站內通知。</li>
-          <li>處理訂閱、人手核對付款、客戶支援與意見回覆。</li>
-          <li>防止濫用、詐騙、垃圾訊息、違規內容；處理檢舉、執行條款、保護用戶與平台安全。</li>
-          <li>遵守適用法律、監管要求，或回應合法請求。</li>
-          <li>在合理必要範圍內，製作去識別化或匯總統計（用於營運分析）。</li>
-        </ul>
-        <p>我們<span class="highlight">不會</span>為廣告行銷目的向無關第三方出售、出租或交易你的個人資料。</p>
-      </div>
-      <div class="section-body en">
-        <ul>
-          <li>Provide, maintain, improve and debug Platform features (accounts, bottles, questionnaires, Mirror, forum, inbox, gatherings, wishes, cat game, membership, etc.).</li>
-          <li>Run resonance analysis, connection notices, and emails / in-app notices you opt into.</li>
-          <li>Process subscriptions, manual payment verification, support and feedback.</li>
-          <li>Prevent abuse, fraud, spam and policy violations; handle reports; enforce terms; protect users and the Platform.</li>
-          <li>Comply with applicable law, regulatory requirements, or lawful requests.</li>
-          <li>Create de-identified or aggregated statistics where reasonably necessary for operations.</li>
-        </ul>
-        <p>We <span class="highlight">do not</span> sell, rent or trade your personal data to unrelated third parties for advertising.</p>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title"><span class="ui-ico ui-ico--share" aria-hidden="true"></span><span class="zh">何時會披露資料</span><span class="en">When We Disclose Data</span></div>
-      <div class="section-body zh">
-        <p>在下列情況下，我們可能披露個人資料（於法律允許範圍內）：</p>
-        <ul>
-          <li><span class="highlight">你明確同意或主動公開</span>：例如公開帖文、公開心願、已發佈的 Mirror Card、聚會公開資訊。</li>
-          <li><span class="highlight">功能必要披露</span>：連線成功時，按你同意的範圍向對方提供問卷中的聯絡與相關資料（詳見<a href="tos.html">使用條款</a>）；聚會主辦／已批准參加者可能看到必要的聯絡或私人場地資訊；交換相雙方可見對方上傳的相片（約七日）。</li>
-          <li><span class="highlight">服務供應商</span>：例如雲端託管、資料庫、電郵、身分驗證、付款、內容防護、分析等處理者，僅可在提供服務所需範圍內處理資料，並受合約或同等安排約束（在可行情況下）。</li>
-          <li><span class="highlight">法律與安全</span>：為遵守法律、法院命令、執法要求；調查詐騙／濫用；保護人身安全、權利或財產；處理緊急情況。</li>
-          <li><span class="highlight">業務變更</span>：若發生合併、重組、資產轉讓等，資料可能作為業務資產一部分轉移；我們會在合理可行範圍內要求承接方繼續提供相若保護。</li>
-        </ul>
-        <p class="danger">你與其他用戶之間的私下互動、線下見面、或對方如何進一步使用你自願分享的資料，本平台概不負責。請自行評估風險並保護私隱。</p>
-      </div>
-      <div class="section-body en">
-        <p>We may disclose personal data (to the extent permitted by law) when:</p>
-        <ul>
-          <li><span class="highlight">You consent or publish it</span>: e.g. public posts, public wishes, published Mirror Cards, public gathering details.</li>
-          <li><span class="highlight">Feature-necessary disclosure</span>: on a successful connection, contact and related questionnaire data may be shared with the other party as you agreed (see <a href="tos.html">Terms</a>); gathering hosts / approved attendees may see necessary contact or private venue details; photo-exchange parties may view uploaded photos (about seven days).</li>
-          <li><span class="highlight">Service providers</span>: e.g. hosting, database, email, authentication, payments, abuse prevention, analytics processors, only as needed to provide the service and subject to contracts or equivalent arrangements where practicable.</li>
-          <li><span class="highlight">Legal & safety</span>: to comply with law, court orders or law-enforcement requests; investigate fraud/abuse; protect safety, rights or property; or handle emergencies.</li>
-          <li><span class="highlight">Business changes</span>: in a merger, restructuring or asset transfer, data may transfer as part of the business; we will seek comparable protection from the successor where reasonably practicable.</li>
-        </ul>
-        <p class="danger">We are not responsible for private interactions between users, offline meetings, or how another person further uses information you voluntarily share. Assess risks yourself and protect your privacy.</p>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title"><span class="ui-ico ui-ico--warn" aria-hidden="true"></span><span class="zh">安全、風險與免責</span><span class="en">Security, Risk & Disclaimers</span></div>
-      <div class="section-body zh">
-        <ul>
-          <li>我們採取合理的技術與組織措施保護資料，但<span class="highlight">無法保證絕對安全</span>。互聯網傳輸與儲存均存在固有風險（包括未授權存取、遺失、損毀、攔截或濫用）。</li>
-          <li>在法律允許的最大範圍內，對於因駭客攻擊、系統故障、第三方服務中斷、不可抗力、或其他非我們蓄意或嚴重疏忽造成的資料外洩、損毀、延誤或不準確，<span class="highlight">我們不承擔責任</span>。</li>
-          <li>心理測驗、共鳴分析、家族標籤、遊戲獎勵等結果<span class="highlight">僅供娛樂／自我探索參考</span>，不構成醫療、心理、法律、配對成功或安全保證。</li>
-          <li>用戶內容由用戶負責。我們可能但不保證會審查所有內容；對用戶發佈、轉發或分享的資料，我們不承擔責任。</li>
-          <li>第三方網站、App、付款或社群連結有其本身的私隱政策；你離開本平台後的行為與資料處理，我們不負責。</li>
-        </ul>
-        <p>在法律允許的最大範圍內，本平台及營運者就本政策或資料處理所產生或相關的任何間接、附帶、特殊、懲罰性或衍生損害（包括利潤、商譽、資料或機會損失），<span class="highlight">概不負責</span>；直接損害的責任總額（如依法仍須承擔）以你在索償前十二個月內就相關付費服務實際支付予本平台的金額為上限（若無付費則為零），惟法律禁止限制者除外。</p>
-      </div>
-      <div class="section-body en">
-        <ul>
-          <li>We apply reasonable technical and organisational measures, but <span class="highlight">cannot guarantee absolute security</span>. Internet transmission and storage carry inherent risks (including unauthorised access, loss, corruption, interception or misuse).</li>
-          <li>To the maximum extent permitted by law, we are <span class="highlight">not liable</span> for data breaches, loss, delay or inaccuracy caused by hacking, system failure, third-party outages, force majeure, or events other than our wilful misconduct or gross negligence.</li>
-          <li>Quiz results, resonance analysis, family labels, game rewards and similar outputs are <span class="highlight">for entertainment / self-exploration only</span> and are not medical, psychological, legal, matching-success or safety guarantees.</li>
-          <li>Users are responsible for their content. We may, but do not guarantee that we will, review all content; we are not responsible for information posted, forwarded or shared by users.</li>
-          <li>Third-party sites, apps, payment or social links have their own privacy policies; we are not responsible for your activity or their processing after you leave the Platform.</li>
-        </ul>
-        <p>To the maximum extent permitted by law, the Platform and its operators are not liable for any indirect, incidental, special, punitive or consequential damages (including loss of profits, goodwill, data or opportunity) arising from or related to this Policy or data processing. Where direct damages remain legally recoverable, our aggregate liability is capped at the amount you actually paid us for the relevant paid services in the twelve months before the claim (or zero if unpaid), except where such limitation is prohibited by law.</p>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title"><span class="ui-ico ui-ico--refresh" aria-hidden="true"></span><span class="zh">保存、跨境與未成年</span><span class="en">Retention, Transfers & Minors</span></div>
-      <div class="section-body zh">
-        <ul>
-          <li><span class="highlight">保存</span>：我們在提供服務、處理爭議、執行條款、防濫用及遵守法律所需期間內保留資料；其後可能刪除、匿名化或封存。刪除請求可能因備份、法律義務或正當利益而延遲或無法完全清除所有副本。</li>
-          <li><span class="highlight">跨境傳輸</span>：服務供應商伺服器可能位於香港以外。你使用本平台即理解並同意資料可能被傳輸至及於該等地區處理；我們會在合理可行範圍內要求相若保障，但不保證與香港法律完全等同。</li>
-          <li><span class="highlight">年齡</span>：本平台不針對兒童。若你未達所在地可同意處理個人資料的法定年齡，請勿使用；監護人發現兒童資料被提交，請聯絡我們以便合理處理。</li>
-        </ul>
-      </div>
-      <div class="section-body en">
-        <ul>
-          <li><span class="highlight">Retention</span>: we keep data as needed to provide the service, handle disputes, enforce terms, prevent abuse and comply with law; afterwards we may delete, anonymise or archive it. Deletion requests may be delayed or incomplete due to backups, legal duties or legitimate interests.</li>
-          <li><span class="highlight">Cross-border transfers</span>: provider servers may be outside Hong Kong. By using the Platform you understand and agree that data may be transferred to and processed in such places; we seek comparable safeguards where reasonably practicable, without guaranteeing identical protection to Hong Kong law.</li>
-          <li><span class="highlight">Age</span>: the Platform is not directed at children. If you are below the age at which you may consent to personal-data processing in your jurisdiction, do not use it. Guardians who find a child’s data submitted may contact us for reasonable handling.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title"><span class="ui-ico ui-ico--scales" aria-hidden="true"></span><span class="zh">法律依據與你的權利</span><span class="en">Legal Basis & Your Rights</span></div>
-      <div class="section-body zh">
-        <p>本平台根據香港適用法律運營，包括《個人資料（私隱）條例》（PDPO）。我們處理個人資料的依據可能包括：履行合約／提供你要求的服務、你的同意、合法利益（如安全與防濫用），以及遵守法律義務。</p>
-        <p>你有權要求刪除你的個人資料。請電郵至 <a href="mailto:blcatunderthemoon@gmail.com">blcatunderthemoon@gmail.com</a> 提出申請，並提供足夠資訊以核實身份。處理刪除申請需要時間（通常可能需要數個工作天或更長，視核實、備份與相關系統而定）；我們會在合理可行範圍內盡快處理，惟不保證即時完成，亦可能因法律義務或正當營運需要而無法完全清除所有副本。</p>
-        <p>撤回同意（例如連線用途）可能影響你繼續使用部分功能；撤回前已合法完成的處理不受影響。</p>
-      </div>
-      <div class="section-body en">
-        <p>The Platform operates under applicable Hong Kong law, including the Personal Data (Privacy) Ordinance (PDPO). Bases for processing may include performing a contract / providing services you request, your consent, legitimate interests (such as security and abuse prevention), and legal obligations.</p>
-        <p>You may request deletion of your personal data by emailing <a href="mailto:blcatunderthemoon@gmail.com">blcatunderthemoon@gmail.com</a>, with enough information for us to verify your identity. Handling a deletion request takes time (often several business days or longer, depending on verification, backups and related systems); we will process it as soon as reasonably practicable, but do not guarantee immediate completion, and some copies may remain where required by law or legitimate operational needs.</p>
-        <p>Withdrawing consent (e.g. for connection uses) may affect access to some features; processing already lawfully completed before withdrawal is unaffected.</p>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title"><span class="ui-ico ui-ico--gem" aria-hidden="true"></span><span class="zh">政策更新與管轄</span><span class="en">Updates & Governing Law</span></div>
-      <div class="section-body zh">
-        <p>我們可不時更新本政策。更新後會於本頁標示「最後更新」日期；重大變更時，我們可能（但不保證）以站內通知或電郵提示。繼續使用即視為接受更新後的政策。</p>
-        <p>本政策受中華人民共和國香港特別行政區法律管轄。如有爭議，在法律允許範圍內，雙方同意受香港法院非專屬管轄。</p>
-        <p>本政策中英文版本如有歧義，<span class="highlight">以中文版本為準</span>（僅就香港用戶及香港法適用範圍而言）。</p>
-      </div>
-      <div class="section-body en">
-        <p>We may update this Policy from time to time. The “Last updated” date on this page will change; for material changes we may (but do not guarantee to) provide in-app or email notice. Continued use constitutes acceptance of the updated Policy.</p>
-        <p>This Policy is governed by the laws of the Hong Kong Special Administrative Region of the People’s Republic of China. Subject to mandatory law, the parties submit to the non-exclusive jurisdiction of the Hong Kong courts.</p>
-        <p>If the Chinese and English versions conflict, the <span class="highlight">Chinese version prevails</span> for Hong Kong users and matters governed by Hong Kong law.</p>
-      </div>
-    </div>
-
-    <div class="legal-footer">
-      <p>
-        <a href="about.html"><span class="zh">關於我們</span><span class="en">About</span></a> ·
-        <a href="contact.html"><span class="zh">聯絡我們</span><span class="en">Contact</span></a> ·
-        <a href="tos.html"><span class="zh">使用條款</span><span class="en">Terms</span></a> ·
-        <a href="refund.html"><span class="zh">退款與取消</span><span class="en">Refund Policy</span></a>
-      </p>
-      <p><span class="zh">最後更新：2026年7月</span><span class="en">Last updated: July 2026</span> · Black Cat Under The Moon</p>
-    </div>
-  </div>
+    <article id="zh" lang="zh-HK">
+      <aside>
+        <p><strong>只有你今期主動提交嘅問卷，先會用嚟配對。</strong>你可以用舊帳戶登入，我哋唔會自動帶入以前嘅問卷答案或聯絡資料。</p>
+        <p>配對對象睇唔到你嘅電郵、完整問卷或配對分數。雙方都接受邀請後，先可以傾偈同睇到按你哋喜好準備嘅話題。</p>
+      </aside>
+      <section>
+        <h2>對方會知道啲咩？</h2>
+        <p>對方會知道配對結果，亦會喺雙方接受後睇到你傳送嘅訊息。話題卡可能提到共同興趣、相處節奏或生活喜好，例如你哋都鍾意睇戲。對方有機會從中推斷你部分答案。你可以跳過問題，或者改寫後先發送。</p>
+        <p>話題卡只根據問卷生成，唔會分析你哋嘅對話。年齡及身份偏好由參加者自行填寫，配對成功唔代表平台已核實對方嘅真實身份或年齡。</p>
+      </section>
+      <section>
+        <h2>聊天點樣處理？會保存幾耐？</h2>
+        <p>為咗讓大家留喺站內交流，系統會自動檢查訊息有冇電話、社交平台名稱、帳號或外部連結。被攔截嘅內容唔會寫入對話紀錄。請勿傳送敏感資料，對方可能自行截圖或複製訊息。</p>
+        <p>訊息會經伺服器處理及儲存，方便即時送達同斷線後補讀。<strong>對話並非端對端加密。</strong>一般配對管理頁唔會展示訊息內容，但有資料庫權限嘅人員技術上可以存取。</p>
+        <p>每段對話最多保留最近 <strong>1,000 條</strong>訊息。由最後一條成功傳送嘅新訊息起計，連續 <strong>14 日</strong>冇新訊息，系統就會清除該段對話紀錄。每次有新訊息都會重新計時。</p>
+      </section>
+      <section>
+        <h2>我可以撤回報名或退出嗎？</h2>
+        <p>可以。配對前喺主頁撳「撤回報名」，系統會移除你今期嘅問卷。收到邀請後可以拒絕；已接受亦可以隨時退出，毋須對方同意。</p>
+        <p>任何一方拒絕或退出，系統就會關閉雙方聊天室、清除站內對話同接受紀錄，並移除退出者今期嘅問卷。呢個操作無法收回已寄出嘅電郵，亦無法刪除對方自行保存嘅副本。</p>
+        <p>退出唔會刪除帳戶、另一方嘅問卷、配對雙方嘅帳戶識別碼及配對紀錄、結束標記或寄件狀態。呢啲資料唔適用於上述 14 日清除安排。</p>
+      </section>
+      <section>
+        <h2>我哋收集咩資料，點樣使用？</h2>
+        <p><strong>帳戶及登入。</strong>註冊時提供嘅暱稱、電郵同登入憑證用嚟建立帳戶、確認登入同重設密碼。網站會喺裝置保存登入狀態；如勾選「記住帳號」，瀏覽器亦會保存你嘅電郵。系統可能處理 IP 地址、登入嘗試同連線紀錄，用嚟防止濫用及排查故障。</p>
+        <p><strong>問卷及邀請。</strong>月下配對只供年滿 18 歲並符合當期年齡要求嘅人參加。報名屬自願，必填資料包括年齡、身份及配對偏好、生活習慣、溝通方式同關係期望。欠缺必填資料就無法安排配對。今期問卷唔要求社交平台帳號、相片或身份證明文件。</p>
+        <p>我哋會記錄帳戶識別碼、報名時間、期數、問卷版本及答案，按雙方條件同內部評分安排一對一配對。只有配對成功先會收到邀請電郵。系統會記錄邀請寄送狀態、接受時間同配對狀態，用作避免重複寄信、控制聊天室存取及防止已結束嘅配對重新開啟。</p>
+        <p>帳戶、未撤回嘅問卷、配對及寄件紀錄目前未設統一自動刪除期限。我哋只會喺提供服務、處理查詢、保障帳戶安全或履行法律責任所需期間保留資料。你可以按下方方法提出刪除要求。</p>
+      </section>
+      <section>
+        <h2>邊啲服務會處理資料？</h2>
+        <p>我哋使用 Cloudflare Turnstile 防止自動報名、Supabase 處理帳戶、登入及私人相片儲存、Upstash Redis 儲存問卷、配對同訊息、Vercel 運行網站及處理連線，以及 Google 郵件服務寄送配對通知。部分頁面會從 Google Fonts 載入字型。服務供應商可能喺香港以外處理資料。</p>
+        <p>自願自拍只供指定管理員核對即時動作，同分時優先，唔會俾對方睇，亦唔代表身份或年齡已核實。核對、取消或鎖定名單時安排刪除，未核對相片 24 小時後停止查閱，由排程清理，失敗會重試。</p>
+        <p>換相要另交相片。單方上載最多等七日，雙方確認上載後互相可見最多七日，退出即停止查閱。系統會安排刪相，但無法阻止截圖。封鎖會記錄雙方帳戶以避免再配對。舉報原因同你主動選取嘅訊息會交管理員處理，保存 30 日。</p>
+        <p>雙方自願同意先會記錄研究事件時間同回訪評分，包括回覆、活躍日、話題使用、換相同退出，唔包括訊息原文或相片。由首次記錄起最多保存 90 日，可於聊天室撤回並刪除該對研究紀錄，唔影響聊天。今期配對頁同聊天室冇啟用 PostHog 工作階段錄影。如日後需要將可識別你嘅資料用於另行研究，我哋會先說明用途、保存安排及參與選擇，並按需要取得同意。</p>
+      </section>
+      <section id="contact">
+        <h2>查閱、更正或刪除資料</h2>
+        <p>請用登記電郵聯絡 Black Cat Under The Moon 私隱聯絡人，說明想查閱、更正或刪除邊部分資料，包括舊帳戶或過往問卷。我哋可能需要核實帳戶持有人身份。請勿寄出密碼、驗證碼或身份證副本。</p>
+        <a href="mailto:blcatunderthemoon@gmail.com">blcatunderthemoon@gmail.com</a>
+      </section>
+    </article>
+    <article id="en" lang="en" hidden>
+      <aside>
+        <p><strong>We match you using only the questionnaire you submit for this round.</strong> You can sign in with an existing account. We do not import old questionnaire answers or social contact details into matching.</p>
+        <p>Your match cannot see your email, full questionnaire or compatibility score. Chat and personalised conversation starters become available only after you both accept.</p>
+      </aside>
+      <section>
+        <h2>What can my match see?</h2>
+        <p>Your match sees the pairing result and, once you both accept, the messages you send. Conversation cards can reveal shared interests, routines or preferences, such as a shared love of films. Your match may infer some of your answers. You can skip a prompt or edit it before sending.</p>
+        <p>Prompts use questionnaire answers only. We do not analyse chats to generate them. Age and identity preferences are self-reported. A match does not mean we have verified someone's identity or age.</p>
+      </section>
+      <section>
+        <h2>How are messages handled?</h2>
+        <p>To keep conversations on the site, automatic checks look for phone numbers, social platform names, handles and external links. Blocked messages are not saved in chat history. Avoid sharing sensitive details. Your match could copy messages or take screenshots.</p>
+        <p>Our servers process and store messages for delivery and recovery after a disconnection. <strong>Chats are not end-to-end encrypted.</strong> Messages are not displayed on the regular matching dashboard, but people with database privileges can technically access them.</p>
+        <p>Each chat stores up to the latest <strong>1,000 messages</strong>. The chat history expires after <strong>14 consecutive days</strong> without a new message. Each successful new message restarts the timer for the entire chat.</p>
+      </section>
+      <section>
+        <h2>Can I withdraw or leave?</h2>
+        <p>Before matching, withdraw on the home page to remove your questionnaire for this round. You can decline an invitation or leave after accepting at any time without the other person's permission.</p>
+        <p>If either person declines or leaves, the room closes for both people. We clear the chat history and acceptance records and remove the withdrawing person's questionnaire for this round. We cannot recall delivered emails or erase copies someone made outside the site.</p>
+        <p>Leaving does not delete your account, the other person's questionnaire, the pairing record, the closure marker or email delivery status. The 14-day chat expiry does not cover these records.</p>
+      </section>
+      <section>
+        <h2>What do we collect and why?</h2>
+        <p><strong>Account and sign-in.</strong> We use your nickname, email and sign-in credentials to create your account, authenticate you and reset your password. Your device stores session data. If you select “Remember account”, your browser also saves your email. We may process IP addresses, login attempts and connection logs to prevent abuse and troubleshoot problems.</p>
+        <p><strong>Questionnaire and invitation.</strong> You must be at least 18 and within the age range for the current round. Participation is voluntary. We need your age, identity and matching preferences, lifestyle, communication style and relationship expectations to match you. We do not request social handles, photos or identity documents in this questionnaire.</p>
+        <p>We record your account ID, submission time, round, questionnaire version and answers. We compare mutual preferences and use internal scores for one-to-one matching. Only matched participants receive an invitation email. We record delivery status, acceptance times and match status to prevent duplicate emails, control chat access and keep ended matches closed.</p>
+        <p>Accounts, questionnaires that have not been withdrawn, pairings and delivery records have no common automatic deletion deadline. We retain data only as needed to provide the service, handle enquiries, protect accounts or meet legal obligations. You may request deletion below.</p>
+      </section>
+      <section>
+        <h2>Which services process data?</h2>
+        <p>Cloudflare Turnstile checks for automated submissions. Supabase handles accounts, sign-in and private photo storage. Upstash Redis stores questionnaires, pairings and messages. Vercel runs the site and processes connections. Google email services deliver match invitations. Some pages load fonts from Google Fonts. Providers may process data outside Hong Kong.</p>
+        <p>Optional challenge selfies are reviewed by designated admins for tie-breaking only. They are never shown to matches and do not verify identity or age. Deletion is requested on review, cancellation or batch confirmation. Pending photos become inaccessible after 24 hours. Scheduled cleanup retries failed deletions.</p>
+        <p>Exchange photos are separate. A single upload waits up to seven days. When both agree and upload, photos are visible for up to seven days. Leaving ends access and triggers deletion. Screenshots cannot be prevented. Blocks record both accounts to avoid repeat matches. Admins receive the report reason and only the message you select as evidence for 30 days.</p>
+        <p>Only if both opt in, we store event times and survey ratings for up to 90 days from the first event, including replies, active days, prompt use, exchange and exit. Research excludes messages and photos. Withdraw in chat to delete the pair’s study record without ending chat. PostHog session recording is disabled on the matching and chat pages for this round. Before using identifiable information for a separate study, we will explain its purpose, retention and participation choices and seek consent where required.</p>
+      </section>
+      <section>
+        <h2>Access, correction or deletion</h2>
+        <p>Email the Black Cat Under The Moon privacy contact from your registered address. Specify which data you want to access, correct or delete, including older accounts or questionnaires. We may need to verify account ownership. Do not send passwords, verification codes or copies of identity documents.</p>
+        <a href="mailto:blcatunderthemoon@gmail.com">blcatunderthemoon@gmail.com</a>
+      </section>
+    </article>
+  </main>
+  <footer>Black Cat Under The Moon</footer>
   <script>
-    function toggleLang() { document.body.classList.toggle('lang-en'); }
+    const byId = id => document.getElementById(id);
+    byId('language').addEventListener('click', () => {
+      const english = byId('en').hidden;
+      byId('en').hidden = !english;
+      byId('zh').hidden = english;
+      document.documentElement.lang = english ? 'en' : 'zh-HK';
+      byId('language').lang = english ? 'zh-HK' : 'en';
+      byId('language').textContent = english ? '繁體中文' : 'English';
+      byId('home').textContent = english ? '← Home' : '← 返回主頁';
+      byId('heading').textContent = english ? 'Privacy Policy' : '私隱政策';
+      byId('updated').textContent = english ? 'Last updated: 27 December 2026' : '最後更新：2026 年 12 月 27 日';
+      document.title = byId('heading').textContent + ' · Black Cat Under The Moon';
+    });
   </script>
-  <script src="/js/mobile-document-scroll.js"></script>
-  <script src="js/me-cache.js?v=20260706name"></script>
-  <script src="js/auth-nav.js?v=20260729nopresence"></script>
 </body>
 </html>

@@ -1,0 +1,155 @@
+import { questions } from './eros-questions.js';
+import { selectPairs } from './eros-pairing.js';
+import { Redis } from '@upstash/redis';
+import { initial, validRules } from './eros-rules.js';
+
+// One atomic operation for rule changes and admission, including concurrent last-seat requests.
+const script = `
+local key = KEYS[1]
+local saved = redis.call('HGET', key, 'rules')
+local defaults = cjson.decode(ARGV[1])
+local rules = saved and cjson.decode(saved) or defaults
+rules.minAge = rules.minAge or defaults.minAge
+rules.maxAge = rules.maxAge or defaults.maxAge
+rules.applications = rules.applications or defaults.applications
+rules.minScore = rules.minScore or defaults.minScore
+rules.closeAt = rules.closeAt or 0
+local batch = redis.call('HGET',key,'batch')
+local pairs = batch and cjson.decode(batch) or {}
+if rules.selfie==nil then rules.selfie=false end
+rules.activeDays=rules.activeDays or math.min(4,rules.days)
+rules.extension=rules.extension or 3
+rules.inviteHours=rules.inviteHours or 24
+local count = redis.call('HLEN',key) - (saved and 1 or 0) - (batch and 1 or 0)
+local member = 'user:' .. ARGV[3]
+local joined = redis.call('HEXISTS',key,member) == 1
+local problem = nil
+if batch and ARGV[2] ~= 'read' and ARGV[2] ~= 'leave' then
+  problem = '今輪已完成配對'
+elseif ARGV[2] == 'save' then
+  local nextRules = cjson.decode(ARGV[4])
+  if nextRules.revision ~= rules.revision then problem = '設定已更新，請重新載入'
+  elseif nextRules.applications>0 and nextRules.applications < count then problem = '上限低過已報名人數'
+  elseif count > 0 and (nextRules.selfie~=rules.selfie or nextRules.activeDays~=rules.activeDays or nextRules.extension~=rules.extension or nextRules.inviteHours~=rules.inviteHours or nextRules.minScore ~= rules.minScore or nextRules.minAge ~= rules.minAge or nextRules.maxAge ~= rules.maxAge or nextRules.days ~= rules.days or nextRules.reveal ~= rules.reveal or nextRules.prompts ~= rules.prompts or nextRules.title ~= rules.title) then
+    problem = '已有參加者，今期只可改名額或暫停招募'
+  else
+    nextRules.revision = rules.revision + 1
+    rules = nextRules
+    redis.call('HSET',key,'rules',cjson.encode(rules))
+  end
+elseif ARGV[2] == 'join' and not joined then
+  local age = tonumber(ARGV[6])
+  if not rules.open or (rules.closeAt>0 and tonumber(ARGV[5])>=rules.closeAt) then problem = '今輪問卷已截止，多謝你嘅支持。'
+  elseif rules.applications>0 and count>=rules.applications then problem = '今輪問卷已額滿。'
+  elseif rules.revision ~= tonumber(ARGV[4]) then problem = '規則已更新，請重新載入'
+  elseif not age or age % 1 ~= 0 or age < rules.minAge or age > rules.maxAge then
+    problem = '你填寫嘅年齡唔符合今輪招募範圍'
+  else
+    redis.call('HSET',key,member,ARGV[7])
+    count = count + 1
+    joined = true
+  end
+elseif ARGV[2] == 'leave' and joined then
+  local entry=cjson.decode(redis.call('HGET',key,member))
+  if type(entry)=='table' and entry.check and entry.check.path then redis.call('ZADD',key..':garbage',0,entry.check.path) end
+  redis.call('HDEL',key,member)
+  count = count - 1
+  joined = false
+end
+local matched,previousPair = false,false
+for _,pair in ipairs(pairs) do
+  if pair[1]==member or pair[2]==member then
+    previousPair=true
+    matched=redis.call('HEXISTS',key,pair[1])==1 and redis.call('HEXISTS',key,pair[2])==1
+  end
+end
+return cjson.encode({rules=rules,count=count,joined=joined,error=problem,matched=matched,previousPair=previousPair,finalized=batch~=false,pairCount=#pairs})
+`;
+
+const round='001';
+const source='moon-questionnaire';
+const version=2;
+export const roundKey = () => 'eros:' + (process.env.VERCEL_ENV || 'local') + ':' + round;
+
+// Older submissions from this same round predate the explicit source tag.
+export function currentAnswers(record) {
+  if(!record || !Number.isSafeInteger(record.at)) return null;
+  const tagged=['round','source','version'].some(k=>Object.hasOwn(record,k));
+  if(tagged && (record.round!==round || record.source!==source || record.version!==version)) return null;
+  const a=record.answers;
+  if(!Number.isInteger(a?.age) || !Array.isArray(a.ideal_age_gap) || a.ideal_age_gap.length!==2 ||
+    !a.ideal_age_gap.every(Number.isInteger) || a.ideal_age_gap[0]>a.ideal_age_gap[1]) return null;
+  for(const [k,[,choices]] of Object.entries(questions)){
+    if(!tagged && ['chat_window','opener','comfort'].includes(k) && !(k in a)) continue;
+    if(!choices.includes(a[k])) return null;
+  }
+  return a;
+}
+
+export async function applicationStats(){
+  const key=roundKey();
+  const rows=await Redis.fromEnv().hgetall(key) || {};
+  const records=Object.entries(rows).filter(([k])=>k.startsWith('user:'));
+  const complete=records.filter(([,r])=>currentAnswers(r)).length;
+  return {round, environment:process.env.VERCEL_ENV || 'local',complete,excluded:records.length-complete};
+}
+export async function experiment(action = 'read', id = '', input, age, answers, research=false) {
+  const key=roundKey();
+  const data = await Redis.fromEnv().eval(script, [key],
+    [JSON.stringify(initial), action, id, JSON.stringify(input ?? null), Date.now(), age ?? "", JSON.stringify({round,source,version,answers,research,at:Date.now()})]);
+  if (!validRules(data.rules)) throw Error('Invalid experiment');
+  return data;
+}
+
+// Compare the whole closed pool before committing: a withdrawal invalidates the preview.
+const commit = `
+local key = KEYS[1]
+local snapshot = cjson.decode(ARGV[1])
+local current = redis.call('HGETALL',key)
+if #current ~= #snapshot then return 0 end
+for i=1,#snapshot,2 do
+  if redis.call('HGET',key,snapshot[i]) ~= snapshot[i+1] then return 0 end
+end
+if redis.call('HEXISTS',key,'batch')==1 then return 0 end
+for i=1,#snapshot,2 do
+  if snapshot[i]:sub(1,5)=='user:' then
+    local row=cjson.decode(snapshot[i+1])
+    if type(row)=='table' and row.check then
+      if row.check.path then redis.call('ZADD',key..':garbage',0,row.check.path) end
+      row.check=nil
+      redis.call('HSET',key,snapshot[i],cjson.encode(row))
+    end
+  end
+end
+redis.call('SET',key..':locked',ARGV[3])
+return redis.call('HSETNX',key,'batch',ARGV[2])
+`;
+
+export async function batchMatch(revision, confirmation) {
+  const db=Redis.fromEnv(), key=roundKey();
+  const state=await experiment();
+  if(state.rules.open || state.finalized || revision!==state.rules.revision)
+    return {error:'請先停止招募、儲存設定並重新載入'};
+  const raw=await db.eval("return cjson.encode(redis.call('HGETALL',KEYS[1]))",[key],[]);
+  if(!Array.isArray(raw) || !raw.length) return {error:'未有報名'};
+  const snapshot={},entries={},verified=new Set();
+  for(let i=0;i<raw.length;i+=2) snapshot[raw[i]]=raw[i+1];
+  if(snapshot.batch || !snapshot.rules || JSON.parse(snapshot.rules).revision!==revision)
+    return {error:'設定已更新，請重新載入'};
+  for(const [id,value] of Object.entries(snapshot)){
+    if(id.startsWith('user:')) {
+      const row=JSON.parse(value);
+      const answers=currentAnswers(row);
+      if(state.rules.selfie && row?.check?.status==='verified') verified.add(id);
+      if(answers) entries[id]=answers;
+    }
+  }
+  const blocked=new Set(await db.smembers(key+':blocked'));
+  const pairs=selectPairs(entries,state.rules,verified,blocked);
+  const {createHash}=await import('node:crypto');
+  const stamp=createHash('sha256').update(JSON.stringify(Object.entries(snapshot).sort(([a],[b])=>a.localeCompare(b)))).digest('hex');
+  if(!confirmation) return {preview:pairs.length,eligible:Object.keys(entries).length,stamp};
+  if(!pairs.length || stamp!==confirmation || !await db.eval(commit,[key],[JSON.stringify(raw),JSON.stringify(pairs),Date.now()]))
+    return {error:'名單已改變或未有合適配對，請重新預覽'};
+  return experiment();
+}

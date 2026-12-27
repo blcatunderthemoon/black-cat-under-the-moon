@@ -3,6 +3,7 @@
  * Returns whether an email is available for signup.
  */
 
+import {blockedEmail,emailWarning} from '../../../lib/email-domain.cjs';
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
 import { validateEmail } from '../../../lib/auth-credentials-policy.js';
@@ -35,6 +36,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: emailCheck.error });
     }
 
+    if (blockedEmail(emailCheck.value)) return res.status(400).json({error:emailWarning});
     const registered = await isEmailRegistered(emailCheck.value);
     return res.status(200).json({ available: !registered });
   } catch (err) {

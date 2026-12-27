@@ -21,6 +21,7 @@ function resolveDevWebpackCacheDir() {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: { NEXT_PUBLIC_CLASSIC_MODE: process.env.SITE_MODE === 'classic' ? '1' : '0' },
   // Local dev only: keep cache under node_modules (less OneDrive corruption than
   // repo-root .next), while staying inside the project so module resolution works.
   // Production / Vercel must use the default `.next` so routes-manifest.json is found.
@@ -29,7 +30,7 @@ const nextConfig = {
     : {}),
   async redirects() {
     return [
-      { source: '/', destination: '/index.html', permanent: false },
+
       { source: '/forum.html', destination: '/forum', permanent: false },
       { source: '/login.html', destination: '/login', permanent: false },
       { source: '/signup.html', destination: '/signup', permanent: false },
@@ -71,6 +72,7 @@ const nextConfig = {
           { key: 'Content-Security-Policy', value: csp },
         ],
       },
+      { source: '/', headers: [{ key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=()' }] },
       {
         source: '/:file(.*\\.(?:png|jpg|jpeg|webp|gif|svg|ico))',
         headers: corsImageHeaders,

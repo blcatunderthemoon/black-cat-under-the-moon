@@ -4,6 +4,7 @@ import styles from '../../styles/dashboard/Sidebar.module.css';
 import { FORUM_DASHBOARD_NAV_ITEMS } from './ForumDashboardNav.js';
 
 const MAIN_NAV_ITEMS = [
+  { href: '/dashboard/eros', icon: '◇', label: 'Eros 實驗設定' },
   { href: '/dashboard', icon: '◉', label: '總覽' },
   { href: '/dashboard/questionnaire-stats', icon: '◫', label: '問卷統計' },
   { href: '/dashboard/moonlight-interest', icon: '☽', label: 'Moonlight 參加表' },

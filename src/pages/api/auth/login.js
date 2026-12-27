@@ -7,6 +7,7 @@
  * Locked: 423 { error, code: 'ACCOUNT_LOCKED', lockout_until, retry_after_seconds }
  */
 
+import { ensureProfile, getAdminClient } from '../../../lib/server-auth.js';
 import { createClient } from '@supabase/supabase-js';
 import {
   createRateLimiter,
@@ -130,9 +131,25 @@ export default async function handler(req, res) {
       });
     }
 
-    await clearLoginLockout(email);
-
     const session = data.session;
+    // Check account status before releasing a session, alongside lockout reset.
+    const [lookup] = await Promise.all([
+      getAdminClient().from('profiles').select('status').eq('id', session.user.id).maybeSingle(),
+      clearLoginLockout(email),
+    ]);
+    if (lookup.error) throw lookup.error;
+    const profile = lookup.data || await ensureProfile(session.user);
+    if (!profile || ['suspended', 'deleted'].includes(profile.status)) {
+      return res.status(403).json({ error: '此帳號已被停用，請聯繫客服。', code: 'ACCOUNT_DISABLED' });
+    }
+    if (!lookup.data) {
+      try {
+        const { ensureUserCat } = await import('../../../lib/my-cat-server.js');
+        await ensureUserCat(getAdminClient(), session.user.id);
+      } catch {
+        // /api/my-cat can provision the default kitten on first visit.
+      }
+    }
     return res.status(200).json({
       access_token: session.access_token,
       refresh_token: session.refresh_token,

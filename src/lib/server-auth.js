@@ -97,7 +97,7 @@ export async function requireUser(req) {
   const admin = getAdminClient();
   const { data, error } = await admin.auth.getUser(token);
 
-  if (error || !data?.user) {
+  if (error || !data?.user || Date.parse(data.user.banned_until) > Date.now()) {
     const err = new Error('Invalid or expired token');
     err.status = 401;
     throw err;

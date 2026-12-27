@@ -198,7 +198,7 @@ export default function App({ Component, pageProps }) {
         <link rel="preload" href="/js/zpix.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </Head>
       <MobileKeyboardGuard />
-      {!isDashboard && !isAuthPage && <PostHogAnalytics />}
+      {!isDashboard && !isAuthPage && process.env.NEXT_PUBLIC_CLASSIC_MODE === '1' && <PostHogAnalytics />}
       {!isDashboard && (
         <Script src="/js/mobile-document-scroll.js?v=20260710a" strategy="afterInteractive" />
       )}

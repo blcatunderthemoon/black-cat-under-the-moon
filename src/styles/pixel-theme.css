@@ -527,6 +527,34 @@
   background: rgba(255, 224, 102, 0.06);
 }
 
+.pixel-card--login .login-submit:disabled {
+  opacity: 1;
+  cursor: progress;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  background: linear-gradient(110deg, #6345cd, #425dbb);
+  transform: none;
+}
+.login-submit [role="status"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+}
+.login-submit[aria-busy="true"] [role="status"]::before {
+  content: "";
+  width: .8em;
+  height: .8em;
+  border-radius: 50%;
+  border: 2px solid #ffffff55;
+  border-top-color: currentColor;
+  animation: login-orbit .8s linear infinite;
+}
+@keyframes login-orbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .login-submit[aria-busy="true"] [role="status"]::before { display: none; }
+}
+
 .pixel-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -1033,6 +1061,27 @@
 .pixel-auth-password-wrap .pixel-input {
   width: 100%;
 }
+
+.login-password-field { position: relative; }
+.pixel-card--login .login-password-field #login-password { padding-right: 50px; }
+#login-password::-ms-reveal { display: none; }
+.login-password-field button {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #b8acd9;
+  cursor: pointer;
+}
+.login-password-field button:hover { color: #eee6ff; }
+.login-password-field button:focus-visible { outline: 2px solid #ae93ff; }
 
 .pixel-auth-password-footer {
   display: flex;

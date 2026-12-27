@@ -93,3 +93,12 @@ supabase/migrations/
 # Unreachable static pages (not in public/)
 promo-card.html
 src/pages/api/match.js
+!src/pages/dashboard/eros.js
+!src/pages/api/dashboard/eros.js
+
+!scripts/eros-test-pair.cjs
+!scripts/moon-email-sql.cjs
+!scripts/moon-audit.cjs
+!scripts/match-age-summary.mjs
+!src/pages/api/dashboard/eros-invites.js
+!src/pages/api/dashboard/moon.js

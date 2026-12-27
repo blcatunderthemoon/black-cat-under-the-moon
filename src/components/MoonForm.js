@@ -1,0 +1,59 @@
+import {useState} from 'react';
+import {questions} from '../lib/eros-questions';
+import {HumanCheck} from './MoonVerification';
+import s from '../styles/Eros.module.css';
+
+const groups=[
+  ['你想認識邊個？','identity','ideal_identity'],
+  ['你想點樣相處？','relationship_goal','time_commitment','love_languages','daily_love_ritual','security_needs'],
+  ['你嘅日常','social_energy','weekend_mode','interests','travel_mode'],
+  ['兩個人嘅生活','communication_style','expense_splitting','living_together','decision_making','deal_breakers'],
+  ['點樣打開話題？','chat_window','opener','comfort'],
+  ['確認你嘅選擇']
+];
+const ages=[['age','你嘅年齡'],['youngest','接受對方最細幾歲？'],['oldest','接受對方最大幾歲？']];
+export default function MoonForm({rules:r,onSubmit,busy,cancel}){
+  const [step,go]=useState(0),[answers,save]=useState({}),[research,agree]=useState(false);
+  const [challenge,verify]=useState(''),[attempt,bump]=useState(0);
+  const last=step===groups.length-1;
+  const update=(name,value)=>save({...answers,[name]:value});
+  function move(n){
+    go(n);
+    window.scrollTo(0,0);
+  }
+  async function next(e){
+    e.preventDefault();
+    if(!last) return move(step+1);
+    const {age,youngest,oldest,...choices}=answers;
+    await onSubmit('POST',{age:+age,answers:{...choices,youngest:+youngest,oldest:+oldest},research,challenge});
+    verify('');bump(n=>n+1);
+  }
+  return <form className={s.wizard} onSubmit={next}>
+    <small>月下配對　{step+1} / {groups.length}</small>
+    <progress value={step+1} max={groups.length}/>
+    <fieldset key={step} disabled={busy}>
+      <legend>{groups[step][0]}</legend>
+      {step===0 && ages.map(([key,label])=><label key={key} className={s.age}>{label}
+        <input required type="number" min={key==='age'?r.minAge:key==='oldest'?Number(answers.youngest)||18:18}
+          max={key==='age'?r.maxAge:120} inputMode="numeric" value={answers[key]??''} onChange={e=>update(key,e.target.value)}/>
+      </label>)}
+      {groups[step].slice(1).map(k=><label key={k} className={s.question}>{questions[k][0]}
+        <select required value={answers[k]||''} onChange={e=>update(k,e.target.value)}>
+          <option value="" disabled>請選擇</option>
+          {questions[k][1].map(item=><option key={item}>{item}</option>)}
+        </select>
+      </label>)}
+      {last && <>
+        <p>你 {answers.age} 歲，想認識 {answers.youngest}–{answers.oldest} 歲嘅朋友。每人最多一位，報名唔保證配對。</p>
+        <details><summary>核對全部答案</summary>{Object.entries(questions).map(([k,[q]])=><p key={k}>{q}<br/><strong>{answers[k]}</strong></p>)}</details>
+        {r.selfie && <p>交表後可以自願自拍核對，同分時優先。唔自拍亦可參加。</p>}
+        <p><a className={s.policyLink} href="/privacy.html" target="_blank" rel="noopener">私隱政策及資料用途</a></p>
+        <label><input type="checkbox" required/> 我確認年齡屬實，同意儲存帳戶識別碼、報名時間及答案作今期配對、寄發邀請及生成雙方可見嘅話題。可隨時退出。</label>
+        <label><input type="checkbox" checked={research} onChange={e=>agree(e.target.checked)}/> 自願參與研究。雙方同意先統計交流進度、話題使用、換相、退出及回訪，唔分析訊息內容。最多保存 90 日，可撤回，唔影響配對。</label>
+        <HumanCheck key={attempt} onToken={verify}/>
+      </>}
+      <nav><button type="button" className={s.leave} onClick={()=>step?move(step-1):cancel()}>返回</button>
+        <button disabled={last && !!process.env.NEXT_PUBLIC_CF_TURNSTILE_SITE_KEY && !challenge}>{last?'提交問卷':'下一步 →'}</button></nav>
+    </fieldset>
+  </form>;
+}

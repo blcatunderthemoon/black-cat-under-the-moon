@@ -15,11 +15,29 @@
  * rejected in the handler via resolveModerationActor / requireUser.
  */
 
-import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server.js';
 import { getDashboardSecret } from './lib/dashboard-secret.js';
 
 export function middleware(request) {
   const { pathname } = request.nextUrl;
+
+  if (!pathname.startsWith('/api/dashboard/')) {
+    if (process.env.SITE_MODE === 'classic') {
+      if (pathname === '/privacy.html') return NextResponse.rewrite(new URL('/privacy-classic.html',request.url));
+      if (pathname.startsWith('/api/eros/') && pathname!=='/api/eros/cleanup') return new NextResponse(null, { status: 404 });
+      return NextResponse.next();
+    }
+    if (pathname === '/api/cron/forum-hit-topics') return new NextResponse(null,{status:204});
+    if (pathname.startsWith('/api/')) {
+      if (/^\/api\/(eros|auth|me|profile|turnstile|contact)(\/|$)/.test(pathname)
+        || /^\/api\/billing\/(webhook|status|create-portal-session)$/.test(pathname)) return NextResponse.next();
+      return NextResponse.json({ error: '此功能暫停開放' }, { status: 404 });
+    }
+    if (pathname === '/' || /^\/(dashboard|auth|login|signup|forgot-password|account)(\/|$)/.test(pathname)
+      || pathname === '/privacy.html' || /\.(png|jpe?g|gif|webp|svg|ico|woff2?|ttf|js|css|webmanifest)$/i.test(pathname)
+      || pathname === '/robots.txt') return NextResponse.next();
+    return NextResponse.redirect(new URL('/', request.url), 307);
+  }
 
   if (pathname === '/api/dashboard/ping') {
     return NextResponse.next();
@@ -50,5 +68,5 @@ export function middleware(request) {
 }
 
 export const config = {
-  matcher: '/api/dashboard/:path*',
+  matcher: '/((?!_next/static|_next/image).*)',
 };

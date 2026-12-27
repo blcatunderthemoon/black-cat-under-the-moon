@@ -4,7 +4,7 @@ export const DEFAULT_POST_AUTH_PATH = '/index.html';
 /** Resolve a safe post-login destination from the ?redirect= query param. */
 export function resolvePostAuthDestination(redirect) {
   const raw = typeof redirect === 'string' ? redirect.trim() : '';
-  if (raw && raw.startsWith('/') && !raw.startsWith('//')) return raw;
+  if (raw && raw.startsWith('/') && !raw.startsWith('//') && !/[\\\u0000-\u001f]/.test(raw)) return raw;
   return DEFAULT_POST_AUTH_PATH;
 }
 
@@ -21,5 +21,9 @@ export function navigateAfterAuth(router, dest) {
   }
   router.replace(dest).then(() => {
     window.scrollTo(0, 0);
-  }).catch(() => {});
+  }).catch((error) => {
+    if (!error?.cancelled && new URL(dest, window.location.href).origin === window.location.origin) {
+      window.location.replace(dest);
+    }
+  });
 }
