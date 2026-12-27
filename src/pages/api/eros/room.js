@@ -54,7 +54,7 @@ function stream(res,ctx,verify) {
 
 export default async function handler(req,res){
   res.setHeader('Cache-Control','private, no-store, no-transform');
-  const allowed=['extend','note','undo','decline','choice','survey','report','block','withdrawStudy','photo'];
+  const allowed=['daily','compare','extend','note','undo','decline','choice','survey','report','block','withdrawStudy','photo'];
   const action=req.method==='PATCH' && allowed.includes(req.body?.action)?req.body.action:
     {GET:req.query.photo==='1'?'download':'read',PUT:'accept',POST:'send',DELETE:'leave'}[req.method];
   if(!action) return res.status(405).end();
@@ -73,12 +73,18 @@ export default async function handler(req,res){
     if(action==='accept' && req.body?.pledge!==true) return invalid();
     if(action==='note' && (text.length>160 || containsContact(text))) return invalid();
     if(action==='report' && (!['騷擾','冒認','詐騙','不當內容','其他'].includes(text)||!/^\d{0,12}$/.test(id))) return invalid();
+    if(action==='daily' && (!/^\d{1,8}$/.test(id)||!text||text.length>160||containsContact(text)))
+      return res.status(400).json({error:'請填寫 1 至 160 字，避免提及 IG 或 Telegram。'});
+    if(action==='compare' && !['yes','no'].includes(text))return invalid();
     if(action==='choice' && !['yes','later'].includes(text)) return invalid();
     if(action==='survey' && (!['third','before','after'].includes(id)||!/^([1-5]{3}|skip)$/.test(text))) return invalid();
     const after=Number(req.query.after || 0);
-    if(!Number.isSafeInteger(after)||after<0) return res.status(400).end();
+    const before=Number(req.query.before ?? 0);
+    if(!Number.isSafeInteger(after)||after<0) return invalid();
+    if(req.query.before!==undefined && (action!=='read'||req.query.stream||req.query.after!==undefined||
+      !Number.isSafeInteger(before)||before<1))return invalid();
     if(action==='send'){
-      if(!text||text.length>500||containsContact(text)) return res.status(422).json({error:'請勿提及社交平台或留下聯絡資料。'});
+      if(!text||text.length>500||containsContact(text)) return res.status(422).json({error:'請勿提及 IG 或 Telegram。'});
       if(typeof id!=='string'||!/^[a-f0-9-]{36}$/i.test(id)) return res.status(400).json({error:'訊息編號無效'});
     }
     if(action==='read' && req.query.stream==='1') return await stream(res,ctx,verify);
@@ -88,7 +94,7 @@ export default async function handler(req,res){
       if(!check.journey?.eligible || check.journey.declined || check.journey.revealed) return invalid();
       id=await uploadPhoto(req.body.image,'reveal');
     }
-    const data=await roomAction(ctx,action,{id,text,after,prompt:req.body?.prompt===true},fast?chatBatch:undefined);
+    const data=await roomAction(ctx,action,{id,text,after,before,prompt:req.body?.prompt===true},fast?chatBatch:undefined);
     if(action==='photo' && (data.denied || data.status!=='active')) await removePhoto(id);
     if(['photo','undo','decline','block','leave'].includes(action)) await sweepPhotos().catch(()=>{});
     if(action==='download'){
@@ -99,6 +105,7 @@ export default async function handler(req,res){
       return res.send(bytes);
     }
     if(data.limited) return res.status(429).json({error:'請稍後再傳送'});
+    if(data.denied && action==='daily')return res.status(409).json({error:'題目已更新，或者你已經交咗答案。請重新整理。'});
     if(data.denied) return res.status(409).json({error:'目前未符合操作條件，請重新整理。'});
     return res.json(data);
   } catch(e){

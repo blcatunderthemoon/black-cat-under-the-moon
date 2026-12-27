@@ -1,3 +1,4 @@
+import {dailyQuestions} from './moon-daily.js';
 import {conversation} from './moon-conversation.js';
 import {Redis} from '@upstash/redis';
 import {roundKey} from './eros-store.js';
@@ -80,9 +81,14 @@ local expired=num('notified')>0 and redis.call('HLEN',state)<2 and now>=expires
 if action=='report' and not expired then
   local evidence=''
   if ARGV[6]~='' then
-    for _,raw in ipairs(redis.call('LRANGE',log,0,-1)) do
-      local m=cjson.decode(raw)
-      if tostring(m.seq)==ARGV[6] and m.side==other then evidence=m.text break end
+    local last=tonumber(redis.call('GET',room..':seq') or 0)
+    local target=tonumber(ARGV[6])
+    if target and target>0 and target<=last then
+      local raw=redis.call('LINDEX',log,target-last-1)
+      if raw then
+        local m=cjson.decode(raw)
+        if tostring(m.seq)==ARGV[6] and m.side==other then evidence=m.text end
+      end
     end
     if evidence=='' then return cjson.encode({denied=true}) end
   end
@@ -106,6 +112,8 @@ if action=='withdrawStudy' then
   redis.call('DEL',research)
   wake()
 end
+local hk=math.floor((now+28800000)/dayMs)
+local function dailyKey(offset) return room..':daily:'..(hk-offset) end
 if action=='leave' or action=='block' or expired then
   stat('ended')
   purgePhoto('a')
@@ -113,7 +121,8 @@ if action=='leave' or action=='block' or expired then
   redis.call('DEL',progress)
 
   redis.call('SET',room,'ended')
-  redis.call('DEL',state,log,dedup,room..':messages')
+  redis.call('DEL',state,log,dedup,room..':messages',
+    dailyKey(0),dailyKey(1),dailyKey(2),dailyKey(3),dailyKey(4),dailyKey(5),dailyKey(6))
   if not expired and ARGV[3]~='' then redis.call('HDEL',root,side=='a' and ARGV[3] or ARGV[4]) end
   wake()
   return ended()
@@ -131,8 +140,39 @@ local accepted=redis.call('HEXISTS',state,side)==1
 if redis.call('HLEN',state)<2 then
   return cjson.encode({status=accepted and 'waiting' or 'invited',side=side,expires=num('notified')>0 and expires or nil,denied=action~='read' and action~='accept' and action~='report' and action~='withdrawStudy'})
 end
+if action=='compare' then
+  if (not rules.prompts and not isTest) or (ARGV[7]~='yes' and ARGV[7]~='no') then return cjson.encode({denied=true}) end
+  put('compare'..side,ARGV[7])
+end
+local daily=nil
+if rules.prompts or isTest then
+  first('dailyStart',hk)
+  if action=='daily' or (action=='read' and (tonumber(ARGV[11]) or 0)==0) then
+    local saved=redis.call('MGET',dailyKey(0),dailyKey(1),dailyKey(2),dailyKey(3),dailyKey(4),dailyKey(5),dailyKey(6))
+    daily={}
+    for i=1,7 do
+      local entry=saved[i] and cjson.decode(saved[i]) or {}
+      local date=hk-i+1
+      if i==1 and action=='daily' then
+        if tonumber(ARGV[6])~=hk or ARGV[7]=='' or (entry[side] and entry[side]~=ARGV[7]) then
+          return cjson.encode({denied=true})
+        end
+        if not entry[side] then
+          entry[side]=ARGV[7]
+          local keep=entry[other] and 7 or 1
+          redis.call('SET',dailyKey(0),cjson.encode(entry),'PX',(hk+keep)*dayMs-28800000-now)
+        end
+      end
+      -- Never expose the other answer or even its presence before mutual submission.
+      local mutual=entry.a and entry.b
+      if i==1 or mutual then
+        table.insert(daily,{date=date,index=date-num('dailyStart'),mine=entry[side] or nil,
+          theirs=mutual and entry[other] or nil})
+      end
+    end
+  end
+elseif action=='daily' then return cjson.encode({denied=true}) end
 stat('accepted')
-local hk=math.floor((now+28800000)/dayMs)
 local function liveDay() return num('start')>0 and math.floor((now-num('start'))/dayMs)+1 or 0 end
 if action=='send' then
   local id=side..':'..ARGV[6]
@@ -165,7 +205,6 @@ if action=='send' then
     redis.call('ZREMRANGEBYRANK',dedup,0,-1001)
     local message=cjson.encode({seq=seq,side=side,text=ARGV[7],id=ARGV[6]})
     redis.call('RPUSH',log,message)
-    redis.call('LTRIM',log,-1000,-1)
     redis.call('EXPIRE',log,1209600)
     redis.call('EXPIRE',dedup,1209600)
     redis.pcall('PUBLISH',room..':updates',message)
@@ -252,34 +291,54 @@ local journey={start=start,day=d,days=days,minimum=minimum,mutual=num('days'),du
   choice=get('choice'..side) or nil,bothYes=get('choicea')=='yes' and get('choiceb')=='yes',
   canChoose=revealed>0 and now>=revealed+dayMs,stage=stage}
 local last=tonumber(redis.call('GET',room..':seq') or 0)
-local n=math.min(1000,math.max(0,last-tonumber(ARGV[8])))
+-- Sequences stay monotonic even after old lists expire or were trimmed.
+local firstSeq=last-redis.call('LLEN',log)+1
+local after=tonumber(ARGV[8])
+local before=tonumber(ARGV[11]) or 0
+local hi=before>0 and math.min(last,before-1) or last
+local lo=math.max(firstSeq,after+1,hi-49)
 local messages={}
-if n>0 then messages=redis.call('LRANGE',log,-n,-1) end
+if hi>=lo then messages=redis.call('LRANGE',log,lo-last-1,hi-last-1) end
 
 local day=math.max(1,d)
 local answers=nil
+local sharing=get('compare'..side)=='yes'
+local both=sharing and get('compare'..other)=='yes'
 if ARGV[3]~='' then
-  local rules=cjson.decode(redis.call('HGET',root,'rules') or '{}')
   if rules.prompts then
     answers={}
     for i=3,4 do
       local raw=cjson.decode(redis.call('HGET',root,ARGV[i]))
       local a=type(raw)=='table' and raw.answers or {}
-      table.insert(answers,{interests=a.interests,weekend_mode=a.weekend_mode,chat_window=a.chat_window,opener=a.opener,comfort=a.comfort})
+      local fields={interests=a.interests,weekend_mode=a.weekend_mode,opener=a.opener,comfort=a.comfort}
+      if both or (i==3 and side=='a') or (i==4 and side=='b') then
+        for _,k in ipairs({'social_energy','travel_mode','decision_making','daily_love_ritual','love_languages','communication_style'}) do
+          fields[k]=a[k]
+        end
+      end
+      table.insert(answers,fields)
     end
   end
 end
-return cjson.encode({status='active',journey=journey,side=side,messages=messages,answers=answers,day=day})
+return cjson.encode({status='active',journey=journey,side=side,messages=messages,firstSeq=firstSeq,lastSeq=last,daily=daily,answers=answers,day=day,sharing=sharing,both=both})
 `;
 
-export async function roomAction(ctx,action,{id='',text='',after=0,prompt=false}={},db=Redis.fromEnv()){
-  const result=await db.eval(chatScript,[ctx.key,ctx.room],[ctx.side,action,...ctx.pair,Date.now(),String(id),text,after,crypto.randomUUID(),prompt?'1':'0']);
+export async function roomAction(ctx,action,{id='',text='',after=0,before=0,prompt=false}={},db=Redis.fromEnv()){
+  const result=await db.eval(chatScript,[ctx.key,ctx.room],[ctx.side,action,...ctx.pair,Date.now(),String(id),text,after,crypto.randomUUID(),prompt?'1':'0',before]);
   if(result.status==='active' && (ctx.test || result.answers)){
-    const demo={interests:'睇戲',opener:'分享今日小事'};
-    const [a,b]=ctx.test?[demo,demo]:result.answers;
-    result.card=conversation(a,b,result.day);
+    const demo={interests:'睇戲',opener:'分享今日小事',weekend_mode:'留喺屋企',social_energy:'偏靜',travel_mode:'計劃行程',decision_making:'直覺',daily_love_ritual:'分享日常',comfort:'聽我講',communication_style:'先聽後講',love_languages:'有人陪伴'};
+    const [a,b]=ctx.test?[demo,{...demo,weekend_mode:'出街探索',travel_mode:'隨心探索',comfort:'一齊諗辦法',love_languages:'得到肯定'}]:result.answers;
+    const full=result.both===true;
+    result.card=conversation(ctx.side==='a'?a:b,ctx.side==='a'?b:a,result.day,full);
+    result.card.full=full;
+    result.card.sharing=result.sharing===true;
   }
+  if(result.daily)result.daily=result.daily.map(({index,...item})=>({
+    ...item,question:dailyQuestions[index%dailyQuestions.length]
+  }));
   delete result.answers;
+  delete result.sharing;
+  delete result.both;
   if(result.messages) result.messages=Array.isArray(result.messages)?result.messages.map(m=>JSON.parse(m)):[];
   return result;
 }

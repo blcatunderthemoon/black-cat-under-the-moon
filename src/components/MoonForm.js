@@ -46,6 +46,7 @@ export default function MoonForm({rules:r,onSubmit,busy,cancel}){
       {last && <>
         <p>你 {answers.age} 歲，想認識 {answers.youngest}–{answers.oldest} 歲嘅朋友。每人最多一位，報名唔保證配對。</p>
         <details><summary>核對全部答案</summary>{Object.entries(questions).map(([k,[q]])=><p key={k}>{q}<br/><strong>{answers[k]}</strong></p>)}</details>
+        {r.prompts && <p>配對後可以預覽自己嘅生活選擇。雙方都同意分享，先會逐項對照。唔分享都可以傾偈。</p>}
         {r.selfie && <p>交表後可以自願自拍核對，同分時優先。唔自拍亦可參加。</p>}
         <p><a className={s.policyLink} href="/privacy.html" target="_blank" rel="noopener">私隱政策及資料用途</a></p>
         <label><input type="checkbox" required/> 我確認年齡屬實，同意儲存帳戶識別碼、報名時間及答案作今期配對、寄發邀請及生成雙方可見嘅話題。可隨時退出。</label>

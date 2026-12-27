@@ -117,7 +117,7 @@ export function Safety({messages,room,patch,busy,test}){
   const [seq,choose]=useState(''), [reason,select]=useState('騷擾');
   const others=messages.filter(m=>m.side!==room.side);
   const picked=others.find(m=>String(m.seq)===seq);
-  return <details className={s.journey}>
+  return <details open={room.status==="active"} className={s.journey}>
     <summary>安全、舉報及研究選項</summary>
     <fieldset disabled={busy}>
       <label>舉報原因<select value={reason} onChange={e=>select(e.target.value)}>
@@ -128,7 +128,7 @@ export function Safety({messages,room,patch,busy,test}){
       </select></label>
       {picked && <p>將提交嘅內容：{picked.text}</p>}
       <p>只會交所選原因同證據俾管理員，最多保存 30 日。舉報後仍可封鎖。</p>
-      <button onClick={()=>confirm('確定提交以上舉報？')&&patch('report',{text:reason,id:seq})}>提交舉報</button>
+      <button onClick={()=>confirm('確定提交以上舉報？')&&patch('report',{text:reason,id:picked?seq:''})}>提交舉報</button>
       <button className={s.leave} onClick={()=>confirm('封鎖會立即結束配對並清除對話，確定？')&&patch('block')}>封鎖並結束</button>
       {!test && <button className={s.leave} onClick={()=>confirm('撤回研究並清除本對研究紀錄？唔影響交流。')&&patch('withdrawStudy')}>撤回研究同意</button>}
     </fieldset>

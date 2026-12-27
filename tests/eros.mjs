@@ -25,8 +25,8 @@ for (const invalid of [{minAge:17},{minAge:36},{maxAge:121},{minAge:19.5},{maxAg
 }
 console.log('Eros and classic routing + rule checks passed');
 import {containsContact} from '../src/lib/eros-contact.js';
-for(const v of ['ＩＧ','你有冇tg？','i.g','t m? @john','gram_123','t.me/a','1234 5678','電報','te le gram','我叫mooncat','ig:mooncat','i\u200bg','foo@example.com']){
+for(const v of ['ＩＧ','你有冇tg？','i.g','t.me/a','insta','telegram','instagram.com','電報','te le gram','ig:mooncat','i\u200bg']){
   assert(containsContact(v),v);
 }
-for(const v of ['你好呀','hello','你鍾意咩音樂？','night sky','我有兩隻貓']) assert(!containsContact(v),v);
+for(const v of ['我叫mooncat','1234 5678','@moon_cat','t m? @john','gram_123','foo@example.com','signal','https://example.org','你好呀','hello','你鍾意咩音樂？','night sky','我有兩隻貓']) assert(!containsContact(v),v);
 console.log('Contact checks passed');

@@ -87,7 +87,7 @@ export default function Settings() {
               <input type="number" min={i===1?0:1} max={[rules.days,7,168][i]} required value={rules[key]} onChange={e=>change(key,e.target.valueAsNumber)}/>
             </label>)}
             <label><input type="checkbox" checked={rules.selfie} onChange={e=>change('selfie',e.target.checked)}/> 自願自拍確認（只限同分優先）</label>
-            <label><input type="checkbox" checked={rules.prompts} onChange={e=>change('prompts',e.target.checked)}/> 每日話題</label>
+            <label><input type="checkbox" checked={rules.prompts} onChange={e=>change('prompts',e.target.checked)}/> 每日話題及雙人默契題</label>
             <label><input type="checkbox" checked={rules.reveal} onChange={e=>change('reveal',e.target.checked)}/> 匿名期後雙方同意換相</label>
           </fieldset>
           <label><input type="checkbox" checked={rules.open} onChange={e=>change('open',e.target.checked)}/> 開放報名</label>

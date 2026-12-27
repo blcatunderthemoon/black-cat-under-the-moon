@@ -1,3 +1,4 @@
+import MoonInstall from '../components/MoonInstall';
 import {CheckSelfie} from '../components/MoonVerification';
 import MoonForm from '../components/MoonForm';
 import LiveRoom from '../components/MoonLiveRoom';
@@ -102,9 +103,7 @@ export default function Home({start}) {
       </div></>}
       {error && <p role="alert">{error}</p>}
     </article>}
-    <details className={s.install}><summary>安裝到主畫面</summary>
-      iPhone／iPad 請用 Safari 開啟，撳「分享」→「加入主畫面」，如有「以網頁 App 開啟」就開啟，再撳「加入」。如喺社交平台內開啟，請先轉去 Safari。其他瀏覽器可於選單搵「安裝應用程式」或「加入主畫面」。
-    </details>
+    <MoonInstall/>
     <footer>Black Cat Under The Moon <a href="/privacy.html">私隱政策</a></footer>
   </main>;
 }
