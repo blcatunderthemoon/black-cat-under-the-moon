@@ -1,5 +1,5 @@
 import {useState,useEffect,useRef} from 'react';
-import {surveys} from '../lib/moon-insights';
+import {surveys,timingChoices} from '../lib/moon-insights';
 import s from '../styles/Eros.module.css';
 
 export function resizePhoto(source,size=1200){
@@ -77,27 +77,34 @@ function Exchange({j,token,patch}){
   </>;
 }
 
-function Pulse({stage,patch}){
+function Pulse({stage,patch,study}){
+  const [timing,chooseTiming]=useState('0');
   const [values,set]=useState(['','','']);
-  return <details>
+  return <details open className="ph-no-capture">
     <summary>自願回訪 · {stage==='third'?'第三日':stage==='before'?'換相前':'換相後'}</summary>
     <p>1 代表最低，5 代表最高。只作研究，對方睇唔到答案。</p>
     {surveys[stage].map((label,i)=><label key={i}>{label}
       <select value={values[i]} onChange={e=>set(values.map((v,k)=>i===k?e.target.value:v))}>
         <option value="">揀一項</option>{[1,2,3,4,5].map(n=><option key={n}>{n}</option>)}
       </select></label>)}
-    <button disabled={values.includes('')} onClick={()=>patch('survey',{text:values.join(''),id:stage})}>提交回訪</button>
+    {study && stage==='third' && <label>你想幾時換相？
+      <select value={timing} onChange={e=>chooseTiming(e.target.value)}>
+        <option value="0">略過呢題</option>
+        {timingChoices.map((label,i)=><option value={i+1} key={label}>{label}</option>)}
+      </select>
+    </label>}
+    <button disabled={values.includes('')} onClick={()=>patch('survey',{text:values.join('')+(study && stage==='third'?timing:''),id:stage})}>提交回訪</button>
     <button className={s.leave} onClick={()=>patch('survey',{text:'skip',id:stage})}>跳過</button>
   </details>;
 }
+
+import {CatTrail} from './MoonKitten';
 
 export function Journey({j,token,patch,busy}){
   const [note,set]=useState('');
   if(!j) return null;
   return <fieldset disabled={busy} className={s.journey}>
-    {j.start ? <><p>相識第 {j.day} 日 · 已有 {j.mutual} 日互相回覆</p>
-      {j.reveal && !j.eligible && <p>換相需滿 {j.days} 日，最少 {j.minimum} 個香港曆日互相回覆。</p>}</> :
-      <p>由雙方各自送出第一句開始計日子。</p>}
+    <CatTrail j={j}/>
     {j.canExtend && (j.extended?<p>你已同意延長交流期。</p>:<button onClick={()=>patch('extend')}>同意延長至 {new Date(j.deadline).toLocaleString('zh-HK',{timeZone:'Asia/Hong_Kong'})}（香港）</button>)}
     {j.reveal && j.start>0 && !j.eligible && Date.now()>=j.deadline && <p>今次未能解鎖相片。你哋可以繼續傾偈。</p>}
     {j.appreciation ? <p>對方欣賞你嘅地方 · {j.appreciation}</p> :
@@ -108,7 +115,7 @@ export function Journey({j,token,patch,busy}){
         <><textarea maxLength={160} value={note} onChange={e=>set(e.target.value)} aria-label="欣賞對方嘅地方"/>
         <button disabled={!note.trim()} onClick={()=>patch('note',{text:note})}>收好呢句說話</button></>}
       </details>}
-    {j.stage && <Pulse key={j.stage} stage={j.stage} patch={patch}/>}
+    {j.stage && <Pulse study={j.study} key={j.stage} stage={j.stage} patch={patch}/>}
     {j.eligible && j.reveal && <Exchange j={j} token={token} patch={patch}/>}
   </fieldset>;
 }
@@ -118,7 +125,7 @@ export function Safety({messages,room,patch,busy,test}){
   const others=messages.filter(m=>m.side!==room.side);
   const picked=others.find(m=>String(m.seq)===seq);
   return <details open={room.status==="active"} className={s.journey}>
-    <summary>安全、舉報及研究選項</summary>
+    <summary>舉報、封鎖及研究選項</summary>
     <fieldset disabled={busy}>
       <label>舉報原因<select value={reason} onChange={e=>select(e.target.value)}>
         {['騷擾','冒認','詐騙','不當內容','其他'].map(r=><option key={r}>{r}</option>)}

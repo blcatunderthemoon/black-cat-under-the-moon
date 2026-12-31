@@ -3,15 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#0a0a1a">
-  <meta name="description" content="聯絡 Black Cat Under The Moon 團隊 — 帳號、連線、Moonlight Passport 或合作查詢。">
+  <meta name="theme-color" content="#1e1230">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Black Cat">
+  <link rel="manifest" href="/moon.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="description" content="聯絡 Black Cat Under The Moon 團隊 — 帳號、月下配對、Moonlight Passport 或合作查詢。">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://www.blackcatunderthemoon.com/contact.html">
   <title>聯絡我們 · Black Cat Under The Moon</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20260725cat11">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/auth-nav.css?v=20260726catglow">
+  <link rel="stylesheet" href="css/auth-nav.css?v=20261231mobile">
 <link rel="stylesheet" href="css/mobile-webview-scroll.css?v=20260726stickyhdr">
   <link rel="stylesheet" href="css/legal-ui-icons.css?v=20260725social">
   <style>
@@ -67,7 +73,8 @@
     /* social links */
     .social-links { display: flex; flex-direction: column; gap: .6rem; }
     .social-link {
-      display: flex; align-items: center; gap: .75rem;
+      display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .75rem;
+      min-height: 44px;
       padding: .65rem 1rem;
       background: rgba(124,92,252,.06);
       border: 1px solid rgba(124,92,252,.18);
@@ -78,8 +85,8 @@
     }
     .social-link:hover { background: rgba(124,92,252,.14); border-color: rgba(124,92,252,.4); }
     .social-link-icon { flex-shrink: 0; color: var(--cream); }
-    .social-link-label { flex: 1; }
-    .social-link-handle { font-size: .75rem; color: var(--dim); }
+    .social-link-label { flex: 0 1 auto; }
+    .social-link-handle { font-size: .75rem; color: var(--dim); overflow-wrap: anywhere; min-width: 0; }
 
     /* form */
     .form-group { margin-bottom: 1.1rem; }
@@ -99,7 +106,8 @@
       border-radius: 10px;
       color: var(--cream);
       font-family: var(--font-main);
-      font-size: .88rem;
+      min-height: 44px;
+      font-size: 16px;
       padding: .7rem 1rem;
       outline: none;
       transition: border-color .2s;
@@ -172,10 +180,11 @@
       color: var(--dim);
       margin-top: 1.4rem;
       padding-top: 1rem;
+      padding-bottom: max(8px, env(safe-area-inset-bottom));
       border-top: 1px solid rgba(124,92,252,.15);
       line-height: 2;
     }
-    .legal-footer a { color: var(--purple-l); text-decoration: none; }
+    .legal-footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--purple-l); text-decoration: none; }
     .legal-footer a:hover { text-decoration: underline; }
   </style>
 </head>
@@ -183,7 +192,7 @@
   <div class="stars" id="stars"></div>
   <div class="mode-top-bar mode-top-bar--legal">
     <div class="mode-top-bar__row">
-      <a href="index.html" class="home-back-btn mode-header-chip"><span class="home-back-btn__icon" aria-hidden="true">⌂</span><span class="home-back-btn__label">主頁</span></a>
+      <a href="/" class="home-back-btn mode-header-chip" aria-label="返回主頁"><svg class="header-nav-icon home-back-btn__icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 11 12 4.5 19.5 11" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 10.2V19h10v-8.8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="home-back-btn__label">返回</span></a>
       <span class="mode-top-bar__center mode-top-bar__mode-tag">聯絡我們</span>
       <div class="mode-top-bar__nav-slot"></div>
     </div>
@@ -252,7 +261,8 @@
       <div class="notice" id="send-notice"></div>
 
       <p class="email-note">
-        亦可直接電郵：<a href="mailto:blcatunderthemoon@gmail.com">blcatunderthemoon@gmail.com</a>
+        亦可直接電郵：<a href="mailto:blcatunderthemoon@gmail.com">blcatunderthemoon@gmail.com</a><br>
+        月下配對嘅使用規則見 <a href="/tos.html">使用條款</a>。
       </p>
     </div>
 

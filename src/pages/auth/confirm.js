@@ -8,6 +8,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { getBrowserClient } from '../../lib/auth-context.js';
 import AppShell from '../../components/AppShell.js';
+import AuthBrandHeader from '../../components/AuthBrandHeader.js';
 import MoonLoading from '../../components/MoonLoading.js';
 import { UiWarningIcon } from '../../components/UiIcons.js';
 import { establishSessionFromAuthLink, scrubAuthSecretsFromLocation } from '../../lib/auth-email-link.js';
@@ -65,8 +66,9 @@ export default function AuthConfirmPage() {
         <meta name="referrer" content="no-referrer" />
         <meta name="robots" content="noindex, nofollow" />
       </Head>
-      <AppShell centered hideHeader>
+      <AppShell centered hideHeader homeBack>
         <div className="pixel-card pixel-card--auth">
+          <AuthBrandHeader />
           {status === 'loading' ? (
             <MoonLoading />
           ) : (

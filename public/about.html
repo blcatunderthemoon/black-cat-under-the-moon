@@ -3,23 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#0a0a1a">
-  <meta name="description" content="香港Les交友／香港女同志交友社群 Black Cat Under The Moon — 性格測驗、香港Les配對、月光聚會、匿名交友同香港Les討論區。">
+  <meta name="theme-color" content="#1e1230">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Black Cat">
+  <link rel="manifest" href="/moon.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="description" content="Black Cat Under The Moon — Before Sight 月下配對。試吓用 7 日，慢慢認識一個人。">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://www.blackcatunderthemoon.com/about.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Black Cat Under The Moon">
-  <meta property="og:title" content="關於我們｜香港Les交友・香港女同志交友社群">
-  <meta property="og:description" content="香港Les交友／香港女同志交友社群：性格測驗、香港Les配對、月光聚會、匿名交友同香港Les討論區。">
+  <meta property="og:title" content="關於我們｜Before Sight 月下配對">
+  <meta property="og:description" content="Black Cat Under The Moon 現時提供 Before Sight 月下配對：問卷、一對一邀請、限期傾偈，同自願換相。">
   <meta property="og:url" content="https://www.blackcatunderthemoon.com/about.html">
   <meta property="og:image" content="https://www.blackcatunderthemoon.com/blackcatunderthemoonlogo.png">
   <meta name="twitter:card" content="summary_large_image">
-  <title>關於我們｜香港Les交友・香港女同志交友社群 · Black Cat Under The Moon</title>
+  <title>關於我們｜Before Sight 月下配對 · Black Cat Under The Moon</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20260725cat11">
   <link rel="preload" href="js/zpix.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/auth-nav.css?v=20260726catglow">
+  <link rel="stylesheet" href="css/auth-nav.css?v=20261231mobile">
   <link rel="stylesheet" href="css/mobile-webview-scroll.css?v=20260726stickyhdr">
   <link rel="stylesheet" href="css/legal-ui-icons.css?v=20260725icons">
   <style>
@@ -49,123 +55,6 @@
       position: relative; z-index: 1;
       max-width: 680px; margin: 0 auto;
       padding: 0 1.5rem 5rem;
-    }
-
-    body.about-page:has(.mode-top-bar--legal) .page {
-      padding-top: calc(var(--mode-top-bar-h) + env(safe-area-inset-top, 0) + 1.5rem);
-    }
-
-    /* Soft open header — match home landing */
-    body.about-page .mode-top-bar--legal:not(.mode-top-bar--app) {
-      background: linear-gradient(180deg, rgba(5, 9, 20, 0.88) 0%, rgba(5, 9, 20, 0.35) 75%, transparent 100%);
-      border-bottom: none;
-      box-shadow: none;
-    }
-
-    body.about-page .mode-top-bar--legal .mode-top-bar__row {
-      position: relative;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 14px;
-      min-height: 48px;
-    }
-
-    body.about-page .mode-top-bar--legal .home-back-btn.mode-header-chip {
-      grid-column: 1;
-      justify-self: start;
-      min-height: 34px;
-      padding: 0 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(189, 147, 249, 0.22);
-      background: rgba(18, 14, 32, 0.55);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      font-family: var(--font-main);
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      color: rgba(244, 238, 255, 0.92);
-    }
-
-    body.about-page .mode-top-bar--legal .mode-top-bar__mode-tag {
-      grid-column: 2;
-      justify-self: center;
-      text-align: center;
-      pointer-events: none;
-      font-family: var(--font-main);
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      color: rgba(228, 212, 255, 0.92);
-      text-shadow: 0 0 12px rgba(189, 147, 249, 0.25);
-    }
-
-    body.about-page .mode-top-bar--legal .mode-top-bar__nav-slot {
-      grid-column: 3;
-      justify-self: end;
-    }
-
-    body.about-page .mode-top-bar--legal .home-back-btn.mode-header-chip::after {
-      display: none;
-    }
-
-    body.about-page .mode-top-bar--legal .home-back-btn.mode-header-chip:hover {
-      color: #ffe066;
-      border-color: rgba(255, 224, 102, 0.4);
-      background: rgba(28, 20, 48, 0.7);
-      box-shadow: 0 0 12px rgba(255, 224, 102, 0.12);
-    }
-
-    body.about-page .mode-top-bar--legal .auth-nav-badge:has(.auth-nav-badge__item--signup) .auth-nav-badge__inner {
-      display: inline-flex;
-      align-items: center;
-      gap: 0;
-      border: 1px solid rgba(189, 147, 249, 0.22);
-      border-radius: 999px;
-      background: rgba(18, 14, 32, 0.55);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      padding: 4px 6px;
-      min-height: 34px;
-    }
-
-    body.about-page .mode-top-bar--legal .auth-nav-badge__item--name,
-    body.about-page .mode-top-bar--legal .auth-nav-badge__item--signup {
-      font-family: var(--font-main) !important;
-      font-size: 13px !important;
-      font-weight: 500 !important;
-      letter-spacing: 0.04em;
-      padding: 5px 12px !important;
-      border: none !important;
-      border-radius: 999px;
-      background: transparent !important;
-      color: rgba(244, 238, 255, 0.9) !important;
-      box-shadow: none !important;
-      height: auto !important;
-      min-height: 0 !important;
-    }
-
-    body.about-page .mode-top-bar--legal .auth-nav-badge__item--name .auth-nav-badge__zh,
-    body.about-page .mode-top-bar--legal .auth-nav-badge__item--name .auth-nav-badge__en {
-      font-family: var(--font-main) !important;
-      font-size: 13px !important;
-      font-weight: 500 !important;
-      letter-spacing: 0.04em !important;
-      line-height: 1.3 !important;
-      color: inherit !important;
-    }
-
-    body.about-page .mode-top-bar--legal .auth-nav-badge__item--name:hover,
-    body.about-page .mode-top-bar--legal .auth-nav-badge__item--signup:hover {
-      background: rgba(255, 255, 255, 0.07) !important;
-      color: #ffe066 !important;
-    }
-
-    body.about-page .mode-top-bar--legal .auth-nav-badge__sep {
-      width: 1px !important;
-      height: 14px !important;
-      margin: 0 2px;
-      background: rgba(189, 147, 249, 0.28) !important;
     }
 
     .about-hero {
@@ -234,10 +123,6 @@
     }
 
     @media (max-width: 520px) {
-      body.about-page:has(.mode-top-bar--legal) .page {
-        padding-top: calc(var(--mode-top-bar-h) + env(safe-area-inset-top, 0) + 1.15rem);
-      }
-
       .about-hero {
         padding: 0.15rem 0 1.1rem;
         gap: 6px;
@@ -249,16 +134,6 @@
 
       .about-hero__wordmark-line {
         font-size: 8px;
-      }
-
-      body.about-page .mode-top-bar--legal .mode-top-bar__mode-tag {
-        font-size: 13px;
-      }
-
-      body.about-page .mode-top-bar--legal .home-back-btn.mode-header-chip,
-      body.about-page .mode-top-bar--legal .auth-nav-badge__item--name,
-      body.about-page .mode-top-bar--legal .auth-nav-badge__item--signup {
-        font-size: 12px !important;
       }
     }
 
@@ -378,10 +253,11 @@
       color: var(--dim);
       margin-top: 1.4rem;
       padding-top: 1rem;
+      padding-bottom: max(8px, env(safe-area-inset-bottom));
       border-top: 1px solid rgba(124,92,252,.15);
       line-height: 2;
     }
-    .legal-footer a { color: var(--purple-l); text-decoration: none; }
+    .legal-footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--purple-l); text-decoration: none; }
     .legal-footer a:hover { text-decoration: underline; }
   </style>
   <script src="/js/posthog-page-context.js" defer></script>
@@ -391,7 +267,7 @@
   <div class="stars" id="stars"></div>
   <div class="mode-top-bar mode-top-bar--legal">
     <div class="mode-top-bar__row">
-      <a href="index.html" class="home-back-btn mode-header-chip"><span class="home-back-btn__label">主頁</span></a>
+      <a href="/" class="home-back-btn mode-header-chip" aria-label="返回主頁"><svg class="header-nav-icon home-back-btn__icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 11 12 4.5 19.5 11" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 10.2V19h10v-8.8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="home-back-btn__label">返回</span></a>
       <span class="mode-top-bar__center mode-top-bar__mode-tag">關於我們</span>
       <div class="mode-top-bar__nav-slot"></div>
     </div>
@@ -399,7 +275,7 @@
 
   <div class="page">
     <header class="about-hero">
-      <a class="about-hero__logo-wrap" href="index.html" aria-label="返回主頁">
+      <a class="about-hero__logo-wrap" href="/" aria-label="返回主頁">
         <img class="about-hero__logo" src="BlackCatPixLogo.png" alt="" width="88" height="88" decoding="async">
       </a>
       <h1 class="about-hero__wordmark">
@@ -413,176 +289,71 @@
     <div class="section">
       <div class="section-title"><span class="ui-ico ui-ico--moon" aria-hidden="true"></span>我們是誰</div>
       <div class="section-body">
-        <p>Black Cat Under The Moon 是一個結合<span class="highlight">心理測驗</span>、<span class="highlight">靈魂共鳴分析</span>與<span class="highlight">社群傾訴</span>的線上空間。我們相信，認識自己是一段值得溫柔對待的旅程——在月色之下，慢慢找到屬於你的節奏。</p>
+        <p>Black Cat Under The Moon 現時提供 <span class="highlight">Before Sight 月下配對</span>。我們相信認識一個人可以慢一點：先了解彼此想點樣相處，雙方都有興趣，先開始傾。</p>
       </div>
     </div>
 
     <div class="section">
       <div class="section-title"><span class="ui-ico ui-ico--rainbow" aria-hidden="true"></span>為香港女同志而設</div>
       <div class="section-body">
-        <p>本平台專為<span class="highlight">香港女同志社群</span>而設，用熟悉的語言與生活場景設計問卷與互動，讓你在安全、被理解的環境裡探索自我、連結同路人。</p>
-        <p>無論你正在認識自己的取向、尋找合拍的人，或只是想找一個可以說心事的地方——這裡都歡迎你。</p>
+        <p>本平台專為<span class="highlight">香港女同志社群</span>而設。月下配對只供年滿 18 歲、並符合當期條件的人參加。</p>
+        <p>我們用熟悉的語言設計問卷與交流，讓你在較安心、被理解的節奏裡認識另一個人。</p>
       </div>
     </div>
 
     <div class="section">
-      <div class="section-title"><span class="ui-ico ui-ico--mirror" aria-hidden="true"></span>認識自己 — Mirror Mode</div>
+      <div class="section-title"><span class="ui-ico ui-ico--moon" aria-hidden="true"></span>現時服務：Before Sight 月下配對</div>
       <div class="section-body">
-        <p>透過 <span class="highlight">Mirror Mode</span> 心理測驗，探索你的性格鏡像，歸屬於四大貓家族之一（獨處、暖陽、秘境、守護），並獲得專屬的 <span class="highlight">Mirror Card</span>。</p>
-        <p>測驗不是為你貼標籤，而是幫你看見自己獨特的愛情與相處方式。</p>
-        <a class="feature-link" href="mirror.html">
-          <span class="feature-link__icon"><span class="ui-ico ui-ico--crystal" aria-hidden="true"></span></span>
-          <span class="feature-link__text">開始 Mirror Mode 測驗</span>
-          <span class="feature-link__arrow">▸</span>
-        </a>
-        <a class="feature-link" href="/cat-families">
-          <span class="feature-link__icon"><span class="ui-ico ui-ico--paw" aria-hidden="true"></span></span>
-          <span class="feature-link__text">了解四大貓家族</span>
-          <span class="feature-link__arrow">▸</span>
-        </a>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title"><span class="ui-ico ui-ico--sparkle" aria-hidden="true"></span>月下緣份 — Echo Mode</div>
-      <div class="section-body">
-        <p><span class="highlight">Echo Mode</span> 心靈契合度問卷涵蓋價值觀、生活節奏、溝通方式等多個維度。系統會為你找出最合拍的靈魂同頻者候選，連線成功後透過 Inbox 與電郵通知你。</p>
-        <a class="feature-link" href="echo.html">
+        <p>主頁而家係 <span class="highlight">Before Sight</span>：試吓用 7 日，慢慢認識一個人。你填一次問卷，系統按雙方條件安排一對一配對。成功先寄電郵邀請；雙方都確認想認識，先開放聊天室。</p>
+        <ul>
+          <li>每人每期只可提交一次問卷。名額有限，提交不保證獲得配對。</li>
+          <li>配對對象睇唔到你的電郵、完整問卷或配對分數。</li>
+          <li>聊天有期限。你可以隨時退出，毋須對方同意。</li>
+          <li>傾滿指定日數後，雙方可自願換相。換相不是必須步驟。</li>
+          <li>交流期間可舉報或封鎖。請留在站內傾，系統會檢查 Instagram、Telegram 或 @帳號。</li>
+        </ul>
+        <p>當期如未開放報名，可在主頁留下電郵，等下一期開放前通知。這個電郵只用來通知招募，不會用來配對。</p>
+        <a class="feature-link" href="/">
           <span class="feature-link__icon"><span class="ui-ico ui-ico--sparkle" aria-hidden="true"></span></span>
-          <span class="feature-link__text">開始 Echo Mode 連線</span>
+          <span class="feature-link__text">去主頁了解配對玩法</span>
           <span class="feature-link__arrow">▸</span>
         </a>
       </div>
     </div>
 
     <div class="section">
-      <div class="section-title"><span class="ui-ico ui-ico--flame" aria-hidden="true"></span>黑貓樹洞 — 香港Les討論區</div>
+      <div class="section-title"><span class="ui-ico ui-ico--sparkle" aria-hidden="true"></span>帳戶與聯絡</div>
       <div class="section-body">
-        <p><span class="highlight">黑貓樹洞</span>係本站嘅<strong>香港Les討論區</strong>／香港女同志討論區：可以匿名或暱稱分享心情、交流經驗、認識同路朋友——重點係圍爐傾訴，而唔係即時約會配對。</p>
-        <ul>
-          <li>公開瀏覽貼文；登入後可發文、留言同收藏。</li>
-          <li>適合傾日常、安全交友經驗、出櫃前後感受等。</li>
-          <li>想配對用 Echo Mode；想完全匿名用月光漂流瓶。</li>
-        </ul>
-        <a class="feature-link" href="/forum">
-          <span class="feature-link__icon"><span class="ui-ico ui-ico--flame" aria-hidden="true"></span></span>
-          <span class="feature-link__text">進入香港Les討論區（黑貓樹洞）</span>
-          <span class="feature-link__arrow">▸</span>
-        </a>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title"><span class="ui-ico ui-ico--calendar" aria-hidden="true"></span>月光聚會 — Moonlight Gatherings</div>
-      <div class="section-body">
-        <p><span class="highlight">月光聚會</span>是一個以香港時間顯示嘅活動月曆，集合社群裡真人見面同線上嘅聚會。你可以按日子瀏覽、申請加入，主辦人審批後就可以一齊參與。</p>
-        <p><strong>點樣參加：</strong></p>
-        <ul>
-          <li>喺月曆揀有標記嘅日子，睇聚會詳情。</li>
-          <li>按「申請加入」，填電郵／電話（線上聚會電話可留空），並回答「敲門暗號」（如主辦有要求）。</li>
-          <li>等主辦人審批，結果會喺 <span class="highlight">Inbox</span> 通知你。</li>
-          <li>獲批准後即解鎖「私密地點／連結」，並可進入「聚會圍爐房」同其他參加者傾偈、夾行程。</li>
-        </ul>
-        <p><strong>點樣發起：</strong></p>
-        <ul>
-          <li>按「發起聚會」，揀線上／線下、主題、時間、地區／地址、人數上限同標籤。</li>
-          <li>可開啟「要求敲門暗號」篩選申請人，並選擇自動或手動審批。</li>
-          <li>喺「主辦人審批」批准或婉拒申請。</li>
-          <li>發起上限：同時最多 <span class="highlight">2 場</span>、每月最多 <span class="highlight">4 場</span>。</li>
-        </ul>
-        <p><strong>安全與私隱：</strong></p>
-        <ul>
-          <li>聯絡資料只會喺主辦人批准後先分享，僅用於協調；主辦人審批清單預設會遮蔽電郵／電話，需要時先按「顯示」。</li>
-          <li>可舉報聚會、留言或參加者／主辦；達到門檻會自動隱藏並通知月光守護者。</li>
-          <li>主辦人可移除並封鎖不當申請人；參加者亦可封鎖主辦。</li>
-          <li>線下見面請揀公眾地方，並讓可信嘅朋友知悉行程。</li>
-        </ul>
-        <a class="feature-link" href="/gatherings">
+        <p>參加配對需要帳戶。註冊時請用有效電郵，並使用符合規則的英文名字。登入後可在「我的帳戶」管理資料。</p>
+        <p>使用規則、收費與取消安排以 <a href="/tos.html" style="color:var(--purple-l)">使用條款</a> 及 <a href="/refund.html" style="color:var(--purple-l)">退款與取消政策</a> 為準。資料如何處理見 <a href="/privacy.html" style="color:var(--purple-l)">私隱政策</a>。</p>
+        <a class="feature-link" href="/account">
           <span class="feature-link__icon"><span class="ui-ico ui-ico--moon" aria-hidden="true"></span></span>
-          <span class="feature-link__text">進入月光聚會月曆</span>
+          <span class="feature-link__text">前往我的帳戶</span>
+          <span class="feature-link__arrow">▸</span>
+        </a>
+        <a class="feature-link" href="contact.html">
+          <span class="feature-link__icon"><span class="ui-ico ui-ico--sparkle" aria-hidden="true"></span></span>
+          <span class="feature-link__text">聯絡我們</span>
           <span class="feature-link__arrow">▸</span>
         </a>
       </div>
     </div>
 
     <div class="section">
-      <div class="section-title"><span class="ui-ico ui-ico--paw" aria-hidden="true"></span>月光心願 — Moonlight Wishes</div>
+      <div class="section-title"><span class="ui-ico ui-ico--warn" aria-hidden="true"></span>暫時未開放的功能</div>
       <div class="section-body">
-        <p><span class="highlight">月光心願</span>係一個低壓嘅小目標牆：許下近期想完成嘅小事，每日輕輕蓋印，讓同類為你打氣——唔係強制打卡，係一齊變好。</p>
-        <ul>
-          <li>設立心願、每日印花，完成後可獲月光碎屑。</li>
-          <li>可公開到心願牆，亦可私人慢慢進行。</li>
-          <li>喺黑貓樹洞亦可快速睇到進行中嘅心願。</li>
-        </ul>
-        <a class="feature-link" href="/wishes">
-          <span class="feature-link__icon"><span class="ui-ico ui-ico--paw" aria-hidden="true"></span></span>
-          <span class="feature-link__text">進入月光心願牆</span>
-          <span class="feature-link__arrow">▸</span>
-        </a>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title"><span class="ui-ico ui-ico--sparkle" aria-hidden="true"></span>更多方式連結</div>
-      <div class="section-body">
-        <a class="feature-link" href="drift-bottle.html">
-          <span class="feature-link__icon"><span class="ui-ico ui-ico--bottle" aria-hidden="true"></span></span>
-          <span class="feature-link__text"><strong>月光漂流瓶</strong> — 完全匿名，把心事丟進大海</span>
-          <span class="feature-link__arrow">▸</span>
-        </a>
-        <a class="feature-link" href="/forum">
-          <span class="feature-link__icon"><span class="ui-ico ui-ico--flame" aria-hidden="true"></span></span>
-          <span class="feature-link__text"><strong>黑貓樹洞｜香港Les討論區</strong> — 圍爐傾訴、認識同頻的她</span>
-          <span class="feature-link__arrow">▸</span>
-        </a>
-        <a class="feature-link" href="/wishes">
-          <span class="feature-link__icon"><span class="ui-ico ui-ico--paw" aria-hidden="true"></span></span>
-          <span class="feature-link__text"><strong>月光心願</strong> — 許下小事，彼此打氣</span>
-          <span class="feature-link__arrow">▸</span>
-        </a>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title"><span class="ui-ico ui-ico--gem" aria-hidden="true"></span>Moonlight Passport</div>
-      <div class="section-body">
-        <p><span class="highlight">Moonlight Passport</span> 是為想更深入探索自己、主動連結同頻的她而設的會員方案。升級後可解鎖更多社群與個人化功能，讓你在月色下走得更遠。</p>
-        <ul>
-          <li><strong>詳細 Mirror Card</strong> — 查看任何人的深層鏡像分析與關係期待</li>
-          <li><strong>每月主動投信 3 封</strong> — 主動聯絡有共鳴的人，每次開通道可來回傾談最多 10 次</li>
-          <li><strong>交換相 3 次／月</strong> — 在對方 Mirror Card 發起真人相片交換邀請；對方回傳時才扣配額，成功後雙方可查看清晰相片 7 日</li>
-          <li><strong>連線即時通知</strong> — 共鳴連線成功後第一時間收到 Inbox 高亮與 Email 提示</li>
-          <li><strong>月光圍爐發文不限</strong> — 免費會員每日 3 篇</li>
-        </ul>
-        <p>交換相前需先上傳你的交換用相片；對方同意並回傳後，雙方才可查看清晰版本。相片僅用於交換功能，不會公開顯示在 Mirror Card 上。</p>
-        <a class="feature-link" href="/premium">
-          <span class="feature-link__icon"><span class="ui-ico ui-ico--moon" aria-hidden="true"></span></span>
-          <span class="feature-link__text">了解 Moonlight Passport 方案與升級</span>
-          <span class="feature-link__arrow">▸</span>
-        </a>
+        <p>性格測驗、舊有問卷配對、討論區、聚會、心願牆、漂流瓶、會員方案與站內文章，現時未有公開開放。相關舊連結會返回主頁。</p>
+        <p>之後如重新開放，會再於網站說明。現時請以主頁月下配對為準。</p>
       </div>
     </div>
 
     <div class="section section--notice">
       <div class="section-title"><span class="ui-ico ui-ico--warn" aria-hidden="true"></span>重要提醒</div>
       <div class="section-body">
-        <p>本平台的心理測驗與共鳴分析功能屬<span class="highlight">自我探索與娛樂用途</span>，並非臨床心理評估、醫療診斷或專業諮詢服務。若你正面對情緒困擾或需要專業支援，請尋求合資格的心理健康服務。</p>
+        <p>月下配對協助你認識另一個人，<span class="highlight">不構成</span>身分核實、配對成功、見面或人身安全保證。年齡與身分由參加者自行填寫。</p>
+        <p>若你正面對情緒困擾或需要專業支援，請尋求合資格的心理健康服務。本平台不是臨床心理評估、醫療診斷或專業諮詢服務。</p>
       </div>
     </div>
-
-    <aside class="about-guides-entry" aria-labelledby="about-guides-title">
-      <p class="about-guides-entry__eyebrow"><span class="ui-ico ui-ico--book" aria-hidden="true"></span> 文章與指南</p>
-      <h2 class="about-guides-entry__title" id="about-guides-title">交友、約會與安全指南</h2>
-      <p class="about-guides-entry__desc">
-        香港Les交友入門、約會地點、第一次去 Les Bar，同埋<strong>交友安全</strong>實用文章 — 幫你慢慢認識自己、認識彼此。
-      </p>
-      <div class="about-guides-entry__links">
-        <a class="about-guides-entry__link" href="/guides">
-          瀏覽全部文章
-          <span class="about-guides-entry__arrow" aria-hidden="true">▸</span>
-        </a>
-      </div>
-    </aside>
 
     <div class="legal-footer">
       <a href="about.html">關於我們</a> ·

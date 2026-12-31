@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import MoonResearch from '../../components/MoonResearch';
 import MoonReview from '../../components/MoonReview';
 import Layout from '../../components/dashboard/Layout';
 import { dashboardFetch } from '../../lib/dashboard-fetch';
@@ -25,6 +26,7 @@ export default function Settings() {
     } catch {tell('連線中斷，請按繼續寄送。');}
     finally {wait(false);}
   }
+  const [safety,setSafety]=useState(false);
   const [preview,show]=useState(null);
   const [result,summary]=useState(null);
   const [note,tell] = useState('');
@@ -64,6 +66,7 @@ export default function Settings() {
   return <Layout pageTitle="Eros 實驗設定" breadcrumb="儀表板 / Eros">
     <section className={s.panel}>
       <small>月下配對 · 第 {stats?.round || '001'} 期 · {stats?.environment}</small>
+      {rules && <MoonResearch key={String(result)} current={stats?.complete}/>}
       <h2>第一輪 · 已報名 {rules ? count : '…'} 人</h2>
       {stats && <p>有效問卷 {stats.complete} 份 · 未完成或來源不符 {stats.excluded} 份<br/>只計今期站內報名。舊 Match Mode 問卷同測試配對唔會自動加入。</p>}
       <p>首位參加者報名後，只可調整名額、截止時間同招募狀態。匿名期、話題同換相設定會顯示喺首頁，雙方接受後開放聊天。</p>
@@ -75,7 +78,7 @@ export default function Settings() {
             <input type="datetime-local" value={rules.closeAt?new Date(rules.closeAt+28800000).toISOString().slice(0,16):''} onChange={e=>change('closeAt',e.target.value?Date.parse(e.target.value+':00+08:00'):0)}/>
           </label>
           <p>到期後自動停止收表。預覽配對前請取消「開放報名」並儲存。</p>
-          <label>成功配對人數上限（雙數）<input type="number" min={2} max={40} step={2} required value={rules.limit} onChange={e=>change('limit',+e.target.value)}/></label>
+          <label>成功配對人數上限（雙數）<input type="number" min={2} max={20} step={2} required value={rules.limit} onChange={e=>change('limit',+e.target.value)}/></label>
           <fieldset disabled={count>0}>
             <label>最低內部配對分數（0–100）<input type="number" min={0} max={100} required value={rules.minScore} onChange={e=>change('minScore',e.target.valueAsNumber ?? '')}/></label>
             <label>實驗名稱<input required maxLength={50} value={rules.title} onChange={e=>change('title',e.target.value)}/></label>
@@ -97,6 +100,7 @@ export default function Settings() {
       {result!==null ? <>
         <p>已鎖定 {result} 對。寄送期間請保持此頁開啟。</p>
         {delivery && <p>SMTP 已接收 {delivery.sent} · 待發 {delivery.remaining} · 略過 {delivery.skipped} · 失敗 {delivery.failed} · 待核對 {delivery.review}</p>}
+        {delivery?.ready && <p>聊天室通知 · SMTP 已接收 {delivery.ready.sent} · 失敗 {delivery.ready.failed} · 待核對 {delivery.ready.review}</p>}
         <button disabled={busy} onClick={()=>notify(true)}>繼續寄送及重試失敗通知</button>
       </> : rules && !rules.open && count>0 && <>
         <button disabled={busy} onClick={()=>match(false)}>預覽一對一配對</button>
@@ -104,7 +108,7 @@ export default function Settings() {
           {preview.preview>0 && <button disabled={busy} onClick={()=>match(true)}>確認配對並寄出通知</button>}
         </p>}
       </>}
-      <MoonReview key={String(result)+':'+count}/>
+      <details onToggle={e=>setSafety(e.currentTarget.open)}><summary>核對及安全 · 查看待辦</summary>{safety && <MoonReview key={String(result)+':'+count}/>}</details>
       <p role="status">{note}</p>
       <button disabled={busy} onClick={()=>sync(false)}>重新載入</button>
     </section>

@@ -27,8 +27,8 @@ export default function NotFoundPage() {
             <br />
             也許它躲進月光裡了？
           </p>
-          <Link href="/index.html" className="app-404__home">
-            ⌂ 主頁
+          <Link href="/" className="app-404__home">
+            返回主頁
           </Link>
         </div>
       </main>

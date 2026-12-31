@@ -2,6 +2,7 @@ import { questions } from './eros-questions.js';
 import { selectPairs } from './eros-pairing.js';
 import { Redis } from '@upstash/redis';
 import { initial, validRules } from './eros-rules.js';
+import { normalizeChannel } from './moon-channel.js';
 
 // One atomic operation for rule changes and admission, including concurrent last-seat requests.
 const script = `
@@ -15,6 +16,11 @@ rules.applications = rules.applications or defaults.applications
 rules.minScore = rules.minScore or defaults.minScore
 rules.closeAt = rules.closeAt or 0
 local batch = redis.call('HGET',key,'batch')
+-- Round 001: migrate legacy settings before matching, never rewrite a finalized pool.
+if not batch and rules.capacityVersion~=2 then
+  rules.limit=math.min(rules.limit,20)
+  rules.applications=0
+end
 local pairs = batch and cjson.decode(batch) or {}
 if rules.selfie==nil then rules.selfie=false end
 rules.activeDays=rules.activeDays or math.min(4,rules.days)
@@ -33,6 +39,7 @@ elseif ARGV[2] == 'save' then
   elseif count > 0 and (nextRules.selfie~=rules.selfie or nextRules.activeDays~=rules.activeDays or nextRules.extension~=rules.extension or nextRules.inviteHours~=rules.inviteHours or nextRules.minScore ~= rules.minScore or nextRules.minAge ~= rules.minAge or nextRules.maxAge ~= rules.maxAge or nextRules.days ~= rules.days or nextRules.reveal ~= rules.reveal or nextRules.prompts ~= rules.prompts or nextRules.title ~= rules.title) then
     problem = '已有參加者，今期只可改名額或暫停招募'
   else
+    nextRules.capacityVersion = 2
     nextRules.revision = rules.revision + 1
     rules = nextRules
     redis.call('HSET',key,'rules',cjson.encode(rules))
@@ -70,6 +77,7 @@ const round='001';
 const source='moon-questionnaire';
 const version=2;
 export const roundKey = () => 'eros:' + (process.env.VERCEL_ENV || 'local') + ':' + round;
+export const currentRound = round;
 
 // Older submissions from this same round predate the explicit source tag.
 export function currentAnswers(record) {
@@ -93,11 +101,11 @@ export async function applicationStats(){
   const complete=records.filter(([,r])=>currentAnswers(r)).length;
   return {round, environment:process.env.VERCEL_ENV || 'local',complete,excluded:records.length-complete};
 }
-export async function experiment(action = 'read', id = '', input, age, answers, research=false) {
+export async function experiment(action = 'read', id = '', input, age, answers, research=false, intro=false, studyVersion=0, profile=false, channel='unknown') {
   const key=roundKey();
   const data = await Redis.fromEnv().eval(script, [key],
-    [JSON.stringify(initial), action, id, JSON.stringify(input ?? null), Date.now(), age ?? "", JSON.stringify({round,source,version,answers,research,at:Date.now()})]);
-  if (!validRules(data.rules)) throw Error('Invalid experiment');
+    [JSON.stringify(initial), action, id, JSON.stringify(input ?? null), Date.now(), age ?? "", JSON.stringify({round,source,version,answers,research,intro,profile,channel:normalizeChannel(channel),studyVersion:research?studyVersion:0,at:Date.now()})]);
+  if (!validRules(data.rules,data.finalized)) throw Error('Invalid experiment');
   return data;
 }
 
@@ -111,9 +119,13 @@ for i=1,#snapshot,2 do
   if redis.call('HGET',key,snapshot[i]) ~= snapshot[i+1] then return 0 end
 end
 if redis.call('HEXISTS',key,'batch')==1 then return 0 end
+local volunteers={}
 for i=1,#snapshot,2 do
   if snapshot[i]:sub(1,5)=='user:' then
     local row=cjson.decode(snapshot[i+1])
+    if type(row)=='table' and row.research==true and row.studyVersion==2 then
+      volunteers[snapshot[i]]=row.check and row.check.status=='verified' and 1 or 0
+    end
     if type(row)=='table' and row.check then
       if row.check.path then redis.call('ZADD',key..':garbage',0,row.check.path) end
       row.check=nil
@@ -121,6 +133,19 @@ for i=1,#snapshot,2 do
     end
   end
 end
+-- Include unopened invitations in the denominator, never store account IDs in study data.
+for i,pair in ipairs(cjson.decode(ARGV[2])) do
+  local room=key..':pair:'..(i-1)
+  redis.call('HSET',room..':ops','created',ARGV[3],'metricV',2)
+  redis.call('EXPIRE',room..':ops',7776000)
+  local a,b=volunteers[pair[1]],volunteers[pair[2]]
+  if a and b then
+    redis.call('HSET',room..':study','schema2',ARGV[3],'created',ARGV[3],'verified',math.max(a,b))
+    redis.call('EXPIRE',room..':study',7776000)
+    redis.call('HSET',room..':progress','study','yes','v2',1,'researchEnd',tonumber(ARGV[3])+7776000000)
+  end
+end
+redis.call('SET',key..':cohort',ARGV[4],'EX',7776000)
 redis.call('SET',key..':locked',ARGV[3])
 return redis.call('HSETNX',key,'batch',ARGV[2])
 `;
@@ -149,7 +174,7 @@ export async function batchMatch(revision, confirmation) {
   const {createHash}=await import('node:crypto');
   const stamp=createHash('sha256').update(JSON.stringify(Object.entries(snapshot).sort(([a],[b])=>a.localeCompare(b)))).digest('hex');
   if(!confirmation) return {preview:pairs.length,eligible:Object.keys(entries).length,stamp};
-  if(!pairs.length || stamp!==confirmation || !await db.eval(commit,[key],[JSON.stringify(raw),JSON.stringify(pairs),Date.now()]))
+  if(!pairs.length || stamp!==confirmation || !await db.eval(commit,[key],[JSON.stringify(raw),JSON.stringify(pairs),Date.now(),Object.keys(entries).length]))
     return {error:'名單已改變或未有合適配對，請重新預覽'};
   return experiment();
 }

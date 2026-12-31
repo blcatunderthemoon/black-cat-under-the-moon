@@ -18,6 +18,7 @@ import MobileKeyboardGuard from '../components/MobileKeyboardGuard.js';
 import PostHogAnalytics from '../components/PostHogAnalytics.js';
 import AppErrorBoundary from '../components/AppErrorBoundary.js';
 import MoonLoading from '../components/MoonLoading.js';
+import MoonBootSplash from '../components/MoonBootSplash.js';
 import { LOADING_LABEL } from '../lib/loading-label.js';
 
 const AUTH_PATHS = new Set(['/login', '/signup', '/forgot-password', '/auth/confirm', '/auth/reset-password']);
@@ -180,6 +181,11 @@ export default function App({ Component, pageProps }) {
   const isAuthPage = isAuthPath(router.pathname);
   const noindex = isNoIndexPath(router.pathname);
 
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.register('/moon-sw.js').catch(() => {});
+  }, []);
+
   return (
     <AuthProvider>
       <Head>
@@ -187,6 +193,13 @@ export default function App({ Component, pageProps }) {
           name="viewport"
           content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover, interactive-widget=resizes-content"
         />
+        <meta name="theme-color" content="#1e1230" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="Black Cat" />
+        <link rel="manifest" href="/moon.webmanifest" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         {noindex && <meta name="robots" content="noindex, nofollow" />}
         {process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && (
           <meta
@@ -198,6 +211,7 @@ export default function App({ Component, pageProps }) {
         <link rel="preload" href="/js/zpix.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </Head>
       <MobileKeyboardGuard />
+      <MoonBootSplash />
       {!isDashboard && !isAuthPage && process.env.NEXT_PUBLIC_CLASSIC_MODE === '1' && <PostHogAnalytics />}
       {!isDashboard && (
         <Script src="/js/mobile-document-scroll.js?v=20260710a" strategy="afterInteractive" />

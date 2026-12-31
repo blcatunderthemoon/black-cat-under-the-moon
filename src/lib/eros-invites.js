@@ -9,7 +9,7 @@ export function invitation(origin) {
   link.searchParams.set('redirect','/?invite=1');
   return {
     subject:'月下配對 · 有一位新朋友想介紹俾你',
-    text:['你好，','多謝你同我哋分享你嘅生活同對關係嘅期望。根據你哋兩個今期填嘅問卷，我哋為你搵到一位互相符合條件嘅朋友。','用報名時嘅帳戶登入，睇完邀請再決定是否接受。雙方都接受後，就可以喺網站直接傾偈。',link.href,'你可以自由選擇拒絕，亦可以隨時退出。請勿直接回覆呢封電郵。','Black Cat Under The Moon'].join('\n\n'),
+    text:['你好，','多謝你同我哋分享你嘅生活同對關係嘅期望。根據你哋兩個今期填嘅問卷，我哋為你搵到一位互相符合條件嘅朋友。','用報名時嘅帳戶登入，睇完對方同意公開嘅摘要，再決定今次適唔適合。雙方都有興趣，就開始對話。',link.href,'你可以揀「今次唔適合」，亦可以隨時退出。請勿直接回覆呢封電郵。','Black Cat Under The Moon'].join('\n\n'),
   };
 }
 
@@ -54,6 +54,10 @@ export async function sendInvites({getUser,send,origin,db=Redis.fromEnv(),size=4
         local other=redis.call('HGET',KEYS[1],ARGV[2])
         if other=='sent' or redis.call('HEXISTS',KEYS[2]..':consent',ARGV[4])==1 then
           redis.call('HSETNX',KEYS[2]..':progress','notified',ARGV[3])
+          redis.call('HSETNX',KEYS[2]..':ops','created',ARGV[3])
+          redis.call('HSETNX',KEYS[2]..':ops','metricV',2)
+          redis.call('HSETNX',KEYS[2]..':ops','notified',ARGV[3])
+          redis.call('EXPIRE',KEYS[2]..':ops',7776000)
         end
         return 1`,[box,room],[member,other,Date.now(),side==='a'?'b':'a']);
     } catch(e) {

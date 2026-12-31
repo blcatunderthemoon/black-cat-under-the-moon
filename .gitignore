@@ -102,3 +102,4 @@ src/pages/api/match.js
 !scripts/match-age-summary.mjs
 !src/pages/api/dashboard/eros-invites.js
 !src/pages/api/dashboard/moon.js
+!src/pages/api/dashboard/research.js

@@ -21,7 +21,7 @@ const meter={eval:async(script,keys,args)=>{
  return result;
 }};
 try{
- const data={answers:{interests:'睇戲'},research:true};
+ const data={answers:{interests:'睇戲'},research:true,studyVersion:2};
  await db.hset(key,{rules:{prompts:true},'user:a':data,'user:b':data});
  await db.hset(room+':consent',{a:1,b:1});
  for(let i=0;i<4;i++){

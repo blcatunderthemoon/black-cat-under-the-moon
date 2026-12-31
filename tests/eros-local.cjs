@@ -17,17 +17,7 @@ async function main(){
     assert.equal(room.status,200,'room');
     const d=await room.json();
     assert(d.side && d.status!=='ended');
-    if(d.side==='a'){
-      const ctrl=new AbortController();
-      const timeout=setTimeout(()=>ctrl.abort(),13000);
-      try {
-        const stream=await fetch(url+'?stream=1',{headers,signal:ctrl.signal});
-        assert.equal(stream.status,200);
-        const chunk=await stream.body.getReader().read();
-        assert(new TextDecoder().decode(chunk.value).includes('data: refresh'));
-        console.log('Authenticated SSE opened');
-      } finally {clearTimeout(timeout);ctrl.abort();}
-    }
+    assert.match(d.topic,/^moon:v1:[0-9a-f]{64}:qa:/);
     assert.equal((await fetch(url,{headers,method:'POST',body:JSON.stringify({text:'i.g @foo'})})).status,422);
     assert.equal((await fetch(base+'/api/eros/registration',{headers})).status,403);
     console.log(d.side,'login, room, contact rejection and quota isolation OK');

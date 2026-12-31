@@ -8,8 +8,8 @@ import AppHeaderAuth from '../AppHeaderAuth.js';
 export default function GatheringShell({
   children,
   title = '月光聚會',
-  backHref = '/index.html',
-  backLabel = '主頁',
+  backHref = '/',
+  backLabel = '返回主頁',
   maxWidth = '720px',
   redirectPath = '/gatherings',
 }) {

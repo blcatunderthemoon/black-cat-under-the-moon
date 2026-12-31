@@ -121,7 +121,7 @@ function forumIndexJsonLd() {
       path: '/forum',
     }),
     breadcrumbJsonLd([
-      { name: '主頁', path: '/index.html' },
+      { name: '主頁', path: '/' },
       { name: '香港Les討論區｜黑貓樹洞', path: '/forum' },
     ]),
     faqPageJsonLd(FORUM_INDEX_FAQS),

@@ -73,7 +73,7 @@ export default function GuideDetailPage({ guide }) {
       image: guide.cover,
     }),
     breadcrumbJsonLd([
-      { name: '主頁', path: '/index.html' },
+      { name: '主頁', path: '/' },
       { name: '文章', path: '/guides' },
       { name: guide.title, path },
     ]),
@@ -94,7 +94,7 @@ export default function GuideDetailPage({ guide }) {
         headerBrand={<ForumHeaderLogo />}
         headerVariant="forum"
         breadcrumbs={[
-          { label: '主頁', href: '/index.html' },
+          { label: '主頁', href: '/' },
           { label: '文章', href: '/guides' },
           { label: guide.title },
         ]}
@@ -146,7 +146,7 @@ export default function GuideDetailPage({ guide }) {
 
           <nav className="guide-article__foot">
             <Link href="/guides" className="guide-article__back">← 返回所有文章</Link>
-            <a href="/index.html" className="guide-article__back">⌂ 返回主頁</a>
+            <a href="/" className="guide-article__back">返回主頁</a>
           </nav>
         </article>
       </AppShell>

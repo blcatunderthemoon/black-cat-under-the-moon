@@ -126,7 +126,7 @@ export default function CatFamiliesGuide() {
         <Link href="/mirror.html" className="pixel-btn pixel-btn--primary cat-families-cta__btn">
           開始 Mirror Mode 測驗
         </Link>
-        <Link href="/index.html" className="pixel-link cat-families-cta__back">
+        <Link href="/" className="pixel-link cat-families-cta__back">
           ← 返回主頁
         </Link>
       </div>

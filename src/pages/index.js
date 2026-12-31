@@ -1,6 +1,9 @@
 import MoonInstall from '../components/MoonInstall';
 import {CheckSelfie} from '../components/MoonVerification';
 import MoonForm from '../components/MoonForm';
+import MoonSample from '../components/MoonSample';
+import MoonNotifySheet from '../components/MoonNotifySheet';
+import {ForumLockIcon} from '../components/UiIcons';
 import LiveRoom from '../components/MoonLiveRoom';
 import Head from 'next/head';
 import {useRouter} from 'next/router';
@@ -8,6 +11,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../lib/auth-context';
 import { experiment } from '../lib/eros-store';
 import { initial } from '../lib/eros-rules';
+import {channelFromSearch} from '../lib/moon-channel';
 import s from '../styles/Eros.module.css';
 
 export async function getServerSideProps({res}) {
@@ -35,6 +39,11 @@ export default function Home({start}) {
     return ()=>clearInterval(timer);
   },[r.closeAt]);
   useEffect(()=>{
+    const channel=channelFromSearch(window.location.search);
+    if(channel==='unknown') return;
+    try{sessionStorage.setItem('moon-channel',channel);}catch{}
+  },[]);
+  useEffect(()=>{
     let active = true;
     if(!token) set(start);
     if (token && !testPair) {
@@ -61,13 +70,8 @@ export default function Home({start}) {
   }
   return <main className={s.home}>
     <Head>
-      <link rel="manifest" href="/moon.webmanifest"/>
-      <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
-      <meta name="apple-mobile-web-app-capable" content="yes"/>
-      <meta name="apple-mobile-web-app-title" content="Black Cat"/>
-      <meta name="theme-color" content="#1e1230"/>
       <title>{'Black Cat Under The Moon · ' + r.title}</title></Head>
-    <header><a href={token?'/account':'/login?redirect=/'}>{token?'我的帳戶':'登入'}</a></header>
+    <header><a href={token?'/account':'/login?redirect=/'}><ForumLockIcon size={15}/>{token?'我的帳戶':'登入'}</a></header>
 
     {(testPair || data.matched || data.previousPair) && token ? <LiveRoom key={session.user.id} test={!!testPair} token={token}/> : <article>
       {filling && token && !joined ? <MoonForm rules={r} busy={busy} cancel={()=>begin(false)} onSubmit={register}/> : <>
@@ -77,33 +81,41 @@ export default function Home({start}) {
           <img src="/BlackCatPixLogo.png" alt="" width="140" height="140"/>
         </div>
         <span>Black Cat</span><span>Under <strong>The Moon</strong></span>
+        <span className={s.betaLogo}>BETA</span>
       </div>
       <div className={s.landing}>
         <small>✦　{r.title}　✦</small>
-        <h1>用 {r.days} 日，慢慢認識你。</h1>
-        <p>一對一匿名傾偈，{r.reveal?'兩個人都願意先換相。':'由文字開始。'}</p>
-        <div className={s.facts}>{r.minAge}–{r.maxAge} 歲　·　最多 {r.limit/2} 對</div>
+        <h1>試吓用 {r.days} 日，慢慢認識一個人</h1>
+        <div className={s.facts}><span>{r.minAge}–{r.maxAge} 歲</span><span>最多 {r.limit/2} 對</span><span>一對一匿名傾偈</span></div>
       {invited && !busy && !loading && !data.matched && <p role="status">{token?'呢個帳戶暫時冇有效邀請。請確認用返收到通知嘅帳戶登入，或者配對已結束。':'請用收到通知嘅帳戶登入。'}</p>}
       <section aria-live="polite">
-        {busy||loading ? '載入中…' : joined ? <>{data.finalized?'多謝你參加，今輪未能安排配對。':'多謝你填好問卷！如果搵到合適嘅人，我哋會用電郵邀請你。你亦可以返嚟睇配對結果。'}{r.selfie && !data.finalized && token && <CheckSelfie token={token}/>}<br/><button onClick={()=>{if(confirm('確定撤回問卷及退出今輪配對？')) register('DELETE');}}>{data.matched?'退出配對':'撤回報名'}</button></>
+        {busy||loading ? <p className={s.wait} role="status">載入中<span aria-hidden="true">…</span></p> : joined ? <>{data.finalized?'多謝你參加，今輪未能安排配對。':'多謝你填好問卷！如果搵到合適嘅人，我哋會用電郵邀請你。你亦可以返嚟睇配對結果。'}{r.selfie && !data.finalized && token && <CheckSelfie token={token}/>}<br/><button onClick={()=>{if(confirm('確定撤回問卷及退出今輪配對？')) register('DELETE');}}>{data.matched?'退出配對':'撤回報名'}</button></>
           : offline ? '暫時未能讀取招募狀態，請稍後再試。'
-          : data.finalized ? '今輪配對已完成' : r.closeAt>0 && now>=r.closeAt ? '今輪問卷已截止，多謝支持。' : r.applications>0 && count>=r.applications ? '今期問卷已額滿' : !r.open ? '暫未開放報名'
+          : data.finalized ? '今輪配對已完成' : r.closeAt>0 && now>=r.closeAt ? '今輪問卷已截止，多謝支持。' : r.applications>0 && count>=r.applications ? '今期問卷已額滿' : !r.open ? <><p className={s.closedNote} role="status">暫未開放報名</p><MoonNotifySheet defaultEmail={session?.user?.email||''}/></>
           : !token ? <a href="/login?redirect=/">登入參加配對 →</a>
           : <button className={s.mainAction} onClick={()=>{begin(true);tell('');window.scrollTo(0,0);}}>填寫配對問卷 →</button>}
       </section>
       {r.closeAt>0 && r.open && <small>香港時間 {new Date(r.closeAt+28800000).toISOString().slice(0,16).replace('T',' ')} 截止</small>}
       <details className={s.how}>
-        <summary>了解配對玩法</summary>
+        <summary><span>了解配對玩法</span></summary>
         <ol>
-          <li>填今期問卷，分享生活習慣同擇偶偏好。每人只可以填一次。唔係先到先得，名額有限，未必人人配到。</li>
-          <li>雙方年齡同身份偏好要互相符合，再按相處方式配對。每人最多一位，成功先寄電郵。請喺收到邀請後 {r.inviteHours} 小時內登入確認。</li>
-          <li>雙方都接受配對，就可以開始傾偈。你可以隨時退出。{r.prompts?'有話題卡陪你開口。':''}{r.reveal?'由互相回覆起計，滿 '+r.days+' 日並有 '+r.activeDays+' 日雙方都傾過，先可自願換相。':''}</li>
+          <li>填一次問卷。名額有限，未必人人配到。</li>
+          <li>條件互相符合先配對。成功先寄電郵，{r.inviteHours} 小時內確認。</li>
+          <li>雙方有興趣先開始傾，隨時可以退出。{r.reveal?'傾滿 '+r.days+' 日先可自願換相。':''}</li>
         </ol>
+        <MoonSample/>
       </details>
       </div></>}
       {error && <p role="alert">{error}</p>}
     </article>}
     <MoonInstall/>
-    <footer>Black Cat Under The Moon <a href="/privacy.html">私隱政策</a></footer>
+    <footer>
+      <nav aria-label="法律資訊">
+        <a href="/tos.html">條款</a>
+        <a href="/privacy.html">私隱政策</a>
+        <a href="/refund.html">退款</a>
+      </nav>
+      <p className={s.footerCopy}>© Black Cat Under The Moon</p>
+    </footer>
   </main>;
 }

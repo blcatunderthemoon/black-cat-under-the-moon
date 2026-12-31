@@ -1,11 +1,17 @@
 {
-  "name":"Black Cat Under The Moon",
-  "short_name":"Black Cat",
-  "id":"/",
-  "start_url":"/",
-  "scope":"/",
-  "display":"standalone",
-  "background_color":"#07060e",
-  "theme_color":"#1e1230",
-  "icons":[{"src":"/moon-192.png","sizes":"192x192","type":"image/png"},{"src":"/moon-512.png","sizes":"512x512","type":"image/png"},{"src":"/apple-touch-icon.png","sizes":"180x180","type":"image/png"}]
+  "name": "Black Cat Under The Moon",
+  "short_name": "Black Cat",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#163562",
+  "theme_color": "#1e1230",
+  "icons": [
+    { "src": "/moon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/moon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/moon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/moon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
 }

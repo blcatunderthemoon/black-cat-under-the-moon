@@ -3,7 +3,7 @@ import {authorizeDashboardAccess,getDashboardSecret} from '../../../lib/dashboar
 import {roundKey} from '../../../lib/eros-store.js';
 import {verification,pendingChecks} from '../../../lib/moon-check.js';
 import {downloadPhoto,sweepPhotos} from '../../../lib/moon-media.js';
-import {insights} from '../../../lib/moon-insights.js';
+
 
 export default async function handler(req,res){
   res.setHeader('Cache-Control','private,no-store');
@@ -32,10 +32,7 @@ export default async function handler(req,res){
         if(cleanup.remaining) return res.status(503).end();
       }else return res.status(400).end();
     }else if(req.method!=='GET') return res.status(405).end();
-    const pairs=await db.hget(key,'batch')||[];
-    const pipe=db.pipeline();
-    pairs.forEach((_,i)=>pipe.hgetall(key+':pair:'+i+':study'));
-    const data=insights(pairs.length?await pipe.exec():[]);
+    const data={};
     data.checks=(await pendingChecks()).map(({id,pose,expires})=>({id,pose,expires}));
     const ids=await db.zrange(key+':reports',0,49);
     const reports=ids.length?await db.mget(...ids.map(id=>key+':report:'+id)):[];

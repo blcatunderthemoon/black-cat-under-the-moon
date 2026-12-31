@@ -19,7 +19,7 @@ export default function CatFamiliesPage() {
       <AppShell
         title="四大貓家族"
         headerVariant="account"
-        backHref="/index.html"
+        backHref="/"
         maxWidth="720px"
         pageClassName="app-page--cat-families"
         nav={<AppHeaderAuth redirectPath="/cat-families" />}

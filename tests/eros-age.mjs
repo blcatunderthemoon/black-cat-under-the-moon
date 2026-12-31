@@ -11,7 +11,7 @@ const key='eros:'+scope+':001';
 const db=Redis.fromEnv();
 try {
   const {minAge,maxAge,...legacy}=initial;
-  await db.hset(key,{rules:JSON.stringify(legacy)});
+  await db.hset(key,{rules:JSON.stringify({...legacy,limit:40,applications:60})});
   await db.expire(key,300);
   assert.deepEqual((await experiment()).rules,initial);
   const saved=await experiment('save','',{...initial,minAge:21,maxAge:32,open:true});
@@ -44,8 +44,8 @@ assert.equal(parseAnswers(24,{...choices,youngest:20,oldest:27,ig:'abc'}),null);
 assert.equal(selectPairs({a,b:{...a,age:32}},initial).length,0);
 assert.equal(selectPairs({a,b:{...a,ideal_identity:'Pure'}},initial).length,0);
 const pairs=selectPairs(Object.fromEntries(Array.from({length:60},(_,i)=>[String(i),a])),initial);
-assert.equal(pairs.length,20);
-assert.equal(new Set(pairs.flat()).size,40);
+assert.equal(pairs.length,10);
+assert.equal(new Set(pairs.flat()).size,20);
 try {
   const unlimited={...initial,open:true,limit:2};
   await experiment('save','',unlimited);

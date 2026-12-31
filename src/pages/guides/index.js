@@ -33,7 +33,7 @@ export default function GuidesIndexPage({ guides }) {
         path="/guides"
         jsonLd={[
           breadcrumbJsonLd([
-            { name: '主頁', path: '/index.html' },
+            { name: '主頁', path: '/' },
             { name: '文章', path: '/guides' },
           ]),
           organizationJsonLd(),
@@ -43,7 +43,7 @@ export default function GuidesIndexPage({ guides }) {
       <AppShell
         headerBrand={<ForumHeaderLogo />}
         headerVariant="forum"
-        breadcrumbs={[{ label: '主頁', href: '/index.html' }, { label: '文章' }]}
+        breadcrumbs={[{ label: '主頁', href: '/' }, { label: '文章' }]}
         maxWidth="760px"
         warmBackground
         showStarfield={false}
@@ -82,7 +82,7 @@ export default function GuidesIndexPage({ guides }) {
         )}
 
         <nav className="guides-foot">
-          <a href="/index.html" className="guide-article__back">← 返回主頁</a>
+          <a href="/" className="guide-article__back">返回主頁</a>
         </nav>
       </AppShell>
     </>

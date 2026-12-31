@@ -5,6 +5,7 @@ import {verifyTurnstile} from '../../../lib/turnstile';
 import {sweepPhotos} from '../../../lib/moon-media';
 import {findRoom,roomAction} from '../../../lib/eros-room';
 import { experiment } from '../../../lib/eros-store';
+import {normalizeChannel} from '../../../lib/moon-channel';
 
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','private, no-store');
@@ -28,7 +29,7 @@ export default async function handler(req,res) {
       const room=await findRoom(user);
       if(room) await roomAction(room,'leave');
     }
-    const data = await experiment(action,user.id,req.body?.revision,req.body?.age,answers,action==='join' && req.body.research===true);
+    const data = await experiment(action,user.id,req.body?.revision,req.body?.age,answers,action==='join' && req.body.research===true,action==='join' && req.body.intro===true,req.body?.studyVersion===2?2:0,action==='join' && req.body.profile===true,action==='join'?normalizeChannel(req.body?.channel):'unknown');
     if(action==='leave') await sweepPhotos().catch(()=>{});
     res.status(data.error ? 409 : 200).json(data);
   } catch (e) {

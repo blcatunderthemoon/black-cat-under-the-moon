@@ -8,7 +8,13 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useAuth } from '../lib/auth-context.js';
 import { resolvePostAuthDestination, navigateAfterAuth } from '../lib/post-auth-redirect.js';
-import { validateDisplayName, sanitizeDisplayNameInput, DISPLAY_NAME_MAX_LENGTH } from '../lib/display-name-policy.js';
+import {
+  validateDisplayName,
+  sanitizeDisplayNameInput,
+  DISPLAY_NAME_MAX_LENGTH,
+  DISPLAY_NAME_FIELD_LABEL,
+  DISPLAY_NAME_PLACEHOLDER,
+} from '../lib/display-name-policy.js';
 import { validateEmail, validatePassword, PASSWORD_MIN_LENGTH, PASSWORD_PLACEHOLDER } from '../lib/auth-credentials-policy.js';
 import { isDuplicateSignupError, DUPLICATE_EMAIL_ERROR } from '../lib/auth-signup-errors.js';
 import AppShell from '../components/AppShell.js';
@@ -25,8 +31,20 @@ export default function SignupPage() {
   const [confirm, setConfirm] = useState('');
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState('');
+  const [nameError, setNameError] = useState('');
   const [success, setSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  function updateNameError(value, { allowEmpty = false } = {}) {
+    const trimmed = String(value || '').trim();
+    if (!trimmed) {
+      setNameError(allowEmpty ? '請填寫英文名字。' : '');
+      return !allowEmpty;
+    }
+    const nameCheck = validateDisplayName(value);
+    setNameError(nameCheck.ok ? '' : nameCheck.error);
+    return nameCheck.ok;
+  }
 
   useEffect(() => {
     if (!loading && session && router.isReady) {
@@ -39,9 +57,11 @@ export default function SignupPage() {
     e.preventDefault();
     setError('');
 
-    if (!displayName.trim()) { setError('請填寫你的暱稱。'); return; }
+    if (!updateNameError(displayName, { allowEmpty: true })) {
+      document.getElementById('signup-display-name')?.focus();
+      return;
+    }
     const nameCheck = validateDisplayName(displayName);
-    if (!nameCheck.ok) { setError(nameCheck.error); return; }
     const emailCheck = validateEmail(email);
     if (!emailCheck.ok) { setError(emailCheck.error); return; }
     const passwordCheck = validatePassword(password);
@@ -74,11 +94,11 @@ export default function SignupPage() {
       });
       const nameAvailabilityData = await nameAvailabilityRes.json().catch(() => ({}));
       if (!nameAvailabilityRes.ok) {
-        setError(nameAvailabilityData.error || '無法驗證暱稱，請稍後再試。');
+        setError(nameAvailabilityData.error || '無法驗證名字，請稍後再試。');
         return;
       }
       if (!nameAvailabilityData.available) {
-        setError('此暱稱已被使用，請換一個名字。');
+        setError('此名字已被使用，請換一個名字。');
         return;
       }
 
@@ -116,7 +136,7 @@ export default function SignupPage() {
     return (
       <>
         <Head><title>確認 Email — Black Cat Under The Moon</title></Head>
-        <AppShell centered hideHeader pageClassName="app-page--signup">
+        <AppShell centered hideHeader homeBack pageClassName="app-page--signup">
           <div className="pixel-card pixel-card--auth pixel-card--signup pixel-card--signup-success">
             <AuthBrandHeader />
             <p className="signup-success__icon" aria-hidden="true"><HeaderMailIcon size={40} /></p>
@@ -138,13 +158,13 @@ export default function SignupPage() {
   return (
     <>
       <Head><title>註冊 — Black Cat Under The Moon</title></Head>
-      <AppShell centered hideHeader pageClassName="app-page--signup">
+      <AppShell centered hideHeader homeBack pageClassName="app-page--signup">
         <div className="pixel-card pixel-card--auth pixel-card--signup">
-          <AuthBrandHeader tagline="加入月光社群" subtitle="安全、溫暖、找到同頻的她" />
+          <AuthBrandHeader />
 
           <form onSubmit={handleSubmit} className="pixel-form pixel-form--signup" noValidate>
             <label className="pixel-label pixel-label--with-meta" htmlFor="signup-display-name">
-              <span>站內暱稱</span>
+              <span>{DISPLAY_NAME_FIELD_LABEL}</span>
               <span className="pixel-char-count" aria-live="polite">
                 {displayName.length}/{DISPLAY_NAME_MAX_LENGTH}
               </span>
@@ -153,13 +173,28 @@ export default function SignupPage() {
               id="signup-display-name"
               type="text"
               value={displayName}
-              onChange={(e) => setDisplayName(sanitizeDisplayNameInput(e.target.value))}
-              placeholder="中英文、數字，最多 10 字"
+              onChange={(e) => {
+                const next = sanitizeDisplayNameInput(e.target.value);
+                setDisplayName(next);
+                updateNameError(next);
+              }}
+              onBlur={(e) => updateNameError(e.target.value)}
+              placeholder={DISPLAY_NAME_PLACEHOLDER}
               maxLength={DISPLAY_NAME_MAX_LENGTH}
               className="pixel-input"
               disabled={submitting}
-              autoComplete="nickname"
+              autoComplete="given-name"
+              autoCapitalize="words"
+              autoCorrect="off"
+              spellCheck={false}
+              aria-invalid={nameError ? 'true' : 'false'}
+              aria-describedby={nameError ? 'signup-display-name-error' : undefined}
             />
+            {nameError ? (
+              <p id="signup-display-name-error" className="pixel-error" role="alert">
+                {nameError}
+              </p>
+            ) : null}
 
             <label className="pixel-label" htmlFor="signup-email">Email</label>
             <input

@@ -9,7 +9,7 @@
 }
 
 :root {
-  --mode-top-bar-row-h: 44px;
+  --mode-top-bar-row-h: 60px;
   --mode-top-bar-progress-h: 0px;
   --mode-top-bar-h: calc(var(--mode-top-bar-row-h) + var(--mode-top-bar-progress-h));
   /* Capped in mobile-document-scroll.js for in-app browsers (Threads, IG, etc.) */
@@ -17,7 +17,7 @@
   --mode-top-bar-row-pad-y: 16px;
   --mode-top-bar-clearance: calc(var(--site-safe-top) + var(--mode-top-bar-h) + var(--mode-top-bar-row-pad-y));
   /* Shared header chip / back-btn corner radius (主頁、lang、etc.) */
-  --mode-header-chip-radius: 8px;
+  --mode-header-chip-radius: 12px;
 }
 
 html.in-app-webview {
@@ -26,7 +26,7 @@ html.in-app-webview {
 
 html:has(.mode-top-bar--quiz) {
   --mode-top-bar-progress-h: 6px;
-  --mode-top-bar-row-h: 44px;
+  --mode-top-bar-row-h: 60px;
   --quiz-logo-gap: 22px;
   --quiz-logo-gap-above: var(--quiz-logo-gap);
   --quiz-logo-gap-below: var(--quiz-logo-gap);
@@ -285,24 +285,21 @@ html:has(.mode-top-bar--quiz) {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  min-height: 32px;
-  padding: 0 12px;
-  font-family: 'Zpix', 'Press Start 2P', monospace;
-  font-size: 10px;
-  font-weight: normal;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 14px;
+  font-family: "Noto Sans TC", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1;
-  color: #f0ebd8;
+  color: #f2e8cc;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  background: linear-gradient(165deg, rgba(15, 14, 34, 0.97) 0%, rgba(7, 6, 14, 0.98) 100%);
-  border: 1px solid rgba(189, 147, 249, 0.38);
-  border-radius: var(--mode-header-chip-radius, 8px);
-  box-shadow:
-    0 0 0 1px rgba(189, 147, 249, 0.06),
-    0 0 14px rgba(100, 80, 200, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 12px rgba(189, 147, 249, 0.03);
+  background: #251932;
+  border: 1px solid #746089;
+  border-radius: var(--mode-header-chip-radius, 12px);
+  box-shadow: none;
   overflow: visible;
   transition: color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -312,30 +309,14 @@ html:has(.mode-top-bar--quiz) {
 }
 
 .mode-header-chip::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  border-radius: var(--mode-header-chip-radius, 8px) var(--mode-header-chip-radius, 8px) 0 0;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(189, 147, 249, 0.45) 40%,
-    rgba(0, 229, 255, 0.25) 60%,
-    transparent 100%
-  );
-  pointer-events: none;
+  display: none;
 }
 
 .mode-header-chip:hover {
-  color: #ffe066;
-  border-color: rgba(255, 224, 102, 0.45);
-  box-shadow:
-    0 0 0 1px rgba(255, 224, 102, 0.08),
-    0 0 18px rgba(255, 224, 102, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  color: #f2e8cc;
+  border-color: #cbb8f0;
+  background: #312043;
+  box-shadow: none;
 }
 
 /* Home / back buttons in header row */
@@ -350,14 +331,7 @@ html:has(.mode-top-bar--quiz) {
 }
 
 .home-back-btn__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 11px;
-  font-size: 11px;
-  line-height: 1;
-  transform: translateY(-1px);
+  display: none;
 }
 
 .home-back-btn__label {
@@ -800,18 +774,26 @@ html:has(.mode-top-bar--quiz) {
 /* Guest 登入 / 註冊 — shared Chinese label size (not the tiny display-name scale) */
 .auth-nav-badge__item--login,
 .auth-nav-badge__item--signup {
-  font-family: 'Noto Sans TC', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
+  min-width: 44px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #746089;
+  border-radius: 12px;
+  background: #251932;
+  color: #f2e8cc;
+  font-family: "Noto Sans TC", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 .auth-nav-badge__item--login {
-  color: #f0ebd8;
-  padding: 0 8px;
+  color: #f2e8cc;
+  padding: 0 14px;
 }
 
 .auth-nav-badge__item--logout,
@@ -1007,9 +989,10 @@ html:has(.mode-top-bar--quiz) {
   }
 
   .mode-header-chip {
-    font-size: 10px;
-    padding: 0 6px;
-    min-height: 28px;
+    font-size: 14px;
+    padding: 0 12px;
+    min-height: 44px;
+    height: 44px;
   }
   .mode-top-bar__center,
   .mode-top-bar__mode-tag {
@@ -1105,8 +1088,18 @@ html:has(.mode-top-bar--quiz) {
   }
   .auth-nav-badge__item--login,
   .auth-nav-badge__item--signup {
-    font-size: 12px;
-    padding: 0 6px;
+    font-size: 14px;
+    padding: 0 12px;
+    min-height: 44px;
+    height: 44px;
+  }
+  .mode-header-chip--lang,
+  .lang-btn.mode-header-chip--lang {
+    font-size: 14px;
+    padding: 0 12px;
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
   }
   .auth-nav-badge__item--logout {
     font-size: 9px;
@@ -1613,7 +1606,8 @@ body.quiz-viewport[data-automode="mirror"] .site-title {
   z-index: 10001;
 }
 
-body:has(.mode-top-bar--legal) .page {
+body:has(.mode-top-bar--legal) .page,
+body:has(.mode-top-bar--legal) > main {
   padding-top: calc(var(--mode-top-bar-h) + env(safe-area-inset-top, 0) + 28px);
 }
 
@@ -1622,11 +1616,12 @@ body:has(.mode-top-bar--legal) .page {
 }
 
 .mode-top-bar--legal .mode-top-bar__mode-tag {
-  font-family: 'Zpix', 'Press Start 2P', monospace;
-  font-size: 10px;
+  font-family: "Noto Sans TC", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.02em;
-  color: rgba(189, 147, 249, 0.9);
+  letter-spacing: 0;
+  color: #f2e8cc;
   background: none;
   border: none;
   box-shadow: none;
@@ -1665,6 +1660,43 @@ body.lang-en .mode-top-bar--legal .home-back-btn .en {
   display: inline;
 }
 
+.mode-top-bar--legal .mode-top-bar__row {
+  min-height: 56px;
+  padding: 6px 12px;
+}
+
+.mode-top-bar--legal .mode-header-chip,
+.mode-top-bar--legal .home-back-btn.mode-header-chip,
+.mode-top-bar--legal .lang-btn.mode-header-chip--lang,
+.mode-top-bar--legal .auth-nav-badge__item--login,
+.mode-top-bar--legal .auth-nav-badge__item--signup {
+  min-width: 44px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+.mode-top-bar--legal .home-back-btn.mode-header-chip {
+  gap: 4px;
+  padding: 0 8px 0 7px;
+}
+
+.mode-top-bar--legal .home-back-btn__icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.mode-top-bar--legal .mode-top-bar__mode-tag {
+  font-size: 13px;
+  min-height: 44px;
+}
+
 .mode-top-bar--legal .mode-top-bar__nav-slot {
   display: flex;
   align-items: center;
@@ -1673,30 +1705,56 @@ body.lang-en .mode-top-bar--legal .home-back-btn .en {
   min-width: 0;
 }
 
-.mode-header-chip--lang {
-  font-family: 'Zpix', 'Press Start 2P', monospace;
-  font-size: 9px;
-  letter-spacing: 0.02em;
+.mode-header-chip--lang,
+.lang-btn.mode-header-chip--lang {
+  min-width: 32px;
   padding: 0 10px;
-  cursor: pointer;
-  color: rgba(189, 147, 249, 0.88);
-  background: linear-gradient(165deg, rgba(15, 14, 34, 0.97) 0%, rgba(7, 6, 14, 0.98) 100%);
+  font-family: "Noto Sans TC", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #f2e8cc;
+  background: #251932;
+  border: 1px solid #746089;
 }
 
-.mode-header-chip--lang:hover {
-  color: #ffe066;
-  border-color: rgba(255, 224, 102, 0.45);
+.mode-header-chip--lang:hover,
+.lang-btn.mode-header-chip--lang:hover {
+  color: #f2e8cc;
+  border-color: #cbb8f0;
+  background: #312043;
 }
 
 @media (max-width: 520px) {
+  .mode-top-bar--legal .mode-top-bar__row {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .mode-top-bar--legal .mode-top-bar__nav-slot {
+    gap: 4px;
+  }
+
+  .mode-top-bar--legal .mode-header-chip,
+  .mode-top-bar--legal .home-back-btn.mode-header-chip,
+  .mode-top-bar--legal .lang-btn.mode-header-chip--lang,
+  .mode-top-bar--legal .auth-nav-badge__item--login,
+  .mode-top-bar--legal .auth-nav-badge__item--signup {
+    padding: 0 8px;
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
+    font-size: 12px;
+  }
+
   .mode-top-bar--legal .mode-top-bar__mode-tag {
-    font-size: clamp(8px, 2.6vw, 9px);
+    font-size: 13px;
     max-width: none;
     width: max-content;
     overflow: visible;
     text-overflow: clip;
-    min-height: 28px;
-    padding: 0 6px;
+    min-height: 32px;
+    padding: 0 4px;
   }
 }
 
@@ -1822,7 +1880,8 @@ body.lang-en .mode-top-bar--legal .home-back-btn .en {
     flex-shrink: 0;
   }
 
-  body:has(.mode-top-bar--legal) .page {
+  body:has(.mode-top-bar--legal) .page,
+  body:has(.mode-top-bar--legal) > main {
     padding-bottom: calc(var(--mobile-legal-page-bottom, 12px) + env(safe-area-inset-bottom, 0));
   }
 

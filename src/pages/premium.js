@@ -102,7 +102,7 @@ export default function PremiumPage() {
       <AppShell
         title={MOONLIGHT_PASSPORT_BRAND}
         headerVariant="account"
-        backHref="/index.html"
+        backHref="/"
         nav={session ? <AppHeaderAuth redirectPath="/premium" /> : <NavLink href="/login?redirect=/premium">登入</NavLink>}
       >
         <div className="premium-hero">
@@ -113,7 +113,10 @@ export default function PremiumPage() {
           <p className="pixel-subtitle">
             {showOpenAccessBanner
               ? `${MOONLIGHT_PASSPORT_BRAND} 功能而家開放試用中 — 登入即可使用進階 Mirror、主動投信、交換相與論壇無限發文。`
-              : `${MOONLIGHT_PASSPORT_BRAND} — 解鎖進階 Mirror Card、主動投信、交換相與更多社群功能`}
+              : `${MOONLIGHT_PASSPORT_BRAND} — 解鎖進階 Mirror Card、主動投信、交換相與更多社群功能。呢個唔係 Before Sight 月下配對通行證。`}
+          </p>
+          <p className="pixel-subtitle" style={{ fontSize: 12 }}>
+            Before Sight 月下配對同 Passport 分開。使用規則見 <a href="/tos.html" className="pixel-link">使用條款</a>。
           </p>
         </div>
 
@@ -199,7 +202,7 @@ export default function PremiumPage() {
               <a href="/refund.html" className="pixel-link" style={{ marginLeft: 4 }}>退款與取消政策</a>
               。虛擬數位內容，恕不退款。
             </p>
-            <p className="pixel-subtitle" style={{ fontSize: 12 }}>可隨時於帳戶設定取消下月自動續費。</p>
+            <p className="pixel-subtitle" style={{ fontSize: 12 }}>可隨時於帳戶設定取消下月自動續費。月下配對使用規則見 <a href="/tos.html" className="pixel-link">使用條款</a>。</p>
 
             {error && <p className="pixel-error">{error}</p>}
 

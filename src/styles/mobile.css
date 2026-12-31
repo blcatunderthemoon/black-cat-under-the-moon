@@ -1666,8 +1666,8 @@
     grid-row: 1;
     justify-self: start;
     align-self: center;
-    min-height: 30px;
-    height: 30px;
+    min-height: 44px;
+    height: 44px;
   }
 
   .app-header--account .app-header__title.mode-top-bar__mode-tag {
@@ -1731,15 +1731,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 30px;
-    height: 30px;
-    padding: 0 9px;
-    font-size: 10px;
+    min-height: 44px;
+    height: 44px;
+    padding: 0 14px;
+    font-size: 14px;
     z-index: 2;
-    border: 1px solid rgba(189, 147, 249, 0.32);
-    border-radius: var(--mode-header-chip-radius, 8px);
-    background: rgba(15, 14, 34, 0.72);
-    color: #7a7590;
+    border: 1px solid #746089;
+    border-radius: 12px;
+    background: #251932;
+    color: #f2e8cc;
   }
 
   .app-header--account .auth-nav-badge {
@@ -1823,16 +1823,16 @@
 
   /* Account — balanced header vertical rhythm (match inbox toolbar) */
   .app-page--account .app-header--account .mode-top-bar__row {
-    padding: 2px 10px 0;
+    padding: 8px 10px;
   }
 
   .app-page--account .app-header--account .app-header__back.mode-header-chip,
   .app-page--account .app-header--account .app-header-logout-btn {
-    min-height: 30px;
-    height: 30px;
-    padding: 0 9px;
-    font-size: 9px;
-    border-radius: var(--mode-header-chip-radius, 8px);
+    min-height: 44px;
+    height: 44px;
+    padding: 0 14px;
+    font-size: 14px;
+    border-radius: 12px;
   }
 
   .app-page--account .app-header--account .app-header__title.mode-top-bar__mode-tag {
@@ -1976,16 +1976,16 @@
   }
 
   .app-page--inbox .app-header--account .mode-top-bar__row {
-    padding: 2px 10px 0;
+    padding: 8px 10px;
   }
 
   .app-page--inbox .app-header--account .app-header__back.mode-header-chip,
   .app-page--inbox .app-header--account .app-header-logout-btn {
-    min-height: 30px;
-    height: 30px;
-    padding: 0 9px;
-    font-size: 9px;
-    border-radius: var(--mode-header-chip-radius, 8px);
+    min-height: 44px;
+    height: 44px;
+    padding: 0 14px;
+    font-size: 14px;
+    border-radius: 12px;
   }
 
   .app-page--inbox .app-header--account .app-header__title.mode-top-bar__mode-tag {
@@ -2060,8 +2060,8 @@
   }
 
   .app-header--account .app-header-logout-btn {
-    padding: 0 8px;
-    font-size: 9px;
+    padding: 0 14px;
+    font-size: 14px;
   }
 
   .app-header--account .auth-nav-badge:not(.auth-nav-badge--user-toolbar) .auth-nav-badge__name-group {

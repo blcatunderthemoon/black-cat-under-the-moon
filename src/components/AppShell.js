@@ -8,6 +8,8 @@ import ForumWarmBackground from './ForumWarmBackground.js';
 import SiteLegalFooter from './SiteLegalFooter.js';
 import PixelMixedLabel from './PixelMixedLabel.js';
 import { HeaderSettingsIcon } from './HeaderNavIcons.js';
+import MoonHomeBack from './MoonHomeBack.js';
+import { UiHomeIcon } from './UiIcons.js';
 
 const ACCOUNT_HEADER_ZH = 'app-header__text-zh';
 const ACCOUNT_HEADER_EN = 'app-header__text-en';
@@ -35,8 +37,8 @@ export function AppHeaderUser({ name }) {
 export default function AppShell({
   title,
   headerSubtitle,
-  backHref = '/index.html',
-  backLabel = '主頁',
+  backHref = '/',
+  backLabel = '返回主頁',
   nav,
   children,
   maxWidth = '640px',
@@ -45,6 +47,7 @@ export default function AppShell({
   showStarfield = true,
   warmBackground = false,
   hideHeader = false,
+  homeBack = false,
   headerVariant,
   alignHeader = false,
   mainClassName,
@@ -100,7 +103,7 @@ export default function AppShell({
         href={backHref}
         className="app-header__back"
       >
-        {backLabel === '主頁' ? '⌂ 主頁' : `← ${backLabel}`}
+        {backLabel === '返回主頁' || backLabel === '主頁' ? '返回主頁' : `← ${backLabel}`}
       </a>
       {headerBrand ? (
         <div className="app-header__brand">{headerBrand}</div>
@@ -140,9 +143,16 @@ export default function AppShell({
       <a
         href={backHref}
         className="app-header__back home-back-btn mode-header-chip"
+        aria-label={backHref === '/' ? '返回主頁' : backLabel}
       >
-        <span className="home-back-btn__icon" aria-hidden="true">{backLabel === '主頁' ? '⌂' : '←'}</span>
-        <span className="home-back-btn__label app-header__back-label">{backLabel}</span>
+        {(backHref === '/' && (backLabel === '主頁' || backLabel === '返回主頁')) ? (
+          <>
+            <UiHomeIcon size={14} />
+            <span className="home-back-btn__label app-header__back-label">返回</span>
+          </>
+        ) : (
+          <span className="home-back-btn__label app-header__back-label">{backLabel}</span>
+        )}
       </a>
       {title ? (
         <h1 className="app-header__title mode-top-bar__center mode-top-bar__mode-tag">
@@ -161,6 +171,7 @@ export default function AppShell({
     <div className={`${pageClass}${pageClassName ? ` ${pageClassName}` : ''}`}>
       {warmBackground ? <ForumWarmBackground /> : (showStarfield && <StarfieldBackground />)}
 
+      {hideHeader && homeBack ? <MoonHomeBack /> : null}
       {!hideHeader && (
         <header className={headerClass}>
           {breadcrumbs ? (

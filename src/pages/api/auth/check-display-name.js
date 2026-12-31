@@ -55,6 +55,6 @@ export default async function handler(req, res) {
     return res.status(200).json({ available: !taken });
   } catch (err) {
     console.error('[check-display-name]', err);
-    return res.status(500).json({ error: '無法驗證暱稱，請稍後再試。' });
+    return res.status(500).json({ error: '無法驗證名字，請稍後再試。' });
   }
 }

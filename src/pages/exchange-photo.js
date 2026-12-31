@@ -387,7 +387,7 @@ export default function ExchangePhotoPage() {
 
         title={pageTitle}
 
-        backHref={redirect || '/index.html'}
+        backHref={redirect || '/'}
 
         headerVariant="account"
 

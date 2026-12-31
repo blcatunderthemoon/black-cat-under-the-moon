@@ -5,13 +5,20 @@ import {roundKey} from './eros-store.js';
 const sessions=new Map();
 // Cache only verified identities and their immutable room assignment. No tokens,
 // message data or consent state. Sensitive actions always call the authority.
-export async function chatContext(req,load,fast,renew=false){
+export async function chatContext(req,load,fast,renew=false,retain){
   const header=req.headers.authorization;
   if(!header?.startsWith('Bearer '))return load();
   const key=roundKey()+':'+createHash('sha256').update(header).digest('hex');
   const hit=sessions.get(key);
   if(!fast){sessions.delete(key);return load();}
-  if(!renew && hit?.until>Date.now())return hit.value;
+  if(!renew && hit?.until>Date.now()){
+    // Start renewal while the current authorization is still valid. Never serve
+    // expired entries. The handler keeps the request alive through completion.
+    if(retain && !hit.pending && hit.until-Date.now()<6000){
+      retain(chatContext(req,load,true,true).catch(()=>{}));
+    }
+    return hit.value;
+  }
   if(hit?.pending)return hit.pending;
   let exp;
   try{
@@ -73,7 +80,7 @@ export const chatBatch={
   eval(...params){
     return new Promise((resolve,reject)=>{
       pending.push({params,resolve,reject});
-      if(pending.length===1)timer=setTimeout(flush,12);
+      if(pending.length===1)timer=setTimeout(flush,2);
       if(pending.length>=10)void flush();
     });
   }

@@ -22,10 +22,10 @@ function Today({item,busy,patch}){
       e.preventDefault();
       if(text && !contact && !busy)patch('daily',{id:String(item.date),text});
     }}>
-      <p>自由參加，唔計分。交咗唔可以改，雙方都答咗先互相睇到。香港時間午夜換題，揭曉後可重溫最近七日嘅答案。</p>
+      <p>自由參加，唔計分。交咗唔可以改。對方會知道你已答，雙方都答咗先睇到答案。香港時間午夜換題，揭曉後可重溫最近七日嘅答案。</p>
       <textarea aria-label="今日默契題答案" placeholder="寫低你嘅答案…" value={draft}
         maxLength={160} rows={3} required disabled={busy} onChange={e=>write(e.target.value)}/>
-      {contact && <p role="alert">請避免提及 IG 或 Telegram。</p>}
+      {contact && <p role="alert">請避免提及 IG、Telegram 或 @帳號。</p>}
       <div><small>{draft.length} / 160</small>
         <button type="submit" disabled={busy || !text || contact}>交答案</button>
       </div>
@@ -37,7 +37,7 @@ export default function MoonDaily({daily,busy,patch}){
   if(!daily?.length)return null;
   const [item,...past]=daily;
   return <div className={s.journey+' ph-no-capture'}>
-    <strong>{item.theirs?'答案已揭曉':item.mine?'等待揭曉':'今日一題'}</strong>
+    <strong>{item.theirs?'答案已揭曉':item.mine?'等待揭曉':item.partnerReady?'對方已答，交答案後就可以一齊睇':'今日一題'}</strong>
     <Today key={item.date} item={item} busy={busy} patch={patch}/>
     {!!past.length && <details>
       <summary>最近七日已揭曉嘅答案</summary>

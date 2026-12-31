@@ -12,12 +12,17 @@ import { readMeCache } from '../lib/me-cache.js';
 import { readMirrorCardMeCache, writeMirrorCardMeCache } from '../lib/mirror-card-cache.js';
 import AppShell from '../components/AppShell.js';
 import AppHeaderAuth from '../components/AppHeaderAuth.js';
-import AccountMirrorFamilySummary from '../components/AccountMirrorFamilySummary.js';
-import PixelMoonIcon from '../components/PixelMoonIcon.js';
 import PremiumMoonBadge from '../components/PremiumMoonBadge.js';
 import { isPassportGatingDisabled, hasRealPassportSubscription, MOONLIGHT_PASSPORT_BRAND } from '../lib/premium.js';
 import AccountSubscriptionPanel from '../components/AccountSubscriptionPanel.js';
-import { validateDisplayName, sanitizeDisplayNameInput, DISPLAY_NAME_MAX_LENGTH } from '../lib/display-name-policy.js';
+import {
+  validateDisplayName,
+  sanitizeDisplayNameInput,
+  DISPLAY_NAME_MAX_LENGTH,
+  DISPLAY_NAME_FIELD_LABEL,
+  DISPLAY_NAME_PLACEHOLDER,
+  DISPLAY_NAME_HINT,
+} from '../lib/display-name-policy.js';
 import { validatePassword, PASSWORD_MIN_LENGTH, PASSWORD_REQUIREMENTS_LABEL } from '../lib/auth-credentials-policy.js';
 import PasswordRequirementsChecklist from '../components/PasswordRequirementsChecklist.js';
 import PageLoadingShell from '../components/PageLoadingShell.js';
@@ -39,6 +44,7 @@ export default function AccountPage() {
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState('');
   const [saveOk, setSaveOk] = useState(true);
+  const [nameError, setNameError] = useState('');
 
   const [pwNew, setPwNew] = useState('');
   const [pwConfirm, setPwConfirm] = useState('');
@@ -167,11 +173,13 @@ export default function AccountPage() {
       previousName: profile?.profile?.display_name,
     });
     if (!nameCheck.ok) {
+      setNameError(nameCheck.error);
       setSaveOk(false);
-      setSaveMsg(nameCheck.error);
+      setSaveMsg('');
       setSaving(false);
       return;
     }
+    setNameError('');
     const previousName = String(profile?.profile?.display_name || '').trim();
     if (nameCheck.value !== previousName) {
       try {
@@ -189,19 +197,19 @@ export default function AccountPage() {
         const nameAvailabilityData = await nameAvailabilityRes.json().catch(() => ({}));
         if (!nameAvailabilityRes.ok) {
           setSaveOk(false);
-          setSaveMsg(nameAvailabilityData.error || '無法驗證暱稱，請稍後再試。');
+          setSaveMsg(nameAvailabilityData.error || '無法驗證名字，請稍後再試。');
           setSaving(false);
           return;
         }
         if (!nameAvailabilityData.available) {
           setSaveOk(false);
-          setSaveMsg('此暱稱已被使用，請換一個名字。');
+          setSaveMsg('此名字已被使用，請換一個名字。');
           setSaving(false);
           return;
         }
       } catch {
         setSaveOk(false);
-        setSaveMsg('無法驗證暱稱，請稍後再試。');
+        setSaveMsg('無法驗證名字，請稍後再試。');
         setSaving(false);
         return;
       }
@@ -286,7 +294,7 @@ export default function AccountPage() {
   const showShell = clientReady && (session || hasStoredAuth);
   const userId = session?.user?.id ?? storedAuth?.user?.id;
   const meData = profile ?? (userId ? readMeCache(userId) : null);
-  const pageReady = mirrorCardKnown && (profileHydrated || Boolean(meData));
+  const pageReady = profileHydrated || Boolean(meData);
   const booting = !clientReady || (loading && !hasStoredAuth && !session);
 
   if (booting || !showShell || !pageReady) {
@@ -296,7 +304,7 @@ export default function AccountPage() {
         headerVariant="account"
         pageClassName="app-page--account"
         maxWidth="520px"
-        backHref="/index.html"
+        backHref="/"
         nav={<AppHeaderAuth redirectPath="/account" />}
       />
     );
@@ -315,57 +323,63 @@ export default function AccountPage() {
       </Head>
       <AppShell
         title="帳號"
-        backHref="/index.html"
+        backHref="/"
         headerVariant="account"
         pageClassName="app-page--account"
         maxWidth="520px"
         nav={<AppHeaderAuth redirectPath="/account" />}
       >
-        <section id="mirror-card" className="pixel-card pixel-card--moon account-mirror-section account-mirror-section--family">
-          {mirrorCard ? (
-            <>
-              <header className="account-mirror-section__head">
-                <p className="mirror-card-bio__eyebrow account-mirror-section__eyebrow">
-                  <span className="mirror-card-bio__eyebrow-prefix" aria-hidden="true">//</span>
-                  <span className="mirror-card-bio__eyebrow-label">貓家族</span>
-                  <span className="mirror-card-bio__eyebrow-line" aria-hidden="true" />
-                </p>
-              </header>
-              <AccountMirrorFamilySummary
-                card={mirrorCard}
-                displayName={profile?.profile?.display_name}
-              />
-            </>
-          ) : (
-            <div className="pixel-empty account-mirror-empty">
-              <PixelMoonIcon />
-              <p className="pixel-subtitle account-mirror-empty__text">
-                你還沒有 Mirror Card。<br />
-                先完成 Mirror Mode 測驗，生成你的專屬鏡像卡。
-              </p>
-              <a href="/mirror.html" className="pixel-btn pixel-btn--primary account-action-btn account-mirror-empty__cta">
-                開始 Mirror Mode<span className="account-btn-arrow" aria-hidden="true"> ▶</span>
-              </a>
-            </div>
-          )}
-        </section>
-
         <section className="pixel-card pixel-card--moon">
-          <h2 className="pixel-section-title">// 個人資料</h2>
+          <h2 className="pixel-section-title">個人資料</h2>
           <form onSubmit={handleSaveProfile} className="pixel-form">
             <label className="pixel-label">
-              顯示名稱
+              <span className="pixel-label--with-meta">
+                <span>{DISPLAY_NAME_FIELD_LABEL}</span>
+                <span className="pixel-char-count">{displayName.length}/{DISPLAY_NAME_MAX_LENGTH}</span>
+              </span>
               <input
+                id="account-display-name"
                 value={displayName}
-                onChange={(e) => setDisplayName(sanitizeDisplayNameInput(e.target.value))}
+                onChange={(e) => {
+                  const next = sanitizeDisplayNameInput(e.target.value);
+                  setDisplayName(next);
+                  if (!String(next || '').trim()) {
+                    setNameError('');
+                    return;
+                  }
+                  const nameCheck = validateDisplayName(next, {
+                    previousName: profile?.profile?.display_name,
+                  });
+                  setNameError(nameCheck.ok ? '' : nameCheck.error);
+                }}
+                onBlur={(e) => {
+                  const next = e.target.value;
+                  if (!String(next || '').trim()) {
+                    setNameError('請填寫英文名字。');
+                    return;
+                  }
+                  const nameCheck = validateDisplayName(next, {
+                    previousName: profile?.profile?.display_name,
+                  });
+                  setNameError(nameCheck.ok ? '' : nameCheck.error);
+                }}
                 maxLength={DISPLAY_NAME_MAX_LENGTH}
                 required
                 className="pixel-input"
-                placeholder="中英文、數字，最多 10 字"
+                placeholder={DISPLAY_NAME_PLACEHOLDER}
                 inputMode="text"
-                autoComplete="nickname"
+                autoComplete="given-name"
+                autoCapitalize="words"
+                autoCorrect="off"
+                spellCheck={false}
+                aria-invalid={nameError ? 'true' : 'false'}
+                aria-describedby={nameError ? 'account-display-name-error' : 'account-display-name-hint'}
               />
-              <span className="pixel-char-count" style={{ textAlign: 'right' }}>{displayName.length}/{DISPLAY_NAME_MAX_LENGTH}</span>
+              {nameError ? (
+                <span id="account-display-name-error" className="pixel-error" role="alert">{nameError}</span>
+              ) : (
+                <span id="account-display-name-hint" className="pixel-field-hint">{DISPLAY_NAME_HINT}</span>
+              )}
             </label>
 
             <label className="pixel-label">
@@ -389,7 +403,7 @@ export default function AccountPage() {
         </section>
 
         <section className="pixel-card pixel-card--moon">
-          <h2 className="pixel-section-title">// 帳號資訊</h2>
+          <h2 className="pixel-section-title">帳號資訊</h2>
           <div className="pixel-info-row">
             <span style={{ color: 'var(--text-muted)' }}>Email</span>
             <span>{session.user?.email || '—'}</span>
@@ -438,7 +452,7 @@ export default function AccountPage() {
         </section>
 
         <section className="pixel-card pixel-card--moon">
-          <h2 className="pixel-section-title">// 更改密碼</h2>
+          <h2 className="pixel-section-title">更改密碼</h2>
           <form onSubmit={handleChangePassword} className="pixel-form">
             <label className="pixel-label">
               {PASSWORD_REQUIREMENTS_LABEL}
@@ -472,7 +486,7 @@ export default function AccountPage() {
         </section>
 
         <section className="pixel-card pixel-card--moon">
-          <h2 className="pixel-section-title">// 通知設定</h2>
+          <h2 className="pixel-section-title">通知設定</h2>
           <form onSubmit={handleSaveNotifPrefs} className="pixel-form">
             <label className="pixel-check-row">
               <input

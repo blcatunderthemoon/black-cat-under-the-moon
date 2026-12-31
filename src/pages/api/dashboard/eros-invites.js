@@ -2,6 +2,7 @@ import {authorizeDashboardAccess,getDashboardSecret} from '../../../lib/dashboar
 import {getAdminClient} from '../../../lib/server-auth';
 import {getGmailTransporter} from '../../../lib/gmail-smtp';
 import {sweepPhotos} from '../../../lib/moon-media';
+import {readyStats,readyMailer} from '../../../lib/moon-ready';
 import {sendInvites,retryFailures} from '../../../lib/eros-invites';
 
 export const config={maxDuration:60};
@@ -32,6 +33,7 @@ export default async function handler(req,res) {
         if(!info.accepted?.length) throw Error('No SMTP confirmation');
       }
     });
+    stats.ready=await readyStats(req.body?.retry===true,readyMailer());
     res.json(stats);
   } catch {res.status(503).json({error:'未能完成通知，請檢查設定後繼續。'});}
 }

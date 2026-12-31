@@ -8,15 +8,45 @@
 import { filterContent } from './content-filter.js';
 
 export const DISPLAY_NAME_MAX_LENGTH = 10;
+export const DISPLAY_NAME_MIN_LENGTH = 2;
+export const DISPLAY_NAME_FIELD_LABEL = '英文名字';
+export const DISPLAY_NAME_PLACEHOLDER = 'Hedwig';
+export const DISPLAY_NAME_HINT = '請用有效英文名';
 
-/** Latin letters, digits, and CJK — no spaces or symbols. */
-const DISPLAY_NAME_ALLOWED_RE = /^[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaffa-zA-Z0-9]+$/;
+/** Latin letters only — no Chinese, digits, spaces, or symbols. */
+const DISPLAY_NAME_ALLOWED_RE = /^[A-Za-z]+$/;
+const LATIN_NAME_RE = /^[A-Za-z]{2,10}$/;
+
+const FAKE_LATIN_NAMES = new Set([
+  'aa', 'ab', 'abc', 'abcd', 'xyz', 'xx', 'xxx', 'qq', 'zz', 'kk',
+  'ok', 'no', 'hi', 'hey', 'yo', 'me', 'you',
+  'test', 'user', 'name', 'admin', 'guest', 'null', 'none',
+  'asdf', 'qwer', 'qwerty', 'zxcv', 'hjkl', 'wasd',
+  'haha', 'lol', 'omg', 'idk',
+  'cat', 'kitty', 'moon', 'meow',
+]);
+
+const KEYBOARD_FRAGMENTS = ['asdf', 'qwerty', 'zxcv', 'hjkl', 'wasd'];
 
 /** Strip disallowed characters while typing (client-side). */
 export function sanitizeDisplayNameInput(raw) {
   return String(raw || '')
-    .replace(/[^\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaffa-zA-Z0-9]/g, '')
+    .replace(/[^a-zA-Z]/g, '')
     .slice(0, DISPLAY_NAME_MAX_LENGTH);
+}
+
+/** True when the name looks like a valid English name. */
+export function looksLikeFormalDisplayName(name) {
+  const value = String(name || '').trim();
+  if (!LATIN_NAME_RE.test(value)) return false;
+  const lower = value.toLowerCase();
+  if (FAKE_LATIN_NAMES.has(lower)) return false;
+  if (lower === 'ng') return true;
+  if (KEYBOARD_FRAGMENTS.some((frag) => lower.includes(frag))) return false;
+  if (!/[aeiouy]/.test(lower)) return false;
+  if (/(.)\1{2,}/.test(lower)) return false;
+  if (/^(.)\1+$/.test(lower)) return false;
+  return true;
 }
 
 /** Platform / product names users must not pose as */
@@ -140,24 +170,30 @@ function containsReservedTerm(normalized) {
 export function validateDisplayName(name, options = {}) {
   const trimmed = String(name || '').trim();
   if (!trimmed) {
-    return { ok: false, error: '請填寫你的暱稱。' };
+    return { ok: false, error: '請填寫英文名字。' };
   }
   const previousName = String(options.previousName || '').trim();
   if (previousName && trimmed === previousName) {
     return { ok: true, value: trimmed };
   }
   if (trimmed.length > DISPLAY_NAME_MAX_LENGTH) {
-    return { ok: false, error: `暱稱最多 ${DISPLAY_NAME_MAX_LENGTH} 字。` };
+    return { ok: false, error: `名字最多 ${DISPLAY_NAME_MAX_LENGTH} 個字母。` };
   }
   if (!DISPLAY_NAME_ALLOWED_RE.test(trimmed)) {
-    return { ok: false, error: '暱稱只能使用中英文、數字，不能使用符號或空格。' };
+    return { ok: false, error: '名字只能使用英文字母。' };
+  }
+  if (trimmed.length < DISPLAY_NAME_MIN_LENGTH) {
+    return { ok: false, error: '英文名字太短，最少 2 個字母。' };
+  }
+  if (!looksLikeFormalDisplayName(trimmed)) {
+    return { ok: false, error: '請用有效英文名字。' };
   }
   if (containsReservedTerm(normalizeForReservedCheck(trimmed))) {
-    return { ok: false, error: '此暱稱無法使用，請換一個名字。' };
+    return { ok: false, error: '此名字無法使用，請換一個名字。' };
   }
   const { blocked } = filterContent(trimmed);
   if (blocked) {
-    return { ok: false, error: '暱稱包含不允許的詞語。' };
+    return { ok: false, error: '名字包含不允許的詞語。' };
   }
   return { ok: true, value: trimmed };
 }
@@ -170,5 +206,5 @@ export function resolveSafeDisplayName(rawName, email) {
   const emailPrefix = String(email || '').split('@')[0]?.trim().slice(0, DISPLAY_NAME_MAX_LENGTH);
   if (emailPrefix && validateDisplayName(emailPrefix).ok) return emailPrefix;
 
-  return '貓咪';
+  return 'Luna';
 }

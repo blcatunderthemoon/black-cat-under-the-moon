@@ -24,6 +24,8 @@ export function middleware(request) {
   if (!pathname.startsWith('/api/dashboard/')) {
     if (process.env.SITE_MODE === 'classic') {
       if (pathname === '/privacy.html') return NextResponse.rewrite(new URL('/privacy-classic.html',request.url));
+      if (pathname === '/tos.html') return NextResponse.rewrite(new URL('/tos-classic.html',request.url));
+      if (pathname === '/refund.html') return NextResponse.rewrite(new URL('/refund-classic.html',request.url));
       if (pathname.startsWith('/api/eros/') && pathname!=='/api/eros/cleanup') return new NextResponse(null, { status: 404 });
       return NextResponse.next();
     }
@@ -33,8 +35,11 @@ export function middleware(request) {
         || /^\/api\/billing\/(webhook|status|create-portal-session)$/.test(pathname)) return NextResponse.next();
       return NextResponse.json({ error: '此功能暫停開放' }, { status: 404 });
     }
+    if (pathname === '/pricing') return NextResponse.redirect(new URL('/tos.html', request.url), 307);
     if (pathname === '/' || /^\/(dashboard|auth|login|signup|forgot-password|account)(\/|$)/.test(pathname)
-      || pathname === '/privacy.html' || /\.(png|jpe?g|gif|webp|svg|ico|woff2?|ttf|js|css|webmanifest)$/i.test(pathname)
+      || pathname === '/privacy.html' || pathname === '/tos.html' || pathname === '/refund.html'
+      || pathname === '/about.html' || pathname === '/contact.html'
+      || /\.(png|jpe?g|gif|webp|svg|ico|woff2?|ttf|js|css|webmanifest)$/i.test(pathname)
       || pathname === '/robots.txt') return NextResponse.next();
     return NextResponse.redirect(new URL('/', request.url), 307);
   }

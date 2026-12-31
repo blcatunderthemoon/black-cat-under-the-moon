@@ -3,10 +3,23 @@ import s from '../styles/Eros.module.css';
 import {containsContact} from '../lib/eros-contact';
 
 import {activityClock,appendPage,pageSize} from '../lib/moon-history';
-import {consumeEvents} from '../lib/moon-events';
+import {getBrowserClient} from '../lib/auth-context';
+import {exitReasons} from '../lib/moon-insights';
+import MoonInvitation from './MoonInvitation';
 import MoonDaily from './MoonDaily';
 import MoonConversation from './MoonConversation';
+import MoonKitten,{ChatTrail,PixelMoon} from './MoonKitten';
 import {Journey,Safety} from './MoonJourney';
+
+function ToolMark({name}){
+  const marks={
+    話題:<><rect x="2" y="3" width="12" height="8"/><rect x="4" y="11" width="3" height="2"/><rect x="4" y="6" width="8" height="1" fill="#2a1d3a"/><rect x="4" y="8" width="5" height="1" fill="#2a1d3a"/></>,
+    默契題:<><rect x="7" y="1" width="2" height="2"/><rect x="6" y="3" width="4" height="2"/><rect x="3" y="5" width="10" height="2"/><rect x="5" y="7" width="6" height="2"/><rect x="4" y="9" width="3" height="3"/><rect x="9" y="9" width="3" height="3"/></>,
+    雙人報告:<><rect x="2" y="3" width="4" height="4"/><rect x="10" y="3" width="4" height="4"/><rect x="1" y="8" width="6" height="5"/><rect x="9" y="8" width="6" height="5"/></>,
+    換相:<><rect x="2" y="5" width="12" height="8"/><rect x="6" y="3" width="4" height="2"/><rect x="6" y="7" width="4" height="4" fill="#2a1d3a"/></>
+  };
+  return marks[name]?<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" shapeRendering="crispEdges" fill="currentColor">{marks[name]}</svg>:null;
+}
 const endpoint='/api/eros/room';
 export default function LiveRoom({token,test}) {
   const [room,setRoom]=useState(null);
@@ -20,6 +33,16 @@ export default function LiveRoom({token,test}) {
   const [text,write]=useState('');
   const [pledge,agree]=useState(false);
   const prompt=useRef(false);
+  const [exitForm,askExit]=useState(false),[reason,pick]=useState('');
+  const seenFeatures=useRef(new Map());
+  const track=id=>{
+    if(!room?.journey?.study || Date.now()-(seenFeatures.current.get(id)||0)<60000)return;
+    seenFeatures.current.set(id,Date.now());
+    fetch(endpoint,{method:'PATCH',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+      body:JSON.stringify({action:'feature',id})}).then(r=>{
+        if(!r.ok)seenFeatures.current.delete(id);
+      }).catch(()=>seenFeatures.current.delete(id));
+  };
   const input=useRef(null);
   const [busy,wait]=useState(false);
   const [error,tell]=useState('');
@@ -32,16 +55,15 @@ export default function LiveRoom({token,test}) {
   const pendingMessage=outgoing && !messages.some(m=>m.side===room?.side && m.id===outgoing.id);
   useEffect(()=>{
     if(ended) return;
-    let stopped=false,controller,timeout,pending=false,again=false,paused=false;
+    const client=getBrowserClient();
+    let stopped=false,channel,pending=false,again=false,paused=false;
     const clock=activityClock(mode=>{
       if(mode==='poll'){read();return;}
       paused=mode!=='live';
       setIdle(mode==='idle');
-      controller?.abort();
-      clearTimeout(timeout);
-      connected.current=false;
+      disconnect();
       connect(false);
-      if(!paused)listen();
+      if(!paused)read();
     });
     activity.current=clock;
     const headers={Authorization:'Bearer '+token};
@@ -51,7 +73,7 @@ export default function LiveRoom({token,test}) {
       pending=true;
       const ticket=version.current;
       try {
-        const res=await fetch(endpoint+'?after='+last.current,{headers});
+        const res=await fetch(endpoint+'?after='+last.current+(paused?'&idle=1':''),{headers});
         const data=await res.json();
         if(stopped || ticket!==version.current) return;
         if(!res.ok){
@@ -61,6 +83,7 @@ export default function LiveRoom({token,test}) {
         }
         const received=data.messages?.some(m=>m.seq>last.current);
         update(data);
+        if(data.status!=='ended')listen(data.topic);
         if(received)clock.touch();
       } catch {if(!stopped) connect(false);}
       finally {
@@ -68,44 +91,44 @@ export default function LiveRoom({token,test}) {
         if(again){again=false;read();}
       }
     }
-    async function listen(){
-      if(document.hidden || stopped || paused) return;
-      const current=new AbortController();
-      controller=current;
-      read();
-      try {
-        const res=await fetch(endpoint+'?stream=1',{headers,signal:current.signal});
-        if(!res.ok || !res.body) throw Error();
-        await consumeEvents(res.body,message=>{
-          if(stopped || terminal.current || current.signal.aborted || document.hidden)return;
-          connected.current=true;
-          connect(true);
-          if(message)clock.touch();
-          if(!message || message.seq>last.current+1){read();return;}
-          if(message.seq===last.current+1){
-            last.current=message.seq;
-            show(old=>appendPage(old,[message]));
-          }
-        });
-      } catch {} finally {
-        if(!stopped && !current.signal.aborted){
-          connected.current=false;
-          connect(false);
-          timeout=setTimeout(listen,3000);
-        }
-      }
+    function disconnect(){
+      const old=channel;
+      channel=null;
+      connected.current=false;
+      if(old)client.removeChannel(old).catch(()=>{});
+    }
+    function listen(topic){
+      if(!client || !topic || paused || stopped || document.hidden || channel)return;
+      const current=client.channel(topic,{config:{private:true}});
+      channel=current;
+      current.on('broadcast',{event:'room'},({payload:m})=>{
+        if(stopped || channel!==current || terminal.current || document.hidden)return;
+        if(!Number.isSafeInteger(m?.seq) || m.seq>last.current+1){read();return;}
+        if(m.seq<=last.current)return;
+        clock.touch();
+        last.current=m.seq;
+        show(old=>appendPage(old,[m]));
+      }).subscribe(status=>{
+        if(stopped || channel!==current)return;
+        const live=status==='SUBSCRIBED';
+        connected.current=live;
+        connect(live);
+        if(live)read(); // close the gap between the initial read and subscription
+        else if(status==='CLOSED')disconnect();
+      });
     }
     function visibility(){clock.visibility(document.hidden);}
     visibility();
     
     document.addEventListener('visibilitychange',visibility);
     const timer=setInterval(()=>{if(!paused && !connected.current) read();},4000);
+    const repair=setInterval(()=>{if(!paused && connected.current) read();},30000);
     return ()=>{
       stopped=true;
       clock.stop();
       activity.current=null;
-      controller?.abort();
-      clearTimeout(timeout);
+      disconnect();
+      clearInterval(repair);
       
       document.removeEventListener('visibilitychange',visibility);
       clearInterval(timer);
@@ -118,6 +141,8 @@ export default function LiveRoom({token,test}) {
     if(terminal.current)return;
     if(data.status==='ended'){
       terminal.current=true;
+      askExit(!!data.askExit);
+      selectPanel('');
       pageRequest.current++;
       browse(null);
       draft.current=null;
@@ -134,7 +159,7 @@ export default function LiveRoom({token,test}) {
       last.current=fresh.at(-1).seq;
       show(old=>appendPage(old,fresh));
     }
-    setRoom(prev=>({status:data.status,side:data.side,card:data.card,journey:data.journey,expires:data.expires,
+    setRoom(prev=>({status:data.status,side:data.side,intro:data.intro,notify:data.notify,card:data.card,journey:data.journey,expires:data.expires,
       daily:data.status==='active' && data.card ? data.daily??prev?.daily : null}));
   }
   function latest(){
@@ -167,10 +192,10 @@ export default function LiveRoom({token,test}) {
   const patch=(action,body={})=>act('PATCH',{action,...body});
   async function act(method,payload){
     if(busy) return;
-    if(method==='DELETE' && !confirm('確定結束今輪配對？雙方將無法再聊天，對話會清除。')) return;
+    if(method==='DELETE' && !confirm(room.status==='invited'?'確定婉拒今次配對？今輪唔會再安排其他配對。':'確定結束今輪配對？雙方將無法再聊天，對話會清除。')) return;
     if(method==='POST'){
-      if(!text.trim() || containsContact(text)) return tell('請輸入訊息，請避免提及 IG 或 Telegram。');
-      if(draft.current?.text!==text) draft.current={id:crypto.randomUUID(),text,prompt:prompt.current};
+      if(!text.trim() || containsContact(text)) return tell('請輸入訊息，避免提及 IG、Telegram 或 @帳號。');
+      if(draft.current?.text!==text) draft.current={id:crypto.randomUUID(),text,prompt:!!prompt.current,source:prompt.current||undefined};
       latest();
       setOutgoing(draft.current);
     }
@@ -186,6 +211,8 @@ export default function LiveRoom({token,test}) {
       version.current++;
       if(method==='POST'){write('');draft.current=null;prompt.current=false;}
       if(payload?.action==='report') tell(test?'測試舉報完成，冇提交真人資料。':'已收到舉報。');
+      if(payload?.action==='exitReason'){askExit(false);tell('多謝你嘅意見。');return;}
+      if(payload?.action==='withdrawStudy')askExit(false);
       update(data);
       if(payload?.action==='withdrawStudy') tell('已撤回研究同意。');
     } catch {tell('連線中斷，請重試。');}
@@ -196,8 +223,13 @@ export default function LiveRoom({token,test}) {
   const [panel,selectPanel]=useState('');
   const sheet=useRef(null),chat=useRef(null);
   const today=room?.daily?.[0];
-  const tools=[room?.card && '話題',today && '默契題',room?.card && '雙人報告',room?.journey?.eligible?'換相':'進度'];
+  const tools=[room?.card && '話題',today && '默契題',room?.card && '雙人報告',room?.journey?.eligible && '換相'];
+  useEffect(()=>{
+    if(room?.journey?.study && (navigator.standalone || window.matchMedia('(display-mode: standalone)').matches))track('appOpen');
+  },[room?.journey?.study]);
   function open(name){
+    const feature={'話題':'topicOpen','默契題':'dailyOpen','雙人報告':'reportOpen'}[name];
+    if(feature)track(feature);
     selectPanel(name);
     sheet.current.showModal();
     sheet.current.scrollTop=0;
@@ -220,34 +252,44 @@ export default function LiveRoom({token,test}) {
   },[active]);
   const touch=()=>activity.current?.touch();
   return <section ref={chat} className={active?s.chat+" "+s.live:s.chat} onPointerDown={touch} onKeyDown={touch} onWheel={touch}>
-    {!active && <><small>{test?'測試配對 · '+(room?.side?.toUpperCase()||''):'月下配對'}</small>
-    <h2>{!room?'讀取邀請中…':ended?'配對已結束':active?'月下聊天室':room.status==='waiting'?'你已接受配對':'你有一個新配對'}</h2></>}
+    {(!room || ended) && <><small>{test?'測試配對 · '+(room?.side?.toUpperCase()||''):'月下配對'}</small>
+    <h2>{!room?'讀取邀請中…':'配對已結束'}</h2></>}
     {room && !ended && <>
       {active ? <>
         <div className={s.roomBar}>
-          <strong>☾ 月下聊天室{test?' · '+room.side.toUpperCase():''}</strong>
-          <small>{idle?'閒置中':online?'已連線':'同步中…'}</small>
-          <button className={s.leave} onClick={()=>open('安全')}>安全</button>
+          <strong>
+            <img src="/BlackCatPixLogo.png" width="28" height="28" alt=""/>
+            月下聊天室{test?' · '+room.side.toUpperCase():''}
+          </strong>
+          <small className={s.linkStatus} data-state={idle?'idle':online?'on':'sync'}>{idle?'閒置中':online?'已連線':'同步中…'}</small>
+          <button className={s.leave+' '+s.reportFlag} aria-label="舉報與封鎖" onClick={()=>open('舉報與封鎖')}>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 21V4"/>
+              <path d="M5 4h11l-1.8 4L16 12H5"/>
+            </svg>
+          </button>
         </div>
+        <ChatTrail j={room.journey} onDetails={()=>open('進度')}/>
         <nav className={s.tools} aria-label="聊天工具">
           {tools.filter(Boolean).map(name=><button key={name} onClick={()=>open(name)} aria-haspopup="dialog">
-            {name}{name==='默契題' && today.theirs && <i aria-label="答案已揭曉"/>}
+            <ToolMark name={name}/>
+            {name}{name==='默契題' && <span role="status" className={s.dailyStatus}>{today.partnerReady?'對方已答':today.theirs?'已揭曉':''}</span>}
           </button>)}
         </nav>
         <dialog className={s.sheet} ref={sheet} aria-label={panel} onClose={()=>selectPanel('')}>
-          <div className={s.roomBar}><strong>{panel}</strong>
+          <div className={s.roomBar}><strong><PixelMoon size={16}/>{panel}</strong>
             <button className={s.leave} onClick={()=>sheet.current.close()}>關閉</button>
           </div>
           {error && <span role="alert">{error}</span>}
           <div hidden={panel!=='默契題'}><MoonDaily daily={room.daily} busy={busy} patch={patch}/></div>
           {(panel==='換相'||panel==='進度') && <Journey j={room.journey} token={token} patch={patch} busy={busy}/>}
           {room.card && (panel==='話題'||panel==='雙人報告') && <MoonConversation card={room.card} test={test} busy={busy} patch={patch}
-            report={panel==='雙人報告'} occupied={busy||!!text}
-            insert={question=>{sheet.current.close();prompt.current=true;write(question);input.current?.focus();}}/>}
-          {panel==='安全' && <>
-            <p>請留喺站內交流，系統會檢查 IG 同 Telegram 相關字眼。</p>
+            track={track} report={panel==='雙人報告'} occupied={!!text}
+            insert={question=>{sheet.current.close();prompt.current=panel==='雙人報告'?'report':'topic';track(prompt.current+'Insert');write(question);input.current?.focus();}}/>}
+          {panel==='舉報與封鎖' && <>
+            <p>請留喺站內交流，系統會檢查 IG、Telegram 同 @帳號。</p>
       <Safety room={room} patch={patch} messages={visible} busy={busy} test={test}/>
-      <br/><button className={s.leave} disabled={busy} onClick={()=>act('DELETE')}>{room.status==='invited'?'拒絕配對':'退出配對'}</button>
+      <br/><button className={s.leave} disabled={busy} onClick={()=>act('DELETE')}>{room.status==='invited'?'今次唔適合':'退出配對'}</button>
           </>}
         </dialog>
         {(history || visible[0]?.seq>oldest) && <nav className={s.pages} aria-label="聊天紀錄">
@@ -257,25 +299,36 @@ export default function LiveRoom({token,test}) {
           {paging && <small role="status">讀取中…</small>}
         </nav>}
         <div ref={scroll} role="log" className="ph-no-capture">
-          {!messages.length && !pendingMessage && <p>你哋都接受咗配對。試下問對方，今日有咩小事令你開心？</p>}
+          {!messages.length && !pendingMessage && <div className={s.emptyLog}>
+            <MoonKitten/>
+            <p>你哋都想認識對方。試下問對方，今日有咩小事令你開心？</p>
+            {room.card && <button type="button" onClick={()=>open('話題')}>睇今日話題</button>}
+          </div>}
           {visible.map(m=><p key={m.seq} data-mine={m.side===room.side}><b className={s.speaker}>{m.side===room.side?'我':'對方'}</b>{m.text}</p>)}
-          {pendingMessage && <p data-mine="true" style={{opacity:.8}}>{outgoing.text} <small>傳送中…</small></p>}
+          {pendingMessage && <p data-mine="true" style={{opacity:.8}}>{outgoing.text}</p>}
         </div>
         <form onSubmit={e=>{e.preventDefault();act('POST');}}>
-          <input ref={input} aria-label="訊息" className="ph-no-capture" placeholder="寫低想講嘅說話…" value={text} maxLength={500} required readOnly={busy} onChange={e=>{if(!e.target.value)prompt.current=false;write(e.target.value);}}/>
-          <button disabled={busy}>{outgoing?'傳送中…':draft.current?.text===text?'重試':'傳送'}</button>
+          <input ref={input} aria-label="訊息" className="ph-no-capture" placeholder="寫低想講嘅說話…" value={outgoing?'':text} maxLength={500} required readOnly={busy} onChange={e=>{if(!e.target.value)prompt.current=false;write(e.target.value);}}/>
+          <button className={s.sendButton} disabled={busy} aria-busy={!!outgoing}
+            aria-label={outgoing?'傳送中':draft.current?.text===text?'重試':'傳送'}>
+            {outgoing ? <svg className={s.sendOrbit} aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <circle cx="12" cy="12" r="9" opacity=".22"/>
+              <path d="M12 3a9 9 0 0 1 9 9" strokeLinecap="round"/>
+            </svg> : draft.current?.text===text?'重試':'傳送'}
+          </button>
         </form>
-      </> : room.status==='waiting' ? <p>等緊對方接受。雙方確認後會自動進入聊天室，你亦可以稍後再登入。</p> : <>
-        <p>我哋根據你哋今期嘅問卷，搵到一位同你互相符合條件嘅朋友。想唔想由一句你好開始？雙方都接受先會開放對話。</p>
-        <label><input type="checkbox" checked={pledge} onChange={e=>agree(e.target.checked)}/> 我會真誠交流，唔冒認他人、唔索取站外聯絡方法，尊重彼此界線。</label><br/>
-        <button disabled={busy||!pledge} onClick={()=>act('PUT')}>接受配對</button>
-      </>}
-      {room.expires && <p>邀請有效至 {new Date(room.expires).toLocaleString('zh-HK',{timeZone:'Asia/Hong_Kong'})}（香港）</p>}
-      {!active && <>
-      <Safety room={room} patch={patch} messages={visible} busy={busy} test={test}/>
-      <br/><button className={s.leave} disabled={busy} onClick={()=>act('DELETE')}>{room.status==='invited'?'拒絕配對':'退出配對'}</button>
-      </>}
+      </> : <MoonInvitation room={room} test={test} pledge={pledge} agree={agree} busy={busy} act={act} withdraw={()=>confirm('退出研究並刪除研究紀錄？唔影響配對。')&&patch('withdrawStudy')}/>}
     </>}
+    {ended && exitForm && <div className={s.journey+' ph-no-capture'}>
+      <strong>今次點解想停低？</strong>
+      <p>配對已經結束。呢條問題自願回答，只作研究，對方睇唔到。</p>
+      <select aria-label="退出原因" value={reason} onChange={e=>pick(e.target.value)}>
+        <option value="">揀一個原因</option>
+        {exitReasons.map((label,i)=><option key={label} value={'r'+(i+1)}>{label}</option>)}
+      </select>
+      <button disabled={busy||!reason} onClick={()=>patch('exitReason',{id:reason})}>提交</button>
+      <button disabled={busy} className={s.leave} onClick={()=>askExit(false)}>跳過</button>
+    </div>}
     {ended && <p>雙方已無法再傳送訊息。{!test && <button className={s.leave} disabled={busy} onClick={()=>patch('withdrawStudy')}>撤回研究同意</button>}</p>}
     {error && !panel && <span role="alert">{error}</span>}
   </section>;

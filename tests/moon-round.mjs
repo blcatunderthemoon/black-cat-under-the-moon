@@ -17,7 +17,7 @@ const act=(side,action,text='',id='')=>roomAction({room,key,pair,side},action,{t
 const send=side=>act(side,'send','你好呀',randomUUID());
 try {
   await db.hset(key,{rules:JSON.stringify({days:7,activeDays:4,extension:3,reveal:true,open:true,selfie:true}),
-    'user:a':JSON.stringify({answers:{},research:true}),'user:b':JSON.stringify({answers:{},research:true})});
+    'user:a':JSON.stringify({answers:{},research:true,studyVersion:2}),'user:b':JSON.stringify({answers:{},research:true,studyVersion:2})});
   await db.expire(key,300);
   const challenge=await verification(pair[0],'challenge');
   assert.equal(challenge.status,'challenge');

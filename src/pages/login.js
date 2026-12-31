@@ -80,7 +80,7 @@ export default function LoginPage() {
     return (
       <>
         <Head><title>登入 — Black Cat Under The Moon</title></Head>
-        <AppShell centered hideHeader>
+        <AppShell centered hideHeader homeBack>
           <MoonLoading variant="hero" />
         </AppShell>
       </>
@@ -93,7 +93,7 @@ export default function LoginPage() {
   return (
     <>
       <Head><title>登入 — Black Cat Under The Moon</title></Head>
-      <AppShell centered hideHeader>
+      <AppShell centered hideHeader homeBack>
         <div className="pixel-card pixel-card--auth pixel-card--login">
           <AuthBrandHeader tagline="歡迎回來" />
 

@@ -3294,10 +3294,10 @@
 
   .app-page--gatherings .app-header--account .app-header__back.mode-header-chip,
   .app-page--gatherings .app-header--account .app-header-logout-btn {
-    min-height: 30px;
-    height: 30px;
-    padding: 0 10px;
-    border-radius: var(--mode-header-chip-radius, 8px);
+    min-height: 44px;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
     box-sizing: border-box;
   }
 

@@ -10,11 +10,11 @@ process.env.VERCEL_ENV='qa-'+randomUUID();
 const db=Redis.fromEnv(),key=roundKey(),room=key+':pair:0';
 const sent=[];
 let fail=true;
+const {notifyReady,readyStats}=await import('../src/lib/moon-ready.js');
 const mock={origin:'https://example.org',getUser:async id=>({id,email:id+'@example.org',email_confirmed_at:'confirmed'}),
  send:async msg=>{if(fail&&msg.to==='b@example.org') throw Object.assign(Error(),{code:'EAUTH'});sent.push(msg);}};
-let sub;
 try {
- const entry=JSON.stringify({answers:{interests:'睇戲',identity:'hidden',comfort:'聽我講'}});
+ const entry=JSON.stringify({intro:true,answers:{interests:'睇戲',identity:'hidden',comfort:'聽我講'}});
  await db.hset(key,{rules:JSON.stringify({prompts:true}),batch:JSON.stringify([['user:a','user:b']]),'user:a':entry,'user:b':entry,'user:c':'1'});
  await db.expire(key,300);
  const [a,b,c]=await Promise.all(['a','b','c'].map(id=>findRoom({id})));
@@ -34,17 +34,22 @@ try {
  assert.equal((await roomAction(a,'read')).expires,notified+86400000);
  const sample={text:'你好呀',id:randomUUID()};
  assert((await roomAction(a,'send',sample)).denied);
+ assert.deepEqual((await roomAction(a,'read')).intro,{interests:'睇戲'});
+ assert((await roomAction(a,'report',{text:'騷擾'})).denied);
  assert.equal((await roomAction(a,'accept')).status,'waiting');
+ await notifyReady(a,mock);
+ assert.equal(sent.length,2);
  assert((await roomAction(b,'send',sample)).denied);
  assert.equal((await roomAction(b,'accept')).status,'active');
- sub=db.subscribe(room+':updates');
- const seen=[];
- sub.on('message',evt=>seen.push(evt.message==='refresh'?'refresh':'message'));
- await new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>reject(Error('Subscribe timeout')),6000);
-   sub.on('subscribe',()=>{clearTimeout(timer);resolve();});
-   sub.on('error',reject);
- });
+ fail=true;
+ await Promise.all([notifyReady(a,mock),notifyReady(b,mock)]);
+ assert.deepEqual(await readyStats(),{sent:1,failed:1,review:0});
+ fail=false;
+ assert.deepEqual(await readyStats(true,mock),{sent:2,failed:0,review:0});
+ await notifyReady(a,mock);
+ assert.equal(sent.length,4);
+ assert.equal(new Set(sent.slice(2).map(m=>m.to)).size,2);
+ console.log('Preview, no pre-chat report, mutual mail dedup passed');
  await roomAction(a,'send',sample);
  await roomAction(a,'send',sample);
  const history=await roomAction(b,'read');
@@ -55,8 +60,7 @@ try {
  assert.equal((await roomAction(b,'read',{after:1})).messages.length,0);
  assert.equal((await roomAction(b,'leave')).status,'ended');
  assert.equal((await roomAction(a,'send',sample)).status,'ended');
- console.log('Mutual consent, dedup, catch-up, exit passed. PubSub events',seen);
- assert(seen.includes('refresh') && seen.includes('message'));
+ console.log('Mutual consent, dedup, catch-up, exit passed. ');
  await db.hset(key,{'user:a':entry});
  await db.del(room);
  await db.hset(room+':progress',{notified:Date.now()-86400001});
@@ -67,6 +71,5 @@ try {
  assert.equal((await roomAction(b,'accept')).status,'ended');
  console.log('24h expiry and decline before acceptance passed');
 } finally {
- if(sub) await sub.unsubscribe();
- await db.del(key,key+':outbox',room,...[':progress',':seq',':consent',':chat',':ids',':rate:a',':rate:b'].map(x=>room+x));
+ await db.del(key,key+':ready-mail',key+':outbox',room,...[':progress',':seq',':consent',':chat',':ids',':rate:a',':rate:b'].map(x=>room+x));
 }

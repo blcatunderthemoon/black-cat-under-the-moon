@@ -39,7 +39,7 @@ export default function MyCatPage() {
       />
       <AppShell
         title="我的月光貓"
-        backHref="/index.html"
+        backHref="/"
         maxWidth="560px"
         pageClassName="app-page--my-cat"
         nav={<AppHeaderAuth redirectPath="/my-cat" />}

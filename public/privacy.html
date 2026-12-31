@@ -2,20 +2,27 @@
 <html lang="zh-HK">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover,interactive-widget=resizes-content">
+  <meta name="theme-color" content="#1e1230">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Black Cat">
+  <link rel="manifest" href="/moon.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="description" content="了解月下配對如何使用問卷、保護對話，以及如何撤回報名、退出配對或提出資料要求。">
   <link rel="canonical" href="https://www.blackcatunderthemoon.com/privacy.html">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>私隱政策 · Black Cat Under The Moon</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/auth-nav.css?v=20261231mobile">
+  <link rel="stylesheet" href="css/mobile-webview-scroll.css?v=20260726stickyhdr">
   <style>
     @font-face{font-family:Zpix;src:url('/js/zpix.woff2') format('woff2');font-display:swap}
     *{box-sizing:border-box}
     body{margin:0;background:linear-gradient(#1e1230,#07060e 35rem);color:#e2daef;font:16px/1.8 system-ui,sans-serif}
-    main,header,footer{width:min(100%,720px);margin:auto;padding:0 max(20px,env(safe-area-inset-left)) 0 max(20px,env(safe-area-inset-right))}
-    header{display:flex;align-items:center;justify-content:space-between;padding-top:max(12px,env(safe-area-inset-top))}
-    a,button{color:#e5c7ff;text-underline-offset:4px;overflow-wrap:anywhere}
-    button,header a{display:inline-flex;align-items:center;min-height:44px}
-    button{font:inherit;border:1px solid #806893;border-radius:12px;padding:0 16px;background:#251932;cursor:pointer}
+    main,footer{width:min(100%,720px);margin:auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+    a{color:#e5c7ff;text-underline-offset:4px;overflow-wrap:anywhere}
     h1,h2,strong{color:#f2e8cc}
     h1{font:normal 32px/1.5 Zpix,system-ui;margin:8px 0}
     h2{font-size:1.18rem;line-height:1.5;margin:0 0 12px;color:#efbad0}
@@ -26,39 +33,50 @@
     .brand{margin:12px 0 24px}
     img{display:block;margin:auto;image-rendering:pixelated}
     aside{background:#251a36;border:1px solid #59416b;border-radius:16px;padding:18px;margin-bottom:24px}
+    table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:.92rem}
+    th,td{border:1px solid #59416b;padding:10px 8px;text-align:left;vertical-align:top}
+    th{color:#efbad0;background:#251a36}
     footer{padding-bottom:max(32px,env(safe-area-inset-bottom))}
   </style>
 </head>
 <body>
-  <header><a href="/" id="home">← 返回主頁</a><button id="language" lang="en" type="button">English</button></header>
+  <div class="mode-top-bar mode-top-bar--legal">
+    <div class="mode-top-bar__row">
+      <a href="/" id="home" class="home-back-btn mode-header-chip" aria-label="返回主頁"><svg class="header-nav-icon home-back-btn__icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 11 12 4.5 19.5 11" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 10.2V19h10v-8.8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="home-back-btn__label">返回</span></a>
+      <span class="mode-top-bar__center mode-top-bar__mode-tag" id="bar-title">私隱政策</span>
+      <div class="mode-top-bar__nav-slot">
+        <button type="button" id="language" class="lang-btn mode-header-chip mode-header-chip--lang" lang="en">EN</button>
+      </div>
+    </div>
+  </div>
   <main>
     <div class="brand">
       <img src="/BlackCatPixLogo.png" alt="" width="78" height="78">
       Black Cat Under The Moon
       <h1 id="heading">私隱政策</h1>
-      <time datetime="2026-12-27" id="updated">最後更新：2026 年 12 月 27 日</time>
+      <time datetime="2026-12-31" id="updated">最後更新：2026 年 12 月 31 日</time>
     </div>
     <article id="zh" lang="zh-HK">
       <aside>
         <p><strong>只有你今期主動提交嘅問卷，先會用嚟配對。</strong>你可以用舊帳戶登入，我哋唔會自動帶入以前嘅問卷答案或聯絡資料。</p>
-        <p>配對對象睇唔到你嘅電郵、完整問卷或配對分數。雙方都接受邀請後，先可以傾偈同睇到按你哋喜好準備嘅話題。</p>
+        <p>配對對象睇唔到你嘅電郵、完整問卷或配對分數。雙方都有興趣，先可以傾偈同睇到按你哋喜好準備嘅話題。</p>
       </aside>
       <section>
         <h2>對方會知道啲咩？</h2>
-        <p>對方會知道配對結果，亦會喺雙方接受後睇到你傳送嘅訊息。話題卡可能提到共同興趣、相處節奏或生活喜好，例如你哋都鍾意睇戲。對方有機會從中推斷你部分答案。你可以跳過問題，或者改寫後先發送。</p>
+        <p>新問卷會向今次配對對象顯示你想一齊做嘅事、理想週末，確認前已可見。另行勾選同意先會一併展示年齡、自我描述（身份）同關係期望。對方會知道配對結果，亦會喺交流開放後睇到你傳送嘅訊息。話題卡可能提到共同興趣、相處節奏或生活喜好，例如你哋都鍾意睇戲。對方有機會從中推斷你部分答案。你可以跳過問題，或者改寫後先發送。</p>
         <p>「我哋嘅相同與不同」係自願功能。你可以先預覽，雙方都同意後，對方先會見到最多十項選擇，包括活動、週末、社交、旅行、開場方式、日常聯繫、做決定、攰時嘅陪伴、意見唔同時嘅反應同表達心意。系統記錄本次配對嘅分享選擇。任何一方都可以停止分享，雙方下次同步就會收起對照，唔會收回已經睇過或送出嘅內容。</p>
         <p>話題卡只根據問卷生成，唔會分析你哋嘅對話。年齡及身份偏好由參加者自行填寫，配對成功唔代表平台已核實對方嘅真實身份或年齡。</p>
       </section>
       <section>
-        <p>每日默契題自由參加。提交後唔可以更改，雙方都回答同一日嘅題目先會互相顯示答案。只得一人回答，答案會喺香港時間當晚午夜到期；已揭曉嘅答案由出題當日起計保留七個曆日。退出或封鎖時會提早清除。答案唔用作評分、配對或研究。</p>
+        <p>每日默契題自由參加。提交後對方會知道你已回答。提交後唔可以更改，雙方都回答同一日嘅題目先會互相顯示答案。只得一人回答，答案會喺香港時間當晚午夜到期；已揭曉嘅答案由出題當日起計保留七個曆日。退出或封鎖時會提早清除。答案唔用作評分、配對或研究。</p>
         <h2>聊天點樣處理？會保存幾耐？</h2>
-        <p>為咗讓大家留喺站內交流，系統會自動檢查訊息有冇Instagram 或 Telegram 相關字眼。被攔截嘅內容唔會寫入對話紀錄。請勿傳送敏感資料，對方可能自行截圖或複製訊息。</p>
+        <p>為咗讓大家留喺站內交流，系統會自動檢查訊息有冇 Instagram、Telegram 相關字眼或 @帳號。被攔截嘅內容唔會寫入對話紀錄。請勿傳送敏感資料，對方可能自行截圖或複製訊息。</p>
         <p>訊息會經伺服器處理及儲存，方便即時送達同斷線後補讀。<strong>對話並非端對端加密。</strong>一般配對管理頁唔會展示訊息內容，但有資料庫權限嘅人員技術上可以存取。</p>
         <p>配對期間，系統會保存雙方傳送嘅訊息，方便你分頁翻查，唔再限最近 1,000 條。由最後一條成功傳送嘅新訊息起計，連續 <strong>14 日</strong>冇新訊息，系統就會清除該段對話紀錄。每次有新訊息都會重新計時。</p>
       </section>
       <section>
         <h2>我可以撤回報名或退出嗎？</h2>
-        <p>可以。配對前喺主頁撳「撤回報名」，系統會移除你今期嘅問卷。收到邀請後可以拒絕；已接受亦可以隨時退出，毋須對方同意。</p>
+        <p>可以。配對前喺主頁撳「撤回報名」，系統會移除你今期嘅問卷。收到邀請後可以揀「今次唔適合」；已確認想認識亦可以隨時退出，毋須對方同意。</p>
         <p>任何一方拒絕或退出，系統就會關閉雙方聊天室、清除站內對話同接受紀錄，並移除退出者今期嘅問卷。呢個操作無法收回已寄出嘅電郵，亦無法刪除對方自行保存嘅副本。</p>
         <p>退出唔會刪除帳戶、另一方嘅問卷、配對雙方嘅帳戶識別碼及配對紀錄、結束標記或寄件狀態。呢啲資料唔適用於上述 14 日清除安排。</p>
       </section>
@@ -66,15 +84,31 @@
         <h2>我哋收集咩資料，點樣使用？</h2>
         <p><strong>帳戶及登入。</strong>註冊時提供嘅暱稱、電郵同登入憑證用嚟建立帳戶、確認登入同重設密碼。網站會喺裝置保存登入狀態；如勾選「記住帳號」，瀏覽器亦會保存你嘅電郵。系統可能處理 IP 地址、登入嘗試同連線紀錄，用嚟防止濫用及排查故障。</p>
         <p><strong>問卷及邀請。</strong>月下配對只供年滿 18 歲並符合當期年齡要求嘅人參加。報名屬自願，必填資料包括年齡、身份及配對偏好、生活習慣、溝通方式同關係期望。欠缺必填資料就無法安排配對。今期問卷唔要求社交平台帳號、相片或身份證明文件。</p>
-        <p>我哋會記錄帳戶識別碼、報名時間、期數、問卷版本及答案，按雙方條件同內部評分安排一對一配對。只有配對成功先會收到邀請電郵。系統會記錄邀請寄送狀態、接受時間同配對狀態，用作避免重複寄信、控制聊天室存取及防止已結束嘅配對重新開啟。</p>
+        <p>我哋會記錄帳戶識別碼、報名時間、期數、問卷版本及答案，按雙方條件同內部評分安排一對一配對。只有配對成功先會收到邀請電郵。雙方確認想認識後會再寄聊天室通知。系統會記錄邀請寄送狀態、確認時間同配對狀態，用作避免重複寄信、控制聊天室存取及防止已結束嘅配對重新開啟。如你經帶有短代碼嘅連結進入，報名時可能一併保存該代碼，只用嚟分開統計各宣傳來源，唔會記錄完整網址。</p>
         <p>帳戶、未撤回嘅問卷、配對及寄件紀錄目前未設統一自動刪除期限。我哋只會喺提供服務、處理查詢、保障帳戶安全或履行法律責任所需期間保留資料。你可以按下方方法提出刪除要求。</p>
+        <p>如你喺主頁留下電郵，等下一期開放前通知，我哋只會用呢個電郵通知下期招募，唔會用嚟配對或向其他人展示。</p>
       </section>
       <section>
         <h2>邊啲服務會處理資料？</h2>
-        <p>我哋使用 Cloudflare Turnstile 防止自動報名、Supabase 處理帳戶、登入及私人相片儲存、Upstash Redis 儲存問卷、配對同訊息、Vercel 運行網站及處理連線，以及 Google 郵件服務寄送配對通知。部分頁面會從 Google Fonts 載入字型。服務供應商可能喺香港以外處理資料。</p>
+        <p>我哋使用 Cloudflare Turnstile 防止自動報名、Supabase 處理帳戶、登入、即時訊息傳送及私人相片儲存、Upstash Redis 儲存問卷、配對同訊息、Vercel 運行網站及處理連線，以及 Google 郵件服務寄送配對通知。部分頁面會從 Google Fonts 載入字型。服務供應商可能喺香港以外處理資料。</p>
         <p>自願自拍只供指定管理員核對即時動作，同分時優先，唔會俾對方睇，亦唔代表身份或年齡已核實。核對、取消或鎖定名單時安排刪除，未核對相片 24 小時後停止查閱，由排程清理，失敗會重試。</p>
         <p>換相要另交相片。單方上載最多等七日，雙方確認上載後互相可見最多七日，退出即停止查閱。系統會安排刪相，但無法阻止截圖。封鎖會記錄雙方帳戶以避免再配對。舉報原因同你主動選取嘅訊息會交管理員處理，保存 30 日。</p>
-        <p>雙方自願同意先會記錄研究事件時間同回訪評分，包括回覆、活躍日、話題使用、換相同退出，唔包括訊息原文或相片。由首次記錄起最多保存 90 日，可於聊天室撤回並刪除該對研究紀錄，唔影響聊天。今期配對頁同聊天室冇啟用 PostHog 工作階段錄影。如日後需要將可識別你嘅資料用於另行研究，我哋會先說明用途、保存安排及參與選擇，並按需要取得同意。</p>
+        <p>只有雙方都自願同意新版研究，先會按配對代號記錄配對時間、有冇成員通過真人確認、邀請及交流時間、每日訊息數、發言輪替、回覆間隔、使用時段、主畫面開啟、話題、默契題參與、雙人報告、換相及退出事件。回訪評分、換相時間偏好同退出原因都可以跳過。研究唔保存對話文字、默契題答案、舉報證據或相片，亦唔分析內容。後台只顯示匯總統計，細樣本仍可能令人推斷個別情況。由首次記錄起最多保存 90 日，可喺邀請頁、聊天室安全選單或配對結束頁撤回，刪除成對研究紀錄，唔影響聊天。今期配對頁同聊天室冇啟用 PostHog 工作階段錄影。如日後需要將可識別你嘅資料用於另行研究，我哋會先說明用途、保存安排及參與選擇，並按需要取得同意。</p>
+      </section>
+      <section>
+        <h2>付款證明點樣處理？</h2>
+        <p>月下配對如涉及付款，安排以 <a href="tos.html">使用條款</a> 為準。網站唔會要求你上載付款截圖，亦唔會展示收款碼。Moonlight Passport 嘅人手付款係另一套安排。</p>
+        <p>如其後需要處理付款證明，截圖只會經指定電郵接收，唔會喺網站上載。只有負責核對入帳嘅人員可以查閱。用戶截圖唔等於入帳證據，系統仍要以收款帳戶嘅實際入帳紀錄核對。</p>
+        <table>
+          <thead><tr><th>項目</th><th>處理方法</th></tr></thead>
+          <tbody>
+            <tr><td>截圖可包含</td><td>金額、日期時間、成功狀態同交易參考，用嚟對單。</td></tr>
+            <tr><td>請遮住</td><td>結餘、完整戶口號碼、無關姓名、電話及其他交易。</td></tr>
+            <tr><td>請勿傳送</td><td>密碼、驗證碼或身份證。</td></tr>
+            <tr><td>用途</td><td>核對入帳、處理補件或爭議，以及履行法律責任。</td></tr>
+            <tr><td>保存</td><td>附件按公布保存期處理；涉及爭議可保留至個案結束。財務紀錄按提供服務及法律責任所需期間保存。</td></tr>
+          </tbody>
+        </table>
       </section>
       <section id="contact">
         <h2>查閱、更正或刪除資料</h2>
@@ -85,24 +119,24 @@
     <article id="en" lang="en" hidden>
       <aside>
         <p><strong>We match you using only the questionnaire you submit for this round.</strong> You can sign in with an existing account. We do not import old questionnaire answers or social contact details into matching.</p>
-        <p>Your match cannot see your email, full questionnaire or compatibility score. Chat and personalised conversation starters become available only after you both accept.</p>
+        <p>Your match cannot see your email, full questionnaire or compatibility score. Chat and personalised conversation starters become available after you both show interest.</p>
       </aside>
       <section>
         <h2>What can my match see?</h2>
-        <p>Your match sees the pairing result and, once you both accept, the messages you send. Conversation cards can reveal shared interests, routines or preferences, such as a shared love of films. Your match may infer some of your answers. You can skip a prompt or edit it before sending.</p>
+        <p>For new submissions, your match can see your preferred activity, ideal weekend and conversation opener before confirming. Your match sees the pairing result and, once chat is open, the messages you send. Conversation cards can reveal shared interests, routines or preferences, such as a shared love of films. Your match may infer some of your answers. You can skip a prompt or edit it before sending.</p>
         <p>Side-by-side sharing is optional. Preview your choices before agreeing. Only after both agree can your match see up to ten choices covering activities, weekends, social energy, travel, conversation starters, staying in touch, decisions, comfort, disagreements and expressions of care. We record your sharing choice for this match. Either person can stop sharing. The comparison disappears for both at the next sync. This cannot recall what was already seen or sent.</p>
         <p>Prompts use questionnaire answers only. We do not analyse chats to generate them. Age and identity preferences are self-reported. A match does not mean we have verified someone's identity or age.</p>
       </section>
       <section>
-        <p>Daily questions are optional. Answers are final and visible to your match only when both of you answer the same day's question. A lone answer expires at midnight Hong Kong time. Revealed answers are kept for seven calendar days including the question date, or until either person leaves or blocks the other, whichever comes first. Answers are not used for scoring, matching or research.</p>
+        <p>Daily questions are optional. Your match can see when you have answered. Answers are final and visible to your match only when both of you answer the same day's question. A lone answer expires at midnight Hong Kong time. Revealed answers are kept for seven calendar days including the question date, or until either person leaves or blocks the other, whichever comes first. Answers are not used for scoring, matching or research.</p>
         <h2>How are messages handled?</h2>
-        <p>To keep conversations on the site, automatic checks look for Instagram and Telegram references. Blocked messages are not saved in chat history. Avoid sharing sensitive details. Your match could copy messages or take screenshots.</p>
+        <p>To keep conversations on the site, automatic checks look for Instagram or Telegram references and @handles. Blocked messages are not saved in chat history. Avoid sharing sensitive details. Your match could copy messages or take screenshots.</p>
         <p>Our servers process and store messages for delivery and recovery after a disconnection. <strong>Chats are not end-to-end encrypted.</strong> Messages are not displayed on the regular matching dashboard, but people with database privileges can technically access them.</p>
         <p>We store messages during an active match so both participants can browse earlier conversations. There is no longer a 1,000-message limit. The chat history expires after <strong>14 consecutive days</strong> without a new message. Each successful new message restarts the timer for the entire chat.</p>
       </section>
       <section>
         <h2>Can I withdraw or leave?</h2>
-        <p>Before matching, withdraw on the home page to remove your questionnaire for this round. You can decline an invitation or leave after accepting at any time without the other person's permission.</p>
+        <p>Before matching, withdraw on the home page to remove your questionnaire for this round. You can choose “not a fit this time”, or leave after confirming, at any time without the other person's permission.</p>
         <p>If either person declines or leaves, the room closes for both people. We clear the chat history and acceptance records and remove the withdrawing person's questionnaire for this round. We cannot recall delivered emails or erase copies someone made outside the site.</p>
         <p>Leaving does not delete your account, the other person's questionnaire, the pairing record, the closure marker or email delivery status. The 14-day chat expiry does not cover these records.</p>
       </section>
@@ -110,15 +144,31 @@
         <h2>What do we collect and why?</h2>
         <p><strong>Account and sign-in.</strong> We use your nickname, email and sign-in credentials to create your account, authenticate you and reset your password. Your device stores session data. If you select “Remember account”, your browser also saves your email. We may process IP addresses, login attempts and connection logs to prevent abuse and troubleshoot problems.</p>
         <p><strong>Questionnaire and invitation.</strong> You must be at least 18 and within the age range for the current round. Participation is voluntary. We need your age, identity and matching preferences, lifestyle, communication style and relationship expectations to match you. We do not request social handles, photos or identity documents in this questionnaire.</p>
-        <p>We record your account ID, submission time, round, questionnaire version and answers. We compare mutual preferences and use internal scores for one-to-one matching. Only matched participants receive an invitation email. We record delivery status, acceptance times and match status to prevent duplicate emails, control chat access and keep ended matches closed.</p>
+        <p>We record your account ID, submission time, round, questionnaire version and answers. We compare mutual preferences and use internal scores for one-to-one matching. Only matched participants receive an invitation email. Both receive a chat notification after both confirm that they wish to meet. We record delivery status, confirmation times and match status to prevent duplicate emails, control chat access and keep ended matches closed. If you arrive through a link with a short campaign code, that code may be stored with your questionnaire to separate outreach sources. We do not store the full URL.</p>
         <p>Accounts, questionnaires that have not been withdrawn, pairings and delivery records have no common automatic deletion deadline. We retain data only as needed to provide the service, handle enquiries, protect accounts or meet legal obligations. You may request deletion below.</p>
+        <p>If you leave an email on the home page so we can notify you before the next round opens, we use it only for that recruitment notice. We do not use it for matching or show it to other people.</p>
       </section>
       <section>
         <h2>Which services process data?</h2>
-        <p>Cloudflare Turnstile checks for automated submissions. Supabase handles accounts, sign-in and private photo storage. Upstash Redis stores questionnaires, pairings and messages. Vercel runs the site and processes connections. Google email services deliver match invitations. Some pages load fonts from Google Fonts. Providers may process data outside Hong Kong.</p>
+        <p>Cloudflare Turnstile checks for automated submissions. Supabase handles accounts, sign-in, real-time message delivery and private photo storage. Upstash Redis stores questionnaires, pairings and messages. Vercel runs the site and processes connections. Google email services deliver match invitations. Some pages load fonts from Google Fonts. Providers may process data outside Hong Kong.</p>
         <p>Optional challenge selfies are reviewed by designated admins for tie-breaking only. They are never shown to matches and do not verify identity or age. Deletion is requested on review, cancellation or batch confirmation. Pending photos become inaccessible after 24 hours. Scheduled cleanup retries failed deletions.</p>
         <p>Exchange photos are separate. A single upload waits up to seven days. When both agree and upload, photos are visible for up to seven days. Leaving ends access and triggers deletion. Screenshots cannot be prevented. Blocks record both accounts to avoid repeat matches. Admins receive the report reason and only the message you select as evidence for 30 days.</p>
-        <p>Only if both opt in, we store event times and survey ratings for up to 90 days from the first event, including replies, active days, prompt use, exchange and exit. Research excludes messages and photos. Withdraw in chat to delete the pair’s study record without ending chat. PostHog session recording is disabled on the matching and chat pages for this round. Before using identifiable information for a separate study, we will explain its purpose, retention and participation choices and seek consent where required.</p>
+        <p>Only when both members opt into the new study do we record events by pair for up to 90 days from the first event. These include pairing time, whether either member completed verification, invitation and conversation times, daily counts, turns, reply intervals, time bands, home-screen app use, prompts, participation in daily questions, comparison features, photo exchange and exit. Ratings, preferred exchange timing and exit reasons are optional. Research excludes chat text, daily answers, report evidence and photos. The dashboard shows aggregates, but small groups can still allow inferences. Either participant can withdraw on the invitation screen, in chat or on the ended screen to delete the pair’s study record without ending chat. PostHog session recording is disabled on the matching and chat pages for this round. Before using identifiable information for a separate study, we will explain its purpose, retention and participation choices and seek consent where required.</p>
+      </section>
+      <section>
+        <h2>How are payment proofs handled?</h2>
+        <p>If Before Sight matching involves payment, the arrangement is set out in the <a href="tos.html">Terms of Use</a>. The site will not ask you to upload a payment screenshot, and it will not display a payment QR code. Moonlight Passport manual payment is a separate arrangement.</p>
+        <p>If payment proofs need to be handled later, screenshots will be received only by a designated email address and will not be uploaded on the site. Only staff responsible for checking incoming payments may view them. A user screenshot is not proof of receipt; we still check the receiving account’s actual credit record.</p>
+        <table>
+          <thead><tr><th>Item</th><th>Handling</th></tr></thead>
+          <tbody>
+            <tr><td>A screenshot may include</td><td>Amount, date and time, successful status and a transaction reference, so we can match the order.</td></tr>
+            <tr><td>Please cover</td><td>Account balance, full account numbers, unrelated names, phone numbers and other transactions.</td></tr>
+            <tr><td>Do not send</td><td>Passwords, verification codes or identity documents.</td></tr>
+            <tr><td>Purpose</td><td>Checking receipt, handling missing information or disputes, and meeting legal duties.</td></tr>
+            <tr><td>Retention</td><td>Attachments are handled under the published retention period. Dispute files may be kept until the case ends. Financial records are kept as needed to provide the service and meet legal duties.</td></tr>
+          </tbody>
+        </table>
       </section>
       <section>
         <h2>Access, correction or deletion</h2>
@@ -136,12 +186,17 @@
       byId('zh').hidden = english;
       document.documentElement.lang = english ? 'en' : 'zh-HK';
       byId('language').lang = english ? 'zh-HK' : 'en';
-      byId('language').textContent = english ? '繁體中文' : 'English';
-      byId('home').textContent = english ? '← Home' : '← 返回主頁';
+      byId('language').textContent = english ? '中文' : 'EN';
+      byId('home').querySelector('.home-back-btn__label').textContent = english ? 'Home' : '返回';
+      byId('home').setAttribute('aria-label', english ? 'Home' : '返回主頁');
       byId('heading').textContent = english ? 'Privacy Policy' : '私隱政策';
-      byId('updated').textContent = english ? 'Last updated: 27 December 2026' : '最後更新：2026 年 12 月 27 日';
+      byId('bar-title').textContent = english ? 'Privacy' : '私隱政策';
+      byId('updated').textContent = english ? 'Last updated: 31 December 2026' : '最後更新：2026 年 12 月 31 日';
       document.title = byId('heading').textContent + ' · Black Cat Under The Moon';
     });
   </script>
+  <script src="/js/mobile-document-scroll.js"></script>
+  <script src="js/me-cache.js?v=20260706name"></script>
+  <script src="js/auth-nav.js?v=20260729nopresence"></script>
 </body>
 </html>

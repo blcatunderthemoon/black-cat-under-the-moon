@@ -42,11 +42,6 @@ export default function MoonReview(){
         <p>{r.room} · 提交方 {r.side} · {r.evidence||'無附加訊息'}</p>
         <button onClick={()=>confirm('處理完成並刪除證據？')&&sync('resolve',r.id)}>結案並刪除</button>
       </details>)}
-      <h2>自願研究 · 以配對為單位</h2>
-      <p>只包括雙方同意研究嘅房間。未到觀察時間嘅組合暫不計入。</p>
-      {data.ratios.map(r=><p key={r.label}>{r.label}　{r.total?r.count+' / '+r.total+'（'+Math.round(100*r.count/r.total)+'%）':'未有資料'}</p>)}
-      <h3>自願回訪 · 最少五份先顯示平均</h3>
-      {data.feedback.map(f=><p key={f.key+f.question}>{{third:'第三日',before:'換相前',after:'換相後'}[f.key]} · {f.question} {f.mean} / 5（{f.count} 份）</p>)}
     </fieldset>}
   </section>;
 }

@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useAuth } from '../lib/auth-context.js';
 import { validateEmail } from '../lib/auth-credentials-policy.js';
 import AppShell from '../components/AppShell.js';
+import AuthBrandHeader from '../components/AuthBrandHeader.js';
 import { HeaderMailIcon } from '../components/UiIcons.js';
 
 function buildRedirectQuery(redirect) {
@@ -59,13 +60,14 @@ export default function ForgotPasswordPage() {
     return (
       <>
         <Head><title>重設密碼 — Black Cat Under The Moon</title></Head>
-        <AppShell centered hideHeader>
+        <AppShell centered hideHeader homeBack>
           <div className="pixel-card pixel-card--auth">
+            <AuthBrandHeader />
             <div style={{ fontSize: 40 }} aria-hidden="true"><HeaderMailIcon size={40} /></div>
             <h1 className="pixel-title">請檢查 Email</h1>
             <p className="pixel-subtitle" style={{ lineHeight: 1.8 }}>
               如果此 Email 有註冊帳號，我們已寄出重設密碼連結至<br />
-              <strong style={{ color: 'var(--purple-light)' }}>{email}</strong><br />
+              <strong style={{ color: '#efbad0' }}>{email}</strong><br />
               請檢查收件匣（及垃圾郵件），並在連結過期前完成重設。
             </p>
             <Link
@@ -84,10 +86,9 @@ export default function ForgotPasswordPage() {
   return (
     <>
       <Head><title>忘記密碼 — Black Cat Under The Moon</title></Head>
-      <AppShell centered hideHeader>
+      <AppShell centered hideHeader homeBack>
         <div className="pixel-card pixel-card--auth">
-          <img src="/entrancelogo.png" alt="" className="auth-logo" />
-          <h1 className="pixel-title">忘記密碼</h1>
+          <AuthBrandHeader tagline="忘記密碼" />
           <p className="pixel-subtitle">輸入註冊 Email，我們會寄送重設連結給你</p>
 
           <form onSubmit={handleSubmit} className="pixel-form">

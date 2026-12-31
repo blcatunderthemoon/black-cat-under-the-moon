@@ -313,7 +313,7 @@ export default function MatchesPage() {
         title="我的連線"
         maxWidth="680px"
         headerVariant="account"
-        backHref="/index.html"
+        backHref="/"
         nav={
           <>
             <AppHeaderAuth redirectPath="/matches" />

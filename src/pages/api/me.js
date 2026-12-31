@@ -150,10 +150,10 @@ async function handlePatch(req, res) {
       try {
         const taken = await isDisplayNameTaken(admin, validation.value, { excludeUserId: user.id });
         if (taken) {
-          return res.status(422).json({ error: '此暱稱已被使用，請換一個名字。' });
+          return res.status(422).json({ error: '此名字已被使用，請換一個名字。' });
         }
       } catch {
-        return res.status(500).json({ error: '無法驗證暱稱，請稍後再試。' });
+        return res.status(500).json({ error: '無法驗證名字，請稍後再試。' });
       }
     }
     updates.display_name = validation.value;
@@ -205,7 +205,7 @@ async function handlePatch(req, res) {
 
   if (error) {
     if (updates.display_name && isDisplayNameUniqueViolation(error)) {
-      return res.status(422).json({ error: '此暱稱已被使用，請換一個名字。' });
+      return res.status(422).json({ error: '此名字已被使用，請換一個名字。' });
     }
     return res.status(500).json({ error: 'Failed to update profile' });
   }

@@ -20,6 +20,22 @@ try{
  await assert.rejects(chatContext(a,denied,true));
  await assert.rejects(chatContext(b,denied,false));
  await assert.rejects(chatContext(request('expired',1001),load,true));
+ const c=request('prefetch');
+ const original=await chatContext(c,load,true);
+ t+=5000;
+ let finish,renewal;
+ const pending=()=>new Promise(ok=>{finish=ok});
+ assert.equal(await chatContext(c,pending,true,false,p=>{renewal=p}),original);
+ assert.equal(await chatContext(c,pending,true,false,()=>assert.fail('duplicate renewal')),original);
+ t+=5100;
+ const expired=chatContext(c,load,true);
+ finish({ctx:{room:'new'}});
+ await renewal;
+ assert.equal((await expired).ctx.room,'new');
+ t+=5000;
+ await chatContext(c,denied,true,false,p=>{renewal=p});
+ await renewal;
+ await assert.rejects(chatContext(c,denied,true));
 }finally{Date.now=real;}
 const message={text:'星光🌙\n你好',seq:1};
 const bytes=new TextEncoder().encode('data: refresh\n\ndata: '+JSON.stringify(message)+'\n\n');

@@ -2,14 +2,14 @@
 
 body.home-landing-active {
   --home-ticker-h: 0px;
-  --mode-top-bar-row-h: 44px;
+  --mode-top-bar-row-h: 60px;
   --mode-top-bar-h: calc(var(--mode-top-bar-row-h) + var(--mode-top-bar-progress-h, 0px) + var(--home-ticker-h));
 }
 
 body.home-landing-active:has(#live-activity:not([hidden])) {
   /* ticker lives under carousel; keep mini sticky bar slim */
   --home-ticker-h: 0px;
-  --mode-top-bar-row-h: 44px;
+  --mode-top-bar-row-h: 60px;
 }
 
 /* Soft glass sticky mini navbar */

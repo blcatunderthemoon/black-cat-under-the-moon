@@ -32,7 +32,7 @@ assert submit('a','secret')['daily'][0]['mine']=='secret'
 assert submit('a','secret')['daily'][0]['mine']=='secret'
 assert submit('a','changed')['denied']
 waiting=act('b')
-assert waiting['daily']==initial and 'secret' not in json.dumps(waiting)
+assert waiting['daily']==[dict(initial[0],partnerReady=True)] and 'secret' not in json.dumps(waiting)
 key=room+':daily:'+str(date)
 assert 82790<=db.ttl(key)<=82800
 assert submit('b','reply')['daily'][0]==dict(mine='reply',theirs='secret',index=0,date=date)
@@ -47,6 +47,8 @@ date+=1
 assert act('b')['daily'][1]['mine']=='reply'
 assert act('a')['daily'][0]==dict(date=date,index=1)
 submit('b','private')
+assert act('a')['daily'][0]['partnerReady'] is True
+assert 'private' not in json.dumps(act('a'))
 date+=1
 now+=day
 assert 'private' not in json.dumps(act('a'))
@@ -57,4 +59,4 @@ db.hset(root,'rules','{"prompts":true}')
 act('a','block')
 assert not db.keys(room+':daily:*')
 assert 'daily' not in act('b')
-print('Daily: mutual reveal, single submission, hidden status, no chat progress, midnight, TTL, opt-out and block passed')
+print('Daily: mutual reveal, single submission, partner notification, no chat progress, midnight, TTL, opt-out and block passed')

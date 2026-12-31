@@ -624,7 +624,7 @@ export default function MirrorCardSlugPage({ seo = null }) {
         <PageLoadingShell
           headerVariant="account"
           pageClassName="app-page--mirror-card"
-          backHref="/index.html"
+          backHref="/"
           nav={<AppHeaderAuth redirectPath="/mirror-card" />}
         />
       </>
@@ -640,12 +640,12 @@ export default function MirrorCardSlugPage({ seo = null }) {
           title="Mirror Card"
           headerVariant="account"
           pageClassName="app-page--mirror-card"
-          backHref="/index.html"
+          backHref="/"
           nav={<AppHeaderAuth redirectPath="/mirror-card" />}
         >
           <div className="pixel-empty">
             <p className="pixel-subtitle">找不到這張 Mirror Card。</p>
-            <a href="/index.html" className="pixel-btn pixel-btn--ghost">返回首頁</a>
+            <a href="/" className="pixel-btn pixel-btn--ghost">返回主頁</a>
           </div>
         </AppShell>
       </>
@@ -709,7 +709,7 @@ export default function MirrorCardSlugPage({ seo = null }) {
       <MediaCaptureGuard />
       <AppShell
         title={headerTitle}
-        backHref="/index.html"
+        backHref="/"
         headerVariant="account"
         pageClassName={`app-page--mirror-card${!is_owner ? ' app-page--mirror-card--visitor' : ''}`}
         maxWidth="480px"

@@ -3,13 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="description" content="Moonlight Passport 退款與取消訂閱政策 — PayPal 自動續費與 PayMe/FPS 人手付款說明。">
+  <meta name="theme-color" content="#1e1230">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Black Cat">
+  <link rel="manifest" href="/moon.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="description" content="Black Cat Under The Moon 退款政策 — Before Sight 月下配對通行證的額度、拒絕次數與退款保障。">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://www.blackcatunderthemoon.com/refund.html">
-  <title>退款與取消訂閱政策 · Black Cat Under The Moon</title>
+  <title>退款政策 · Black Cat Under The Moon</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20260725cat11">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/auth-nav.css?v=20260726catglow">
+  <link rel="stylesheet" href="css/auth-nav.css?v=20261231mobile">
   <link rel="stylesheet" href="css/mobile-webview-scroll.css?v=20260726stickyhdr">
   <link rel="stylesheet" href="css/legal-ui-icons.css?v=20260725icons">
   <style>
@@ -22,16 +29,18 @@
     .section-body { font-size: .88rem; } .section-body p { margin-bottom: .7rem; } .section-body ul { padding-left: 1.4rem; margin-bottom: .7rem; }
     .highlight { color: var(--yellow); font-weight: 700; }
     .danger { color: var(--pink); font-weight: 700; }
-    .legal-footer { text-align: center; font-size: .72rem; color: var(--dim); margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid rgba(124,92,252,.15); line-height: 2; }
-    .legal-footer a { color: var(--purple-l); text-decoration: none; }
+    .legal-footer { text-align: center; font-size: .72rem; color: var(--dim); margin-top: 1.4rem; padding-top: 1rem; padding-bottom: max(8px, env(safe-area-inset-bottom)); border-top: 1px solid rgba(124,92,252,.15); line-height: 2; }
+    .legal-footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--purple-l); text-decoration: none; }
+    .legal-table { width: 100%; border-collapse: collapse; margin: .6rem 0 1rem; font-size: .82rem; }
+    .legal-table th, .legal-table td { border: 1px solid var(--border); padding: .55rem .6rem; text-align: left; vertical-align: top; }
+    .legal-table th { color: var(--purple-l); background: rgba(124,92,252,.08); }
     .en { display: none; } body.lang-en .zh { display: none; } body.lang-en span.en, body.lang-en div.en { display: inline; } body.lang-en div.en { display: block; }
-    .lang-btn.mode-header-chip--lang { border: 1px solid rgba(189, 147, 249, 0.38); }
   </style>
 </head>
 <body>
   <div class="mode-top-bar mode-top-bar--legal">
     <div class="mode-top-bar__row">
-      <a href="index.html" class="home-back-btn mode-header-chip"><span class="home-back-btn__icon" aria-hidden="true">⌂</span><span class="home-back-btn__label"><span class="zh">主頁</span><span class="en">Home</span></span></a>
+      <a href="/" class="home-back-btn mode-header-chip" aria-label="返回主頁"><svg class="header-nav-icon home-back-btn__icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 11 12 4.5 19.5 11" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 10.2V19h10v-8.8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="home-back-btn__label"><span class="zh">返回</span><span class="en">Home</span></span></a>
       <span class="mode-top-bar__center mode-top-bar__mode-tag"><span class="zh">退款政策</span><span class="en">Refund</span></span>
       <div class="mode-top-bar__nav-slot">
         <button type="button" class="lang-btn mode-header-chip mode-header-chip--lang" onclick="toggleLang()"><span class="zh">EN</span><span class="en">中文</span></button>
@@ -41,66 +50,84 @@
   <div class="page">
 
     <div class="section">
-      <div class="section-title"><span class="ui-ico ui-ico--gem" aria-hidden="true"></span><span class="zh">數位內容，恕不退款</span><span class="en">Digital Content — No Refunds</span></div>
+      <div class="section-title"><span class="ui-ico ui-ico--sparkle" aria-hidden="true"></span><span class="zh">適用範圍</span><span class="en">Scope</span></div>
       <div class="section-body zh">
-        <p>Moonlight Passport 為<span class="highlight">虛擬數位會員服務</span>，一經訂閱成功並解鎖功能，<span class="danger">恕不接受退款</span>。</p>
-        <p>若你違反<a href="tos.html" style="color:var(--purple-l)">服務條款</a>而被封鎖帳號，<span class="danger">已付費用不予退還</span>。</p>
+        <p>本政策適用於 Before Sight 月下配對（下稱「月下配對」）通行證。第 1 輪及第 2 輪完整試行免費，無須綁定付款方式。在收款帳戶用途、退款途徑及人手核對流程完成確認前，本平台不會就月下配對收取費用。下列規則於其後收費輪次適用。</p>
+        <p>填寫問卷及查閱邀請本身不構成付款要約。計劃票價及何時開始交流，詳見<a href="tos.html">使用條款</a>。</p>
+        <p>月下配對通行證不會自動續期。</p>
       </div>
       <div class="section-body en">
-        <p>Moonlight Passport is a <span class="highlight">virtual digital membership service</span>. Once your subscription is active and features are unlocked, <span class="danger">no refunds will be issued</span>.</p>
-        <p>If your account is suspended or terminated for violating our <a href="tos.html" style="color:var(--purple-l)">Terms of Service</a>, <span class="danger">fees already paid are non-refundable</span>.</p>
+        <p>This policy applies to Before Sight matching passes. Rounds 1 and 2 are free and do not require a payment method. Matching fees will not be collected until the receiving account, refund path and manual reconciliation process have been confirmed. The rules below apply only if a later round becomes paid.</p>
+        <p>Submitting a questionnaire or viewing an invitation is not an offer to pay. Planned prices and when chat starts are set out in the <a href="tos.html">Terms of Use</a>.</p>
+        <p>Matching passes do not renew automatically.</p>
       </div>
     </div>
 
     <div class="section">
-      <div class="section-title"><span class="ui-ico ui-ico--card" aria-hidden="true"></span><span class="zh">PayMe / FPS 人手付款</span><span class="en">PayMe / FPS Manual Payment</span></div>
+      <div class="section-title"><span class="ui-ico ui-ico--card" aria-hidden="true"></span><span class="zh">額度、拒絕與退款</span><span class="en">Credits, Declines and Refunds</span></div>
       <div class="section-body zh">
-        <p>目前 Moonlight Passport 可透過 <span class="highlight">PayMe 掃碼</span> 或 <span class="highlight">FPS 轉數快</span> 人手付款開通（HKD 58 / 月）。</p>
-        <ul>
-          <li>PayMe：前往 <a href="/premium" style="color:var(--purple-l)">Moonlight Passport</a> 頁面掃描 QR Code 入數，備註填寫註冊 Email，並將轉帳截圖寄至 <a href="mailto:blcatunderthemoon@gmail.com" style="color:var(--purple-l)">blcatunderthemoon@gmail.com</a>。</li>
-          <li>FPS：請先電郵 <a href="mailto:blcatunderthemoon@gmail.com" style="color:var(--purple-l)">blcatunderthemoon@gmail.com</a> 聯絡，我們會提供收款資料。</li>
-          <li>人手付款 <span class="highlight">無自動扣款</span>；資格到期後需再次付款續期。</li>
-        </ul>
+        <table class="legal-table">
+          <thead><tr><th>情況</th><th>額度</th><th>退款及保障</th></tr></thead>
+          <tbody>
+            <tr><td>免費試行期間拒絕邀請</td><td>無須使用額度</td><td>不計入其後購票的拒絕次數。</td></tr>
+            <tr><td>雙方各自成功傳送至少一則文字訊息</td><td>各扣減一次</td><td>一般不因其後失聯而自動補回額度。騷擾、錯配、系統故障或安全退出可另行覆核。</td></tr>
+            <tr><td>僅一方傳送文字訊息</td><td>已配合一方不予扣減</td><td>已配合一方不因此計作拒絕。</td></tr>
+            <tr><td>每日題、系統訊息、已讀狀態</td><td>不構成文字訊息，不扣減額度</td><td>不影響保障。</td></tr>
+            <tr><td>已啟用額度後，第一次自行拒絕有效邀請</td><td>額度仍按規則處理</td><td>一般等候退款保障即告終止。</td></tr>
+            <tr><td>第二次、第三次自行拒絕有效邀請</td><td>額度暫予以保留</td><td>第二次提示檢視條件；第三次發出預警。</td></tr>
+            <tr><td>第四次自行拒絕有效邀請</td><td>該額度失效</td><td>失效額度不予退款。</td></tr>
+            <tr><td>收到提醒後無故逾期回覆</td><td>經覆核後可能計作一次拒絕</td><td>須已送達提醒，並給予完整回覆時限。</td></tr>
+            <tr><td>額度啟用滿 30 日仍未開始雙向交流，且尚未失去保障</td><td>可選擇繼續等候</td><td>可就該未使用且未失效的額度申請退款。滿 30 日不會自動使額度失效。</td></tr>
+            <tr><td>對方未完成付款而此次安排結束</td><td>已暫留額度予以解除，不計入拒絕</td><td>尚未交付的新購通行證如何處理，將於正式收款前公布。在此之前本平台不收款。</td></tr>
+            <tr><td>符合保障且整張通行證未使用、未失效</td><td>可申請退回全票</td><td>單次通行證 HK$38；兩次通行證按原價每次 HK$34、首購每次 HK$30.60 計算。首購全額退款後，首購優惠可恢復；部分退款不恢復首購優惠。</td></tr>
+          </tbody>
+        </table>
+        <p>有效邀請指：雙向必要條件符合、參加者可正常查閱及接受、並非重複邀請，且通知已送達。對方撤回、錯配、故障、通知未送達或存在安全爭議，不自動增加本人拒絕次數。</p>
+        <p>核准退款後，相關額度先行凍結；實際退款核對完成後，方標示完成。退款失敗須保留待跟進，不得重複退款，亦不得在退款處理期間同時扣減同一額度。</p>
       </div>
       <div class="section-body en">
-        <p>Moonlight Passport can be activated via <span class="highlight">PayMe QR</span> or <span class="highlight">FPS bank transfer</span> (HKD 58 / month).</p>
-        <ul>
-          <li>PayMe: scan the QR on the <a href="/premium" style="color:var(--purple-l)">Moonlight Passport</a> page, add your registered email in the payment note, and email the receipt to <a href="mailto:blcatunderthemoon@gmail.com" style="color:var(--purple-l)">blcatunderthemoon@gmail.com</a>.</li>
-          <li>FPS: email <a href="mailto:blcatunderthemoon@gmail.com" style="color:var(--purple-l)">blcatunderthemoon@gmail.com</a> first — we will send payment details.</li>
-          <li>Manual payments are <span class="highlight">not auto-renewed</span>; renew before your access expires.</li>
-        </ul>
+        <table class="legal-table">
+          <thead><tr><th>Situation</th><th>Credit</th><th>Refund and protection</th></tr></thead>
+          <tbody>
+            <tr><td>Declining during a free trial round</td><td>No credit is used</td><td>The decline is not counted toward later paid-pass decline limits.</td></tr>
+            <tr><td>Each person has sent at least one text message</td><td>One credit is used from each person</td><td>Later silence does not automatically restore a credit. Harassment, mismatch, system failure or a safety exit may be reviewed separately.</td></tr>
+            <tr><td>Only one person sends a text message</td><td>The cooperating person’s credit is not deducted</td><td>The cooperating person is not treated as having declined.</td></tr>
+            <tr><td>Daily questions, system messages, read receipts</td><td>Not text messages; no credit is used</td><td>Protection is unaffected.</td></tr>
+            <tr><td>First self-initiated decline of a valid invitation after a credit is activated</td><td>The credit is handled under these rules</td><td>The general waiting-refund protection ends.</td></tr>
+            <tr><td>Second and third self-initiated declines of valid invitations</td><td>The credit is retained</td><td>The second decline prompts a review of matching preferences; the third is a warning.</td></tr>
+            <tr><td>Fourth self-initiated decline of a valid invitation</td><td>That credit expires</td><td>An expired credit is not refunded.</td></tr>
+            <tr><td>Unjustified lateness after a reminder</td><td>After review, it may count as one decline</td><td>A reminder must have been delivered, and the full reply window must have been given.</td></tr>
+            <tr><td>30 days after activation with no two-way chat, and protection not lost</td><td>The participant may keep waiting</td><td>A refund may be requested for that unused, unexpired credit. Reaching day 30 does not automatically expire the credit.</td></tr>
+            <tr><td>The other person does not pay and the arrangement ends</td><td>A reserved credit is released and is not counted as a decline</td><td>How an undelivered new purchase is handled will be published before fees are collected. No matching fees are collected before then.</td></tr>
+            <tr><td>Protection remains, and the whole pass is unused and unexpired</td><td>A full refund may be requested</td><td>Single pass HK$38; two-use pass at HK$34 per use, or HK$30.60 per use on first purchase. A full first-purchase refund restores the first-purchase offer; a partial refund does not.</td></tr>
+          </tbody>
+        </table>
+        <p>A valid invitation means mutual eligibility conditions are met, the participant can view and accept it, it is not a duplicate, and notice was delivered. Withdrawal by the other person, mismatch, system failure, undelivered notice or a safety dispute does not automatically add a decline for the participant.</p>
+        <p>After a refund is approved, the related credit is frozen first. The refund is marked complete only after the actual refund is checked. A failed refund remains pending. The same refund must not be issued twice, and the same credit must not be deducted while a refund is in progress.</p>
       </div>
     </div>
 
     <div class="section">
-      <div class="section-title"><span class="ui-ico ui-ico--refresh" aria-hidden="true"></span><span class="zh">取消自動續費</span><span class="en">Cancel Auto-Renewal</span></div>
+      <div class="section-title"><span class="ui-ico ui-ico--refresh" aria-hidden="true"></span><span class="zh">如何申請退款</span><span class="en">How to Request a Refund</span></div>
       <div class="section-body zh">
-        <p>若你使用 PayPal 自動月費，可隨時取消下個月的自動續費：</p>
-        <ul>
-          <li>登入後前往 <a href="/account" style="color:var(--purple-l)">帳戶設定</a>，點擊「管理訂閱 / 取消續費」。</li>
-          <li>你將被導向 PayPal 自動付款管理頁面，可取消訂閱。</li>
-          <li>取消後，你仍可使用 Moonlight Passport 功能直至當前計費週期結束。</li>
-        </ul>
-        <p>若經 PayMe / FPS 人手付款開通，<span class="highlight">無自動扣款</span>，到期後資格自動結束，無需取消。</p>
+        <p>如其後輪次開始收費，請用登記電郵聯絡我們，說明註冊電郵、通行證種類、購買日期及申請原因。我們可能需要核對入帳紀錄後才處理。</p>
+        <p>網站目前不會要求你上載付款截圖，亦不會展示收款碼。如日後需要付款證明，安排以<a href="privacy.html">私隱政策</a>為準。</p>
+        <p>若你違反<a href="tos.html">使用條款</a>而被封鎖或終止帳戶，已付費用不予退還，惟本政策另有規定或法律禁止者除外。</p>
       </div>
       <div class="section-body en">
-        <p>If you subscribed via PayPal auto-pay, you may cancel renewal at any time:</p>
-        <ul>
-          <li>Log in and go to <a href="/account" style="color:var(--purple-l)">Account Settings</a>, then click "Manage subscription / Cancel renewal".</li>
-          <li>You will be redirected to PayPal auto-pay settings to cancel.</li>
-          <li>After cancellation, Moonlight Passport features remain active until the end of the current billing period.</li>
-        </ul>
-        <p>PayMe / FPS manual payments are <span class="highlight">not auto-renewed</span> — access ends when the paid period expires; no cancellation needed.</p>
+        <p>If a later round becomes paid, email us from your registered address and include the registered email, pass type, purchase date and reason. We may need to check the payment record before processing.</p>
+        <p>The site does not currently ask you to upload a payment screenshot, and it will not display a payment QR code. If payment proof is needed later, the <a href="privacy.html">Privacy Policy</a> applies.</p>
+        <p>If your account is suspended or terminated for violating the <a href="tos.html">Terms of Use</a>, fees already paid are non-refundable, except where this policy or applicable law provides otherwise.</p>
       </div>
     </div>
 
     <div class="section">
       <div class="section-title"><span class="ui-ico ui-ico--mail" aria-hidden="true"></span><span class="zh">爭議聯絡</span><span class="en">Disputes</span></div>
       <div class="section-body zh">
-        <p>如有帳單或訂閱相關問題，請聯絡：<a href="mailto:blcatunderthemoon@gmail.com" style="color:var(--purple-l)">blcatunderthemoon@gmail.com</a></p>
+        <p>本平台不保證配對成功、見面或交換相片。如有退款或帳單問題，請聯絡：<a href="mailto:blcatunderthemoon@gmail.com">blcatunderthemoon@gmail.com</a></p>
       </div>
       <div class="section-body en">
-        <p>For billing or subscription questions, contact: <a href="mailto:blcatunderthemoon@gmail.com" style="color:var(--purple-l)">blcatunderthemoon@gmail.com</a></p>
+        <p>The platform does not guarantee a match, a meeting or photo exchange. For refund or billing questions, contact: <a href="mailto:blcatunderthemoon@gmail.com">blcatunderthemoon@gmail.com</a></p>
       </div>
     </div>
 
@@ -111,7 +138,7 @@
         <a href="privacy.html"><span class="zh">私隱政策</span><span class="en">Privacy</span></a> ·
         <a href="contact.html"><span class="zh">聯絡我們</span><span class="en">Contact</span></a>
       </p>
-      <p><span class="zh">最後更新：2026年6月</span><span class="en">Last updated: June 2026</span></p>
+      <p><span class="zh">最後更新：2026年12月31日</span><span class="en">Last updated: 31 December 2026</span></p>
     </div>
   </div>
   <script>

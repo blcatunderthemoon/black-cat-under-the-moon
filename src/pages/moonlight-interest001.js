@@ -261,7 +261,7 @@ export default function MoonlightInterest001Page() {
       <AppShell
         title="Moonlight Gathering"
         headerVariant="account"
-        backHref="/index.html"
+        backHref="/"
         maxWidth="680px"
         pageClassName="app-page--moonlight-interest"
         nav={<AppHeaderAuth redirectPath="/moonlight-interest001" />}

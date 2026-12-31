@@ -10,6 +10,7 @@ import { getBrowserClient } from '../../lib/auth-context.js';
 import { validatePassword, PASSWORD_MIN_LENGTH, PASSWORD_PLACEHOLDER } from '../../lib/auth-credentials-policy.js';
 import PasswordRequirementsChecklist from '../../components/PasswordRequirementsChecklist.js';
 import AppShell from '../../components/AppShell.js';
+import AuthBrandHeader from '../../components/AuthBrandHeader.js';
 import MoonLoading from '../../components/MoonLoading.js';
 import { resolvePostAuthDestination } from '../../lib/post-auth-redirect.js';
 import { UiWarningIcon } from '../../components/UiIcons.js';
@@ -133,8 +134,9 @@ export default function ResetPasswordPage() {
         <meta name="referrer" content="no-referrer" />
         <meta name="robots" content="noindex, nofollow" />
       </Head>
-      <AppShell centered hideHeader>
+      <AppShell centered hideHeader homeBack>
         <div className="pixel-card pixel-card--auth">
+          <AuthBrandHeader />
           {status === 'loading' && (
             <MoonLoading />
           )}
@@ -163,7 +165,6 @@ export default function ResetPasswordPage() {
 
           {status === 'ready' && (
             <>
-              <img src="/entrancelogo.png" alt="" className="auth-logo" />
               <h1 className="pixel-title">設定新密碼</h1>
               <p className="pixel-subtitle">請輸入你的新密碼</p>
 
