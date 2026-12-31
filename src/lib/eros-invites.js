@@ -1,6 +1,6 @@
 import {Redis} from '@upstash/redis';
 import {randomUUID} from 'node:crypto';
-import {roundKey} from './eros-store.js';
+import {roundKey, ensureRound} from './eros-store.js';
 
 export function invitation(origin) {
   const site=new URL(origin);
@@ -24,6 +24,7 @@ return redis.call('HSETNX',box,member,lease)
 
 export async function sendInvites({getUser,send,origin,db=Redis.fromEnv(),size=4}) {
   const msg=invitation(origin);
+  await ensureRound();
   const key=roundKey(),box=key+':outbox';
   const pairs=await db.hget(key,'batch') || [];
   const previous=await db.hgetall(box) || {};
@@ -72,6 +73,7 @@ export async function sendInvites({getUser,send,origin,db=Redis.fromEnv(),size=4
 }
 
 export async function retryFailures(){
+  await ensureRound();
   await Redis.fromEnv().eval(`
     local items=redis.call('HGETALL',KEYS[1])
     for i=1,#items,2 do

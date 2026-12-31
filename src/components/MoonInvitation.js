@@ -33,12 +33,12 @@ export default function MoonInvitation({room,test,pledge,agree,busy,act,withdraw
     {!waiting && <label><input type="checkbox" checked={pledge} onChange={e=>agree(e.target.checked)}/>
       我會尊重界線，唔冒認、唔索取站外聯絡方法</label>}
     <div className={s.decide}>
-      <button type="button" className={s.leave} disabled={busy} onClick={()=>act('DELETE')}><Icon name="no"/>{waiting?'退出配對':'今次唔適合'}</button>
+      <button type="button" className={s.leave} disabled={busy} onClick={()=>act('DELETE')}><Icon name="no"/>{waiting?'退出今次配對':'今次唔適合'}</button>
       {!waiting && <button type="button" disabled={busy||!pledge} onClick={()=>act('PUT')}><Icon name="heart"/>我想認識佢</button>}
     </div>
     <details>
       <summary><Icon name="info"/>配對及私隱<Icon name="caret"/></summary>
-      <small>資料由對方自填，只顯示對方同意公開嘅摘要。資料唔啱或者有安全疑慮，可以先揀「今次唔適合」，再聯絡我哋覆核。{test?'測試帳戶唔會收信。':'可以稍後登入查看進度。'}</small>
+      <small>資料由對方自填，只顯示對方同意公開嘅摘要。資料唔啱或者有安全疑慮，可以先揀「今次唔適合」。</small>
       {!test && <button className={s.leave} disabled={busy} onClick={withdraw}>撤回研究同意</button>}
     </details>
   </div>;

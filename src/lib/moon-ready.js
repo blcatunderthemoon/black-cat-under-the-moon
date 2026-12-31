@@ -2,7 +2,7 @@ import {Redis} from '@upstash/redis';
 import {randomUUID} from 'node:crypto';
 import {getGmailTransporter} from './gmail-smtp.js';
 import {getAdminClient} from './server-auth.js';
-import {roundKey} from './eros-store.js';
+import {roundKey, ensureRound} from './eros-store.js';
 import {invitation} from './eros-invites.js';
 
 export function readyMailer(){
@@ -64,6 +64,7 @@ export async function notifyReady(ctx,mailer,db=Redis.fromEnv(),retry=false){
 }
 
 export async function readyStats(retry=false,mailer=null,db=Redis.fromEnv()){
+  await ensureRound();
   const key=roundKey(),box=key+':ready-mail';
   if(retry && mailer){
     const previous=await db.hgetall(box)||{};

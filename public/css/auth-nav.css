@@ -1612,10 +1612,28 @@ body:has(.mode-top-bar--legal) > main {
 }
 
 .mode-top-bar--legal .mode-top-bar__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
 }
 
+.mode-top-bar--legal .home-back-btn {
+  grid-column: 1;
+  justify-self: start;
+  z-index: 1;
+}
+
 .mode-top-bar--legal .mode-top-bar__mode-tag {
+  grid-column: 2;
+  justify-self: center;
+  align-self: center;
+  position: static;
+  left: auto;
+  top: auto;
+  transform: none;
+  z-index: 0;
+  pointer-events: none;
   font-family: "Noto Sans TC", system-ui, sans-serif;
   font-size: 14px;
   font-weight: 600;
@@ -1625,12 +1643,13 @@ body:has(.mode-top-bar--legal) > main {
   background: none;
   border: none;
   box-shadow: none;
-  padding: 0 8px;
+  padding: 0 4px;
   min-height: 32px;
   width: max-content;
-  max-width: none;
-  overflow: visible;
-  text-overflow: clip;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   -webkit-font-smoothing: none;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: geometricPrecision;
@@ -1698,11 +1717,28 @@ body.lang-en .mode-top-bar--legal .home-back-btn .en {
 }
 
 .mode-top-bar--legal .mode-top-bar__nav-slot {
+  grid-column: 3;
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
   min-width: 0;
+  z-index: 1;
+}
+
+.mode-top-bar--legal .auth-nav-badge,
+.mode-top-bar--legal .app-header-logout-btn {
+  display: none !important;
+}
+
+.mode-top-bar--legal .lang-btn.mode-header-chip--lang {
+  min-width: 40px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
 }
 
 .mode-header-chip--lang,
@@ -1725,10 +1761,91 @@ body.lang-en .mode-top-bar--legal .home-back-btn .en {
   background: #312043;
 }
 
+/* Policy pages: ghost back control, matched side heights, title stays visually centered */
+.mode-top-bar--legal .mode-top-bar__row {
+  min-height: 48px;
+  padding: 8px 16px;
+}
+
+.mode-top-bar--legal .home-back-btn.mode-header-chip,
+.mode-top-bar--legal .lang-btn.mode-header-chip--lang {
+  min-height: 32px;
+  height: 32px;
+  font-size: 12px;
+  touch-action: manipulation;
+}
+
+.mode-top-bar--legal .home-back-btn.mode-header-chip {
+  min-width: 0;
+  padding: 0 2px;
+  gap: 4px;
+  font-weight: 500;
+  color: #e4d7c0;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.mode-top-bar--legal .home-back-btn.mode-header-chip:hover {
+  color: #f2e8cc;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.mode-top-bar--legal .home-back-btn.mode-header-chip:focus {
+  outline: none;
+}
+
+.mode-top-bar--legal .home-back-btn.mode-header-chip:focus-visible {
+  outline: 2px solid rgba(203, 184, 240, 0.9);
+  outline-offset: 2px;
+}
+
+.mode-top-bar--legal .home-back-btn__icon {
+  width: 13px;
+  height: 13px;
+}
+
+.mode-top-bar--legal .lang-btn.mode-header-chip--lang {
+  min-width: 36px;
+  padding: 0 10px;
+  font-weight: 500;
+  border-radius: 999px;
+}
+
+.mode-top-bar--legal .mode-top-bar__mode-tag {
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 32px;
+}
+
 @media (max-width: 520px) {
   .mode-top-bar--legal .mode-top-bar__row {
     gap: 4px;
     padding: 6px 8px;
+  }
+
+  .mode-top-bar--legal .mode-top-bar__row {
+    padding: 8px 16px;
+  }
+
+  .mode-top-bar--legal .home-back-btn.mode-header-chip,
+  .mode-top-bar--legal .lang-btn.mode-header-chip--lang {
+    min-width: 0;
+    min-height: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+
+  .mode-top-bar--legal .home-back-btn.mode-header-chip {
+    padding: 0 2px;
+  }
+
+  .mode-top-bar--legal .lang-btn.mode-header-chip--lang {
+    min-width: 36px;
+    padding: 0 10px;
   }
 
   .mode-top-bar--legal .mode-top-bar__nav-slot {
@@ -1736,8 +1853,6 @@ body.lang-en .mode-top-bar--legal .home-back-btn .en {
   }
 
   .mode-top-bar--legal .mode-header-chip,
-  .mode-top-bar--legal .home-back-btn.mode-header-chip,
-  .mode-top-bar--legal .lang-btn.mode-header-chip--lang,
   .mode-top-bar--legal .auth-nav-badge__item--login,
   .mode-top-bar--legal .auth-nav-badge__item--signup {
     padding: 0 8px;
@@ -1747,12 +1862,32 @@ body.lang-en .mode-top-bar--legal .home-back-btn .en {
     font-size: 12px;
   }
 
+  .mode-top-bar--legal .home-back-btn.mode-header-chip {
+    min-width: 0;
+    min-height: 32px;
+    height: 32px;
+    padding: 0 2px;
+    font-size: 12px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  .mode-top-bar--legal .lang-btn.mode-header-chip--lang {
+    min-width: 36px;
+    min-height: 32px;
+    height: 32px;
+    padding: 0 10px;
+    font-size: 12px;
+    border-radius: 999px;
+  }
+
   .mode-top-bar--legal .mode-top-bar__mode-tag {
     font-size: 13px;
-    max-width: none;
+    max-width: 100%;
     width: max-content;
-    overflow: visible;
-    text-overflow: clip;
+    overflow: hidden;
+    text-overflow: ellipsis;
     min-height: 32px;
     padding: 0 4px;
   }

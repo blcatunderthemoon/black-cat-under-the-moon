@@ -200,6 +200,7 @@ export default function App({ Component, pageProps }) {
           />
         )}
         <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20260725cat11" />
+        <link rel="stylesheet" href="/css/site-chrome.css?v=20270101footer2" />
         <link rel="preload" href="/js/zpix.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </Head>
       <MobileKeyboardGuard />

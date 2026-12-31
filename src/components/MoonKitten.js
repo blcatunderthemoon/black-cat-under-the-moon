@@ -243,7 +243,7 @@ export function ChatTrail({j,onDetails}){
     {j.reveal && <span aria-label={'互相回覆 '+j.mutual+' 日，目標 '+j.minimum+' 日'}>
       {j.mutual}/{j.minimum}
     </span>}
-    <button type="button" aria-haspopup="dialog" aria-label={j.stage?'查看進度及回訪':'查看相識進度'} onClick={onDetails}>{j.stage?'回訪':'詳情'} ›</button>
+    <button type="button" className={s.trailOpen} aria-haspopup="dialog" aria-label={j.stage?'查看進度及回訪':'查看相識進度'} onClick={onDetails}>{j.stage?'回訪':'詳情'} ›</button>
   </div>;
 }
 
@@ -264,8 +264,10 @@ export function CatTrail({j,celebrate}){
     {!j.start && <small>每人講一句就開始計時</small>}
     {j.reveal && <>
       <div className={s.trailHead}><b>互相回覆</b><span>{j.mutual} / {j.minimum} 日 {j.mutual>=j.minimum?'達標':''}</span></div>
-      <div className={s.paws} aria-hidden="true">{Array.from({length:j.minimum},(_,i)=>
-        <span key={i} data-lit={i<j.mutual} data-fresh={lift && i===j.mutual-1 || undefined}><PixelPaw size={18}/></span>)}</div>
+      <div className={s.paws}>{Array.from({length:j.minimum},(_,i)=>
+        <span key={i} data-lit={i<j.mutual} data-fresh={lift && i===j.mutual-1 || undefined} aria-label={'互相回覆第 '+(i+1)+' 日'+(i<j.mutual?'，已完成':'，未完成')}>
+          <PixelPaw size={18}/><small>第 {i+1} 日</small>
+        </span>)}</div>
       {!j.eligible && <small>兩項都完成，先可以自願換相。<br/>相識滿 {j.days} 日，互相回覆滿 {j.minimum} 日。<br/>互相回覆以香港時間 00:00<br/>計新一日。</small>}
     </>}
   </div>;

@@ -43,6 +43,7 @@ export default function LiveRoom({token,test}) {
   const [pledge,agree]=useState(false);
   const prompt=useRef(false);
   const [exitForm,askExit]=useState(false),[reason,pick]=useState('');
+  const reportSeen=useRef({choices:new Set()});
   const seenFeatures=useRef(new Map());
   const track=id=>{
     if(!room?.journey?.study || Date.now()-(seenFeatures.current.get(id)||0)<60000)return;
@@ -201,7 +202,7 @@ export default function LiveRoom({token,test}) {
   const patch=(action,body={})=>act('PATCH',{action,...body});
   async function act(method,payload){
     if(busy) return;
-    if(method==='DELETE' && !confirm(room.status==='invited'?'確定婉拒今次配對？今輪唔會再安排其他配對。':'確定結束今輪配對？雙方將無法再聊天，對話會清除。')) return;
+    if(method==='DELETE' && !confirm(room.status==='invited'?'確定婉拒今次配對？今輪唔會再安排其他配對。之後輪次仍會繼續，直至你退出。':'確定結束今輪配對？雙方將無法再聊天，對話會清除。之後輪次仍會繼續，直至你退出。')) return;
     if(method==='POST'){
       if(!text.trim() || containsContact(text)) return tell('請輸入訊息，避免提及 IG、Telegram 或 @帳號。');
       if(draft.current?.text!==text) draft.current={id:crypto.randomUUID(),text,prompt:!!prompt.current,source:prompt.current||undefined};
@@ -271,6 +272,7 @@ export default function LiveRoom({token,test}) {
             月下聊天室{test?' · '+room.side.toUpperCase():''}
           </strong>
           <small className={s.linkStatus} data-state={idle?'idle':online?'on':'sync'}>{idle?'閒置中':online?'已連線':'同步中…'}</small>
+          <span className={s.roomSplit} aria-hidden="true"/>
           <button className={s.leave+' '+s.reportFlag} aria-label="舉報與封鎖" onClick={()=>open('舉報與封鎖')}>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 21V4"/>
@@ -280,13 +282,13 @@ export default function LiveRoom({token,test}) {
         </div>
         <ChatTrail j={room.journey} onDetails={()=>open('進度')}/>
         <nav className={s.tools} aria-label="聊天工具">
-          {tools.filter(Boolean).map(name=><button key={name} onClick={()=>open(name)} aria-haspopup="dialog">
+          {tools.filter(Boolean).map(name=><button key={name} onClick={()=>open(name)} aria-haspopup="dialog" aria-pressed={panel===name}>
             <ToolMark name={name}/>
-            {name}{name==='默契題' && <span role="status" className={s.dailyStatus}>{today.partnerReady?'對方已答':today.theirs?'已揭曉':''}</span>}
+            {name==='雙人報告'?'我哋之間':name}{name==='默契題' && <span role="status" className={s.dailyStatus}>{today.partnerReady?'對方已答':today.theirs?'已揭曉':''}</span>}
           </button>)}
         </nav>
-        <dialog className={s.sheet} ref={sheet} aria-label={panel} onClose={()=>selectPanel('')}>
-          <div className={s.roomBar}><strong><PixelMoon size={16}/>{panel}</strong>
+        <dialog className={s.sheet} ref={sheet} aria-label={panel==='雙人報告'?'我哋之間':panel} onClose={()=>selectPanel('')}>
+          <div className={s.roomBar}><strong>{panel!=='雙人報告' && <PixelMoon size={16}/>}{panel==='雙人報告'?'我哋之間':panel}</strong>
             <button className={s.leave+' '+s.sheetClose} aria-label="關閉" onClick={()=>sheet.current.close()}>
               <HeaderCancelIcon size={18}/>
             </button>
@@ -294,13 +296,13 @@ export default function LiveRoom({token,test}) {
           {error && <span role="alert">{error}</span>}
           <div hidden={panel!=='默契題'}><MoonDaily daily={room.daily} busy={busy} patch={patch}/></div>
           {(panel==='換相'||panel==='進度') && <Journey j={room.journey} token={token} patch={patch} busy={busy} celebrate={panel==='進度'}/>}
-          {room.card && (panel==='話題'||panel==='雙人報告') && <MoonConversation card={room.card} test={test} busy={busy} patch={patch}
+          {room.card && (panel==='話題'||panel==='雙人報告') && <MoonConversation reportSeen={reportSeen} card={room.card} test={test} busy={busy} patch={patch}
             track={track} report={panel==='雙人報告'} occupied={!!text}
             insert={question=>{sheet.current.close();prompt.current=panel==='雙人報告'?'report':'topic';track(prompt.current+'Insert');write(question);input.current?.focus();}}/>}
           {panel==='舉報與封鎖' && <>
             <p>請留喺站內交流，系統會檢查 IG、Telegram 同 @帳號。</p>
       <Safety room={room} patch={patch} messages={visible} busy={busy} test={test}/>
-      <br/><button className={s.leave} disabled={busy} onClick={()=>act('DELETE')}>{room.status==='invited'?'今次唔適合':'退出配對'}</button>
+      <br/><button className={s.leave} disabled={busy} onClick={()=>act('DELETE')}>{room.status==='invited'?'今次唔適合':'退出今次配對'}</button>
           </>}
         </dialog>
         {(history || visible[0]?.seq>oldest) && <nav className={s.pages} aria-label="聊天紀錄">
@@ -340,7 +342,7 @@ export default function LiveRoom({token,test}) {
       <button disabled={busy||!reason} onClick={()=>patch('exitReason',{id:reason})}>提交</button>
       <button disabled={busy} className={s.leave} onClick={()=>askExit(false)}>跳過</button>
     </div>}
-    {ended && <p>雙方已無法再傳送訊息。{!test && <button className={s.leave} disabled={busy} onClick={()=>patch('withdrawStudy')}>撤回研究同意</button>}</p>}
+    {ended && <p>雙方已無法再傳送訊息。之後每輪仍會繼續參加，直至你退出。{!test && <> <button className={s.leave} disabled={busy} onClick={()=>patch('withdrawStudy')}>撤回研究同意</button> <button className={s.leave} disabled={busy} onClick={async()=>{if(!confirm('確定退出配對？之後輪次都唔會再自動參加。')) return; await fetch('/api/eros/registration',{method:'DELETE',headers:{Authorization:'Bearer '+token}}); location.reload();}}>退出之後配對</button></>}</p>}
     {error && !panel && <span role="alert">{error}</span>}
   </section>;
 }

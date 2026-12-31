@@ -15,8 +15,8 @@
   <link rel="canonical" href="https://www.blackcatunderthemoon.com/refund.html">
   <title>退款政策 · Black Cat Under The Moon</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20260725cat11">
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/auth-nav.css?v=20261231mobile">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/auth-nav.css?v=20270101chrome">
   <link rel="stylesheet" href="css/mobile-webview-scroll.css?v=20260726stickyhdr">
   <link rel="stylesheet" href="css/legal-ui-icons.css?v=20260725icons">
   <style>
@@ -36,8 +36,9 @@
     .legal-table th { color: var(--purple-l); background: rgba(124,92,252,.08); }
     .en { display: none; } body.lang-en .zh { display: none; } body.lang-en span.en, body.lang-en div.en { display: inline; } body.lang-en div.en { display: block; }
   </style>
+  <link rel="stylesheet" href="css/site-chrome.css?v=20270101footer2">
 </head>
-<body>
+<body data-no-auth-nav>
   <div class="mode-top-bar mode-top-bar--legal">
     <div class="mode-top-bar__row">
       <a href="/" class="home-back-btn mode-header-chip" aria-label="返回主頁"><svg class="header-nav-icon home-back-btn__icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 11 12 4.5 19.5 11" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 10.2V19h10v-8.8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="home-back-btn__label"><span class="zh">返回</span><span class="en">Home</span></span></a>
@@ -131,21 +132,28 @@
       </div>
     </div>
 
-    <div class="legal-footer">
-      <p>
-        <a href="about.html"><span class="zh">關於我們</span><span class="en">About</span></a> ·
-        <a href="tos.html"><span class="zh">使用條款</span><span class="en">Terms</span></a> ·
-        <a href="privacy.html"><span class="zh">私隱政策</span><span class="en">Privacy</span></a> ·
+    <p class="page-updated"><span class="zh">最後更新：2026年12月31日</span><span class="en">Last updated: 31 December 2026</span></p>
+
+    <footer class="site-chrome-footer">
+      <nav class="site-chrome-footer__nav" aria-label="法律與聯絡">
+        <a href="about.html"><span class="zh">關於我們</span><span class="en">About</span></a>
+        <span class="site-chrome-footer__sep" aria-hidden="true">·</span>
+        <a href="tos.html"><span class="zh">使用條款</span><span class="en">Terms</span></a>
+        <span class="site-chrome-footer__sep" aria-hidden="true">·</span>
+        <a href="privacy.html"><span class="zh">私隱政策</span><span class="en">Privacy</span></a>
+        <span class="site-chrome-footer__sep" aria-hidden="true">·</span>
+        <a href="refund.html"><span class="zh">退款政策</span><span class="en">Refund</span></a>
+        <span class="site-chrome-footer__sep" aria-hidden="true">·</span>
         <a href="contact.html"><span class="zh">聯絡我們</span><span class="en">Contact</span></a>
-      </p>
-      <p><span class="zh">最後更新：2026年12月31日</span><span class="en">Last updated: 31 December 2026</span></p>
-    </div>
+      </nav>
+      <p class="site-chrome-footer__meta">© Black Cat Under The Moon</p>
+    </footer>
   </div>
   <script>
     function toggleLang() { document.body.classList.toggle('lang-en'); }
   </script>
   <script src="/js/mobile-document-scroll.js"></script>
   <script src="js/me-cache.js?v=20260706name"></script>
-  <script src="js/auth-nav.js?v=20260729nopresence"></script>
+  <script src="js/auth-nav.js?v=20270101chrome"></script>
 </body>
 </html>

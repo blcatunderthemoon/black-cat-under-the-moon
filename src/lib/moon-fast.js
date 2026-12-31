@@ -1,11 +1,12 @@
 import {createHash} from 'node:crypto';
 import {Redis} from '@upstash/redis';
-import {roundKey} from './eros-store.js';
+import {roundKey, ensureRound} from './eros-store.js';
 
 const sessions=new Map();
 // Cache only verified identities and their immutable room assignment. No tokens,
 // message data or consent state. Sensitive actions always call the authority.
 export async function chatContext(req,load,fast,renew=false,retain){
+  await ensureRound();
   const header=req.headers.authorization;
   if(!header?.startsWith('Bearer '))return load();
   const key=roundKey()+':'+createHash('sha256').update(header).digest('hex');

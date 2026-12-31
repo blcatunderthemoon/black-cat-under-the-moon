@@ -1,6 +1,6 @@
 import {Redis} from '@upstash/redis';
 import {authorizeDashboardAccess,getDashboardSecret} from '../../../lib/dashboard-auth.js';
-import {roundKey,currentRound,currentAnswers} from '../../../lib/eros-store.js';
+import {roundKey,currentAnswers,ensureRound} from '../../../lib/eros-store.js';
 import {insights} from '../../../lib/moon-insights.js';
 import {parseResearchQuery,roundInsights} from '../../../lib/moon-round-metrics.js';
 
@@ -18,7 +18,8 @@ export default async function handler(req,res){
   if(req.method!=='GET')return res.status(405).end();
   if(process.env.SITE_MODE==='classic'||(!getDashboardSecret() && process.env.NODE_ENV!=='production'))return res.status(403).end();
   const now=Date.now();
-  const query=parseResearchQuery(req.query,{round:currentRound,now});
+  const round=await ensureRound();
+  const query=parseResearchQuery(req.query,{round,now});
   if(query.error)return res.status(400).json({error:query.error});
   try{
     const key=roundKey(),db=Redis.fromEnv();

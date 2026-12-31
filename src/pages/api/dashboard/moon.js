@@ -1,6 +1,6 @@
 import {Redis} from '@upstash/redis';
 import {authorizeDashboardAccess,getDashboardSecret} from '../../../lib/dashboard-auth.js';
-import {roundKey} from '../../../lib/eros-store.js';
+import {roundKey, ensureRound} from '../../../lib/eros-store.js';
 import {verification,pendingChecks} from '../../../lib/moon-check.js';
 import {downloadPhoto,sweepPhotos} from '../../../lib/moon-media.js';
 
@@ -9,6 +9,7 @@ export default async function handler(req,res){
   res.setHeader('Cache-Control','private,no-store');
   if(!await authorizeDashboardAccess(req,res)) return;
   if(process.env.SITE_MODE==='classic'||(!getDashboardSecret() && process.env.NODE_ENV!=='production')) return res.status(403).end();
+  await ensureRound();
   const key=roundKey(),db=Redis.fromEnv();
   try{
     const {action,id}=req.body||{};

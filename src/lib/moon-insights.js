@@ -40,6 +40,15 @@ export function insights(records,now=Date.now()){
     ['每日默契題','dailyOpen'],['至少一人作答','dailyAnswer'],['雙方揭曉','dailyBoth'],
     ['雙人報告','reportOpen'],['至少一人同意分享','share'],['雙方同意分享','shared'],['展開喜好','reportExpand'],['插入追問','reportInsert'],['送出追問','reportSend'],
     ['主畫面 App 開啟聊天室','appOpen']].map(([label,k])=>({label,count:count(rows,k),total:rows.length}));
+  const reportGroup=rows.filter(row=>row.shared);
+  const reportDetails=[
+    ['展開生活情境','reportLife'],['展開日常聯繫','reportTalk'],['展開表達在意','reportCare'],
+    ['追問相同選擇','reportSame'],['追問不同選擇','reportDifferent']
+  ].map(([label,key])=>({label,count:count(reportGroup,key),total:reportGroup.length}));
+  const opened=rows.filter(row=>row.reportOpen);
+  reportDetails.push({label:'同一人相隔至少一分鐘再開',count:count(opened,'reportReopen'),total:opened.length});
+  const sent=mature('reportSend',2/24);
+  reportDetails.push({label:'首次送出報告草稿後兩小時內對方有發言',count:count(sent,'reportReply'),total:sent.length});
   rate('首次用草稿後兩小時內對方有回覆',mature('prompt',2/24),r=>r.promptReply);
   rate('達標後至少一人成功上載',rows.filter(r=>r.eligible),r=>r.firstUpload);
   rate('達標後主動拒絕換相',rows.filter(r=>r.eligible),r=>r.photoDeclined);
@@ -82,7 +91,7 @@ export function insights(records,now=Date.now()){
      {label:'未有真人確認',count:count(other,'accepted'),total:other.length}]:[];
   const app=rows.filter(r=>r.appOpen);
   const appReturn=app.filter(r=>Object.keys(r).filter(k=>/^appDay[0-9]+$/.test(k)).length>=2).length;
-  return {samples:all.length,verification,appReturn,appTotal:app.length,funnel,ratios,features,feedback,coverage,comparison,paired:paired.length,
+  return {samples:all.length,verification,appReturn,appTotal:app.length,funnel,ratios,features,reportDetails,feedback,coverage,comparison,paired:paired.length,
     periods,gaps,daily,started,completed,attempts,recovered,
     firstReply:median(rows.filter(r=>r.reply && r.firstMessage).map(r=>(r.reply-r.firstMessage)/60000)),
     silent:median(rows.filter(r=>r.m.silence!=null).map(r=>r.m.silence)),

@@ -5,6 +5,7 @@ import {moonUser,throttle} from '../../../lib/moon-access.js';
 import {uploadPhoto,downloadPhoto,sweepPhotos,removePhoto} from '../../../lib/moon-media.js';
 import {containsContact} from '../../../lib/eros-contact.js';
 import {findRoom,roomAction,chatScript} from '../../../lib/eros-room.js';
+import {skipEnrollmentRound, syncEnrollment} from '../../../lib/eros-store.js';
 
 export const config={maxDuration:60,api:{bodyParser:{sizeLimit:'3mb'}}};
 
@@ -31,7 +32,7 @@ export default async function handler(req,res){
     const invalid=()=>res.status(400).json({error:'請檢查填寫內容或選項'});
     if(['feature','exitReason'].includes(action)){
       if(Object.keys(req.body).some(k=>!['id','action'].includes(k)))return invalid();
-      if(action==='feature'?!/^(topicOpen|topicSwap|topicInsert|reportOpen|reportExpand|reportInsert|dailyOpen|appOpen)$/.test(id):!/^r(?:[1-9]|10)$/.test(id))return invalid();
+      if(action==='feature'?!/^(topicOpen|topicSwap|topicInsert|reportOpen|reportExpand|report(?:Life|Talk|Care)(?:Same|Different)|reportInsert|dailyOpen|appOpen)$/.test(id):!/^r(?:[1-9]|10)$/.test(id))return invalid();
       const result=await roomAction(ctx,action,{id},fast?chatBatch:undefined);
       if(result.denied)return res.status(409).json({error:'目前未能提交研究資料。'});
       return res.json({ok:true});
@@ -61,7 +62,10 @@ export default async function handler(req,res){
       id=await uploadPhoto(req.body.image,'reveal');
     }
     if(action==='send')prepareRelay(ctx);
+    const leaving=action==='leave' || action==='block';
+    if(leaving && !ctx.test) await syncEnrollment(user.id);
     const data=await roomAction(ctx,action,{id,text,after,before,prompt:req.body?.prompt===true,source:req.body?.source},fast?chatBatch:undefined);
+    if(leaving && !ctx.test) await skipEnrollmentRound(user.id);
     const written=performance.now();
     if(action==='photo' && (data.denied || data.status!=='active')) await removePhoto(id);
     if(['photo','undo','decline','block','leave'].includes(action)) await sweepPhotos().catch(()=>{});

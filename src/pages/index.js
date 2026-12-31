@@ -7,7 +7,7 @@ import {ForumLockIcon} from '../components/UiIcons';
 import LiveRoom from '../components/MoonLiveRoom';
 import Head from 'next/head';
 import {useRouter} from 'next/router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../lib/auth-context';
 import { experiment } from '../lib/eros-store';
 import { initial } from '../lib/eros-rules';
@@ -29,10 +29,12 @@ export default function Home({start}) {
   const token = session?.access_token;
   const [data,set] = useState(start);
   const [howOpen,setHowOpen]=useState(false);
+  const [notifyOpen,setNotifyOpen]=useState(false);
+  const howDetailsRef=useRef(null);
   const [filling,begin]=useState(false);
   const [busy,wait] = useState(false);
   const [error,tell] = useState('');
-  const {rules:r,count,joined,offline} = data;
+  const {rules:r,count,joined,offline,enrolled,skipThisRound} = data;
   useEffect(()=>{
     if(!r.closeAt) return;
     setNow(Date.now());
@@ -75,20 +77,28 @@ export default function Home({start}) {
     && !r.open;
   const howBody = <>
     <ol>
-      <li>填一次問卷。名額有限，未必人人配到。</li>
+      <li>填一次問卷。之後每輪都會繼續參加，直至你揀退出。名額有限，未必人人配到。</li>
       <li>條件互相符合先配對。成功先寄電郵，{r.inviteHours} 小時內確認。</li>
       <li>雙方有興趣先開始傾，隨時可以退出。{r.reveal?'傾滿 '+r.days+' 日先可自願換相。':''}</li>
     </ol>
     <MoonSample/>
   </>;
-  const howDetails = <details className={s.how} onToggle={closedPair ? event => setHowOpen(event.currentTarget.open) : undefined}>
+  const howDetails = <details ref={howDetailsRef} className={s.how} onToggle={closedPair ? event => {
+    const open=event.currentTarget.open;
+    setHowOpen(open);
+    if(open) setNotifyOpen(false);
+  } : undefined}>
     <summary><span>了解配對玩法</span></summary>
     {!closedPair && howBody}
   </details>;
   return <main className={s.home}>
     <Head>
-      <title>{'Black Cat Under The Moon · ' + r.title}</title></Head>
-    <header><a href={token?'/account':'/login?redirect=/'}><ForumLockIcon size={15}/>{token?'我的帳戶':'登入'}</a></header>
+      <title>{'Black Cat Under The Moon · ' + r.title}</title>
+      <link rel="stylesheet" href="/css/site-chrome.css?v=20270101footer2" />
+    </Head>
+    <header>
+      <a href={token?'/account':'/login?redirect=/'}><ForumLockIcon size={15}/>{token?'我的帳戶':'登入'}</a>
+    </header>
 
     {(testPair || data.matched || data.previousPair) && token ? <LiveRoom key={session.user.id} test={!!testPair} token={token}/> : <article>
       {filling && token && !joined ? <MoonForm rules={r} busy={busy} cancel={()=>begin(false)} onSubmit={register}/> : <>
@@ -106,9 +116,11 @@ export default function Home({start}) {
         <div className={s.facts}><span>{r.minAge}–{r.maxAge} 歲</span><span>最多 {r.limit/2} 對</span><span>一對一匿名傾偈</span></div>
       {invited && !busy && !loading && !data.matched && <p role="status">{token?'呢個帳戶暫時冇有效邀請。請確認用返收到通知嘅帳戶登入，或者配對已結束。':'請用收到通知嘅帳戶登入。'}</p>}
       <section aria-live="polite">
-        {busy||loading ? <p className={s.wait} role="status">載入中<span aria-hidden="true">…</span></p> : joined ? <>{data.finalized?'多謝你參加，今輪未能安排配對。':'多謝你填好問卷！如果搵到合適嘅人，我哋會用電郵邀請你。你亦可以返嚟睇配對結果。'}{r.selfie && !data.finalized && token && <CheckSelfie token={token}/>}<br/><button onClick={()=>{if(confirm('確定撤回問卷及退出今輪配對？')) register('DELETE');}}>{data.matched?'退出配對':'撤回報名'}</button></>
+        {busy||loading ? <p className={s.wait} role="status">載入中<span aria-hidden="true">…</span></p> : joined ? <>{data.finalized?'多謝你參加，今輪未能安排配對。之後每輪仍會繼續，直至你退出。':'你已報名。如果搵到合適嘅人，我哋會用電郵邀請你。之後每輪都會繼續參加，直至你退出。'}{r.selfie && !data.finalized && token && <CheckSelfie token={token}/>}<br/><button onClick={()=>{if(confirm('確定退出配對？之後輪次都唔會再自動參加。')) register('DELETE');}}>退出配對</button></>
+          : enrolled && skipThisRound ? <>你已退出今輪。之後每輪仍會繼續參加，直至你揀退出。<br/><button onClick={()=>{if(confirm('確定退出配對？之後輪次都唔會再自動參加。')) register('DELETE');}}>退出配對</button></>
+          : enrolled ? <>你已報名。今輪開放而且符合條件時，會自動用你上次嘅問卷參加，毋須再填。之後每輪都會繼續，直至你退出。<br/><button onClick={()=>{if(confirm('確定退出配對？之後輪次都唔會再自動參加。')) register('DELETE');}}>退出配對</button></>
           : offline ? '暫時未能讀取招募狀態，請稍後再試。'
-          : data.finalized ? '今輪配對已完成' : r.closeAt>0 && now>=r.closeAt ? '今輪問卷已截止，多謝支持。' : r.applications>0 && count>=r.applications ? '今期問卷已額滿' : !r.open ? <><p className={s.closedNote} role="status" aria-label="暫未開放報名"><span>- 暫未開放報名 -</span></p><div className={s.ctaPair}><MoonNotifySheet defaultEmail={session?.user?.email||''}/>{howDetails}</div>{howOpen && <div className={s.howBody}>{howBody}</div>}</>
+          : data.finalized ? '今輪配對已完成' : r.closeAt>0 && now>=r.closeAt ? '今輪問卷已截止，多謝支持。' : r.applications>0 && count>=r.applications ? '今期問卷已額滿' : !r.open ? <><p className={s.closedNote} role="status" aria-label="暫未開放報名"><span>- 暫未開放報名 -</span></p><div className={s.ctaPair}><MoonNotifySheet defaultEmail={session?.user?.email||''} open={notifyOpen} onOpenChange={open=>{setNotifyOpen(open);if(open){setHowOpen(false);if(howDetailsRef.current)howDetailsRef.current.open=false;}}}/>{howDetails}</div>{howOpen && <div className={s.howBody}>{howBody}</div>}</>
           : !token ? <a href="/login?redirect=/">登入參加配對 →</a>
           : <button className={s.mainAction} onClick={()=>{begin(true);tell('');window.scrollTo(0,0);}}>填寫配對問卷 →</button>}
       </section>
@@ -118,13 +130,19 @@ export default function Home({start}) {
       {error && <p role="alert">{error}</p>}
     </article>}
     <MoonInstall/>
-    <footer>
-      <nav aria-label="法律資訊">
-        <a href="/tos.html">條款</a>
+    <footer className="site-chrome-footer">
+      <nav className="site-chrome-footer__nav" aria-label="法律與聯絡">
+        <a href="/about.html">關於我們</a>
+        <span className="site-chrome-footer__sep" aria-hidden="true">·</span>
+        <a href="/tos.html">使用條款</a>
+        <span className="site-chrome-footer__sep" aria-hidden="true">·</span>
         <a href="/privacy.html">私隱政策</a>
-        <a href="/refund.html">退款</a>
+        <span className="site-chrome-footer__sep" aria-hidden="true">·</span>
+        <a href="/refund.html">退款政策</a>
+        <span className="site-chrome-footer__sep" aria-hidden="true">·</span>
+        <a href="/contact.html">聯絡我們</a>
       </nav>
-      <p className={s.footerCopy}>© Black Cat Under The Moon</p>
+      <p className="site-chrome-footer__meta">© Black Cat Under The Moon</p>
     </footer>
   </main>;
 }

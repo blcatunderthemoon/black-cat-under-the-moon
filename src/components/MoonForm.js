@@ -53,7 +53,7 @@ export default function MoonForm({rules:r,onSubmit,busy,cancel}){
         {r.prompts && <p>配對後可以預覽自己嘅生活選擇。雙方都同意分享，先會逐項對照。唔分享都可以傾偈。</p>}
         {r.selfie && <p>交表後可以自願自拍核對，同分時優先。唔自拍亦可參加。</p>}
         <p><a className={s.policyLink} href="/privacy.html" target="_blank" rel="noopener">私隱政策及資料用途</a></p>
-        <label><input type="checkbox" required/> 我確認年齡屬實，同意儲存帳戶識別碼、報名時間及答案作今期配對、寄發邀請及確認電郵、生成雙方可見嘅話題。接受前，配對對象會見到我想一齊做嘅事同理想週末。可隨時退出。</label>
+        <label><input type="checkbox" required/> 我確認年齡屬實，同意儲存帳戶識別碼、報名時間及答案作今期同之後每輪配對，直至我退出，並用作寄發邀請及確認電郵、生成雙方可見嘅話題。接受前，配對對象會見到我想一齊做嘅事同理想週末。可隨時退出。</label>
         <label><input type="checkbox" checked={profile} onChange={e=>setProfile(e.target.checked)}/> 自願喺確認想認識前，向今次配對對象展示我嘅年齡、自我描述（身份）同關係期望。唔勾選亦可配對。</label>
         <label><input type="checkbox" checked={research} onChange={e=>agree(e.target.checked)}/> 自願參與研究。雙方都同意先記錄配對、真人確認狀態、邀請及交流時間、每日訊息數量、回覆節奏、功能使用、換相、退出及自願回訪。研究唔收集對話、默契題答案或相片。由首次記錄起最多保存 90 日，可撤回刪除，唔影響配對。</label>
         <HumanCheck key={attempt} onToken={verify}/>

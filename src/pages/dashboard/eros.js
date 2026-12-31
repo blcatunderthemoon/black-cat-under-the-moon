@@ -67,9 +67,21 @@ export default function Settings() {
     <section className={s.panel}>
       <small>月下配對 · 第 {stats?.round || '001'} 期 · {stats?.environment}</small>
       {rules && <MoonResearch key={String(result)} current={stats?.complete}/>}
-      <h2>第一輪 · 已報名 {rules ? count : '…'} 人</h2>
+      <h2>第 {stats?.round || '001'} 期 · 已報名 {rules ? count : '…'} 人</h2>
       {stats && <p>有效問卷 {stats.complete} 份 · 未完成或來源不符 {stats.excluded} 份<br/>只計今期站內報名。舊 Match Mode 問卷同測試配對唔會自動加入。</p>}
       <p>首位參加者報名後，只可調整名額、截止時間同招募狀態。匿名期、話題同換相設定會顯示喺首頁，雙方接受後開放聊天。</p>
+      <p>已交問卷而且未退出嘅人，開放新一期時會自動沿用最近一份問卷參加。退出後要再填問卷先會再參加。</p>
+      {stats && rules && !rules.open && result!==null && <button disabled={busy} onClick={async()=>{
+        if(!confirm('開始下一期？今期資料會保留，已報名而且未退出嘅人會喺下期開放後自動參加。')) return;
+        wait(true);
+        try {
+          const res=await dashboardFetch('/api/dashboard/eros',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'next-round'})});
+          const data=await res.json();
+          if(!res.ok) return tell(data.error || '未能開始下一期');
+          summary(null); show(null); set(data.rules); total(data.count); setStats(data.stats); tell('已開始第 '+data.stats.round+' 期，請檢查設定後再開啟報名。');
+        } catch { tell('連線失敗，請重試'); }
+        finally { wait(false); }
+      }}>開始下一期</button>}
       {rules && <form onSubmit={e=>{e.preventDefault();sync(true);}}>
         <fieldset disabled={busy || result!==null}>
           <label><input type="checkbox" checked={rules.applications===0} onChange={e=>change('applications',e.target.checked?0:60)}/> 問卷不限份數</label>

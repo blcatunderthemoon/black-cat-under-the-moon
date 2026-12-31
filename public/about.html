@@ -24,8 +24,8 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20260725cat11">
   <link rel="preload" href="js/zpix.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/auth-nav.css?v=20261231mobile">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/auth-nav.css?v=20270101chrome">
   <link rel="stylesheet" href="css/mobile-webview-scroll.css?v=20260726stickyhdr">
   <link rel="stylesheet" href="css/legal-ui-icons.css?v=20260725icons">
   <style>
@@ -260,10 +260,11 @@
     .legal-footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--purple-l); text-decoration: none; }
     .legal-footer a:hover { text-decoration: underline; }
   </style>
+  <link rel="stylesheet" href="css/site-chrome.css?v=20270101footer2">
   <script src="/js/posthog-page-context.js" defer></script>
   <script src="/js/posthog-init.js" defer></script>
 </head>
-<body class="about-page" data-analytics-surface="static" data-analytics-page="about">
+<body class="about-page" data-no-auth-nav data-analytics-surface="static" data-analytics-page="about">
   <div class="stars" id="stars"></div>
   <div class="mode-top-bar mode-top-bar--legal">
     <div class="mode-top-bar__row">
@@ -304,9 +305,9 @@
     <div class="section">
       <div class="section-title"><span class="ui-ico ui-ico--moon" aria-hidden="true"></span>現時服務：Before Sight 月下配對</div>
       <div class="section-body">
-        <p>主頁而家係 <span class="highlight">Before Sight</span>：試吓用 7 日，慢慢認識一個人。你填一次問卷，系統按雙方條件安排一對一配對。成功先寄電郵邀請；雙方都確認想認識，先開放聊天室。</p>
+        <p>主頁而家係 <span class="highlight">Before Sight</span>：試吓用 7 日，慢慢認識一個人。你填一次問卷，之後每期都會繼續參加，直至你揀退出。系統按雙方條件安排一對一配對。成功先寄電郵邀請；雙方都確認想認識，先開放聊天室。</p>
         <ul>
-          <li>每人每期只可提交一次問卷。名額有限，提交不保證獲得配對。</li>
+          <li>填一次問卷之後，每期都會繼續參加，直至你揀退出。名額有限，提交不保證獲得配對。</li>
           <li>配對對象睇唔到你的電郵、完整問卷或配對分數。</li>
           <li>聊天有期限。你可以隨時退出，毋須對方同意。</li>
           <li>傾滿指定日數後，雙方可自願換相。換相不是必須步驟。</li>
@@ -355,14 +356,20 @@
       </div>
     </div>
 
-    <div class="legal-footer">
-      <a href="about.html">關於我們</a> ·
-      <a href="contact.html">聯絡我們</a> ·
-      <a href="tos.html">使用條款</a> ·
-      <a href="privacy.html">私隱政策</a> ·
-      <a href="refund.html">退款與取消政策</a>
-      <p style="margin-top:.5rem">© 2026 Black Cat Under The Moon. All rights reserved.</p>
-    </div>
+    <footer class="site-chrome-footer">
+      <nav class="site-chrome-footer__nav" aria-label="法律與聯絡">
+        <a href="about.html">關於我們</a>
+        <span class="site-chrome-footer__sep" aria-hidden="true">·</span>
+        <a href="tos.html">使用條款</a>
+        <span class="site-chrome-footer__sep" aria-hidden="true">·</span>
+        <a href="privacy.html">私隱政策</a>
+        <span class="site-chrome-footer__sep" aria-hidden="true">·</span>
+        <a href="refund.html">退款政策</a>
+        <span class="site-chrome-footer__sep" aria-hidden="true">·</span>
+        <a href="contact.html">聯絡我們</a>
+      </nav>
+      <p class="site-chrome-footer__meta">© Black Cat Under The Moon</p>
+    </footer>
   </div>
 
   <script>
@@ -385,6 +392,6 @@
   </script>
   <script src="/js/mobile-document-scroll.js"></script>
   <script src="js/me-cache.js?v=20260706name"></script>
-  <script src="js/auth-nav.js?v=20260729nopresence"></script>
+  <script src="js/auth-nav.js?v=20270101chrome"></script>
 </body>
 </html>

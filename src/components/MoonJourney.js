@@ -1,5 +1,6 @@
 import {useState,useEffect,useRef} from 'react';
 import {surveys,timingChoices} from '../lib/moon-insights';
+import {ForumClockIcon} from './UiIcons';
 import s from '../styles/Eros.module.css';
 
 export function resizePhoto(source,size=1200){
@@ -26,10 +27,13 @@ export function ObjectPhoto({blob}){
 
 function Exchange({j,token,patch}){
   const [photo,set]=useState('');
+  const [fileName,setFileName]=useState('');
   const [other,show]=useState(null);
   const [error,tell]=useState('');
+  const fileRef=useRef(null);
   async function preview(file){
     set('');tell('');
+    setFileName(file?file.name:'');
     if(!file) return;
     if(file.size>5242880) return tell('請揀 5 MB 或以下嘅相片。');
     const image=new Image();
@@ -50,17 +54,25 @@ function Exchange({j,token,patch}){
   }
   if(j.declined) return <p>今次唔換相，你哋可以繼續傾偈。</p>;
   if(j.revealed) return <>
-    {j.available ? <>
+    {j.available ? <div className={s.photoStage}>
       <ObjectPhoto blob={other}/>
-      <button onClick={()=>other?show(null):view()}>{other?'收起相片':'查看對方相片'}</button>
-      <p>換相後最多可睇七日。請尊重對方，唔好截圖或轉發。</p>
-    </> : <p>相片已過期。</p>}
-    {j.canChoose && <>
+      <button className={s.photoCta} onClick={()=>other?show(null):view()}>{other?'收起相片':'查看對方相片'}</button>
+      <small className={s.photoHint}>換相後最多可睇七日。請尊重對方，唔好截圖或轉發。</small>
+    </div> : <div className={s.photoExpired} role="status">
+      <ForumClockIcon size={18} className={s.photoExpiredIcon}/>
+      <div>
+        <strong>相片已過期，已自動收起</strong>
+        <small>為保障雙方私隱，換相 7 日後會自動移除。</small>
+      </div>
+    </div>}
+    {j.canChoose && <div className={s.photoChoice}>
       <p>{j.bothYes?'你哋都想繼續了解對方。':j.choice==='later'?'你選擇咗慢慢考慮。':j.choice?'你選擇咗繼續了解。':'見面之後，想點樣繼續？只會喺大家都想繼續時通知對方。'}</p>
-      <button onClick={()=>patch('choice',{text:'yes'})}>想繼續了解</button>
-      <button className={s.leave} onClick={()=>patch('choice',{text:'later'})}>想慢慢感受</button>
-    </>}
-    <span role="alert">{error}</span>
+      <div className={s.choicePair} role="group" aria-label="見面之後想點樣繼續">
+        <button type="button" aria-pressed={j.choice==='yes'} onClick={()=>patch('choice',{text:'yes'})}>想繼續了解</button>
+        <button type="button" aria-pressed={j.choice==='later'} onClick={()=>patch('choice',{text:'later'})}>想慢慢感受</button>
+      </div>
+    </div>}
+    {error && <span role="alert">{error}</span>}
   </>;
   return <>
     {j.uploaded ? <>
@@ -68,12 +80,16 @@ function Exchange({j,token,patch}){
       <button onClick={()=>patch('undo')}>撤回相片</button>
     </> : <>
       <p>換相完全自願。重新選擇一張相，雙方確認後會同時開放。對方可能截圖。未解鎖可撤回。</p>
-      <input type="file" aria-label="選擇換相相片" accept="image/jpeg,image/png,image/heic,image/webp" onChange={e=>preview(e.target.files[0])}/>
+      <div className={s.photoPick}>
+        <input ref={fileRef} className={s.photoPickInput} type="file" tabIndex={-1} aria-label="選擇換相相片" accept="image/jpeg,image/png,image/heic,image/webp" onChange={e=>{preview(e.target.files[0]);e.target.value='';}}/>
+        <button type="button" className={s.photoPickBtn} onClick={()=>fileRef.current?.click()}>{fileName?'重新選擇相片':'選擇相片'}</button>
+        <span className={s.photoPickName}>{fileName||'未選擇相片'}</span>
+      </div>
       {photo && <><img className={s.picture} src={photo} alt="我嘅相片預覽"/>
         <button onClick={()=>patch('photo',{image:photo,consent:true})}>同意與對方交換呢張相</button></>}
     </>}
     <button className={s.leave} onClick={()=>confirm('今次唔換相？雙方已提交嘅相片會清除。')&&patch('decline')}>唔換相，繼續傾</button>
-    <span role="alert">{error}</span>
+    {error && <span role="alert">{error}</span>}
   </>;
 }
 
@@ -136,7 +152,7 @@ export function Safety({messages,room,patch,busy,test}){
       {picked && <p>將提交嘅內容：{picked.text}</p>}
       <p>只會交所選原因同證據俾管理員，最多保存 30 日。舉報後仍可封鎖。</p>
       <button onClick={()=>confirm('確定提交以上舉報？')&&patch('report',{text:reason,id:picked?seq:''})}>提交舉報</button>
-      <button className={s.leave} onClick={()=>confirm('封鎖會立即結束配對並清除對話，確定？')&&patch('block')}>封鎖並結束</button>
+      <button className={s.leave} onClick={()=>confirm('封鎖會立即結束配對並清除對話，確定？之後輪次仍會繼續，直至你退出。')&&patch('block')}>封鎖並結束</button>
       {!test && <button className={s.leave} onClick={()=>confirm('撤回研究並清除本對研究紀錄？唔影響交流。')&&patch('withdrawStudy')}>撤回研究同意</button>}
     </fieldset>
   </details>;

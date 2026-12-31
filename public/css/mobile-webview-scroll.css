@@ -227,7 +227,8 @@ body::-webkit-scrollbar {
     padding-top: max(8px, env(safe-area-inset-top, 0px)) !important;
   }
 
-  body:has(.mode-top-bar--legal) .page {
+  body:has(.mode-top-bar--legal) .page,
+  body:has(.mode-top-bar--legal) > main {
     padding-top: 16px !important;
   }
 

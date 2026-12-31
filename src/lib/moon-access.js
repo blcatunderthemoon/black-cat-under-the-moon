@@ -1,6 +1,6 @@
 import {getAdminClient,requireUser} from './server-auth.js';
 import {Redis} from '@upstash/redis';
-import {roundKey} from './eros-store.js';
+import {roundKey, ensureRound} from './eros-store.js';
 
 export async function moonUser(req) {
   const user=await requireUser(req);
@@ -12,6 +12,7 @@ export async function moonUser(req) {
 }
 
 export async function throttle(user,action,limit=10){
+  await ensureRound();
   const count=await Redis.fromEnv().eval("local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],60) end; return n",
     [roundKey()+':rate:'+action+':'+user.id],[]);
   return count>limit;

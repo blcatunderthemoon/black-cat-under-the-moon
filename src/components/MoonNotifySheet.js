@@ -2,9 +2,8 @@ import {useEffect, useRef, useState} from 'react';
 import {validateEmail} from '../lib/auth-credentials-policy';
 import s from '../styles/Eros.module.css';
 
-export default function MoonNotifySheet({defaultEmail = ''}) {
+export default function MoonNotifySheet({defaultEmail = '', open = false, onOpenChange}) {
   const input = useRef(null);
-  const [open, setOpen] = useState(false);
   const [email, setEmail] = useState(defaultEmail);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -36,7 +35,7 @@ export default function MoonNotifySheet({defaultEmail = ''}) {
         return;
       }
       setDone(true);
-      setOpen(false);
+      onOpenChange?.(false);
     } catch {
       setError('暫時未能記下，請稍後再試。');
     } finally {
@@ -56,9 +55,10 @@ export default function MoonNotifySheet({defaultEmail = ''}) {
         aria-expanded={open}
         aria-controls="notify-next-panel"
         onClick={() => {
-          setOpen(value => !value);
+          const next = !open;
+          onOpenChange?.(next);
           setError('');
-          if (!open) setEmail(defaultEmail);
+          if (next) setEmail(defaultEmail);
         }}
       >
         下一期開放前通知我

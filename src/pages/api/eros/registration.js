@@ -4,7 +4,7 @@ import {moonUser,throttle} from '../../../lib/moon-access';
 import {verifyTurnstile} from '../../../lib/turnstile';
 import {sweepPhotos} from '../../../lib/moon-media';
 import {findRoom,roomAction} from '../../../lib/eros-room';
-import { experiment } from '../../../lib/eros-store';
+import { experiment, syncEnrollment, rememberEnrollment, optOutEnrollment, readEnrollment, ensureRound } from '../../../lib/eros-store';
 import {normalizeChannel} from '../../../lib/moon-channel';
 
 export default async function handler(req,res) {
@@ -29,9 +29,30 @@ export default async function handler(req,res) {
       const room=await findRoom(user);
       if(room) await roomAction(room,'leave');
     }
+    if(action==='read') {
+      const data = await syncEnrollment(user.id);
+      return res.status(200).json(data);
+    }
     const data = await experiment(action,user.id,req.body?.revision,req.body?.age,answers,action==='join' && req.body.research===true,action==='join' && req.body.intro===true,req.body?.studyVersion===2?2:0,action==='join' && req.body.profile===true,action==='join'?normalizeChannel(req.body?.channel):'unknown');
-    if(action==='leave') await sweepPhotos().catch(()=>{});
-    res.status(data.error ? 409 : 200).json(data);
+    if(action==='join' && !data.error && data.joined) {
+      await rememberEnrollment(user.id, {
+        answers,
+        research: req.body.research===true,
+        intro: req.body.intro===true,
+        profile: req.body.profile===true,
+        channel: normalizeChannel(req.body?.channel),
+        studyVersion: req.body?.studyVersion===2 ? 2 : 0,
+        at: Date.now(),
+      });
+    }
+    if(action==='leave') {
+      await optOutEnrollment(user.id);
+      await sweepPhotos().catch(()=>{});
+    }
+    const round = await ensureRound();
+    const roster = await readEnrollment(user.id);
+    const enrolled = roster?.enrolled === true;
+    res.status(data.error ? 409 : 200).json({...data, enrolled, skipThisRound: enrolled && roster.skipRound === round});
   } catch (e) {
     if(e.status===403) return res.status(403).json({error:'請確認電郵及帳戶狀態'});
     res.status(e.status === 401 ? 401 : 503).json({error:'請重新登入或稍後再試'});

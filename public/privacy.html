@@ -14,32 +14,32 @@
   <link rel="canonical" href="https://www.blackcatunderthemoon.com/privacy.html">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>私隱政策 · Black Cat Under The Moon</title>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/auth-nav.css?v=20261231mobile">
-  <link rel="stylesheet" href="css/mobile-webview-scroll.css?v=20260726stickyhdr">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/auth-nav.css?v=20270101chrome">
+  <link rel="stylesheet" href="css/mobile-webview-scroll.css?v=20270101privacymain">
   <style>
     @font-face{font-family:Zpix;src:url('/js/zpix.woff2') format('woff2');font-display:swap}
     *{box-sizing:border-box}
     body{margin:0;background:linear-gradient(#1e1230,#07060e 35rem);color:#e2daef;font:16px/1.8 system-ui,sans-serif}
-    main,footer{width:min(100%,720px);margin:auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+    main,footer,.page-updated{width:min(100%,720px);margin-left:auto;margin-right:auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+    .mode-top-bar--legal{position:sticky !important;top:0 !important;left:auto !important;right:auto !important;width:100%}
+    body:has(.mode-top-bar--legal) > main{padding-top:12px !important}
+    footer.site-chrome-footer{width:min(100%,720px)}
     a{color:#e5c7ff;text-underline-offset:4px;overflow-wrap:anywhere}
     h1,h2,strong{color:#f2e8cc}
-    h1{font:normal 32px/1.5 Zpix,system-ui;margin:8px 0}
+    h1.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     h2{font-size:1.18rem;line-height:1.5;margin:0 0 12px;color:#efbad0}
     section{border-top:1px solid #42344e;padding:22px 0}
     p{margin:0 0 12px}
     p:last-child{margin-bottom:0}
-    .brand,footer{text-align:center;color:#c1b4d1;font-size:.9rem}
-    .brand{margin:12px 0 24px}
-    img{display:block;margin:auto;image-rendering:pixelated}
     aside{background:#251a36;border:1px solid #59416b;border-radius:16px;padding:18px;margin-bottom:24px}
     table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:.92rem}
     th,td{border:1px solid #59416b;padding:10px 8px;text-align:left;vertical-align:top}
     th{color:#efbad0;background:#251a36}
-    footer{padding-bottom:max(32px,env(safe-area-inset-bottom))}
   </style>
+  <link rel="stylesheet" href="css/site-chrome.css?v=20270101footer2">
 </head>
-<body>
+<body data-no-auth-nav>
   <div class="mode-top-bar mode-top-bar--legal">
     <div class="mode-top-bar__row">
       <a href="/" id="home" class="home-back-btn mode-header-chip" aria-label="返回主頁"><svg class="header-nav-icon home-back-btn__icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 11 12 4.5 19.5 11" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 10.2V19h10v-8.8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="home-back-btn__label">返回</span></a>
@@ -50,15 +50,10 @@
     </div>
   </div>
   <main>
-    <div class="brand">
-      <img src="/BlackCatPixLogo.png" alt="" width="78" height="78">
-      Black Cat Under The Moon
-      <h1 id="heading">私隱政策</h1>
-      <time datetime="2026-12-31" id="updated">最後更新：2026 年 12 月 31 日</time>
-    </div>
+    <h1 class="sr-only" id="heading">私隱政策</h1>
     <article id="zh" lang="zh-HK">
       <aside>
-        <p><strong>只有你今期主動提交嘅問卷，先會用嚟配對。</strong>你可以用舊帳戶登入，我哋唔會自動帶入以前嘅問卷答案或聯絡資料。</p>
+        <p><strong>你交過一次問卷之後，會繼續參加之後每一輪配對，直至你喺主頁或配對結束頁揀退出。</strong>配對會用你最近一次提交嘅問卷。舊帳戶登入唔會自動帶入月下配對以前其他服務嘅問卷或聯絡資料。</p>
         <p>配對對象睇唔到你嘅電郵、完整問卷或配對分數。雙方都有興趣，先可以傾偈同睇到按你哋喜好準備嘅話題。</p>
       </aside>
       <section>
@@ -76,8 +71,8 @@
       </section>
       <section>
         <h2>我可以撤回報名或退出嗎？</h2>
-        <p>可以。配對前喺主頁撳「撤回報名」，系統會移除你今期嘅問卷。收到邀請後可以揀「今次唔適合」；已確認想認識亦可以隨時退出，毋須對方同意。</p>
-        <p>任何一方拒絕或退出，系統就會關閉雙方聊天室、清除站內對話同接受紀錄，並移除退出者今期嘅問卷。呢個操作無法收回已寄出嘅電郵，亦無法刪除對方自行保存嘅副本。</p>
+        <p>可以。配對前喺主頁撳「退出配對」，系統會移除你今期嘅問卷，之後輪次亦唔會再自動參加。收到邀請後可以揀「今次唔適合」；已確認想認識亦可以隨時退出今次配對，毋須對方同意。今次唔適合或退出今次聊天，只會離開今輪；之後輪次仍會繼續，除非你再揀退出之後配對。</p>
+        <p>任何一方拒絕或退出，系統就會關閉雙方聊天室、清除站內對話同接受紀錄，並移除退出者今期嘅參加紀錄。最近一次問卷會保留，方便之後輪次繼續配對，除非你揀退出之後配對。呢個操作無法收回已寄出嘅電郵，亦無法刪除對方自行保存嘅副本。</p>
         <p>退出唔會刪除帳戶、另一方嘅問卷、配對雙方嘅帳戶識別碼及配對紀錄、結束標記或寄件狀態。呢啲資料唔適用於上述 14 日清除安排。</p>
       </section>
       <section>
@@ -118,7 +113,7 @@
     </article>
     <article id="en" lang="en" hidden>
       <aside>
-        <p><strong>We match you using only the questionnaire you submit for this round.</strong> You can sign in with an existing account. We do not import old questionnaire answers or social contact details into matching.</p>
+        <p><strong>After you submit the questionnaire once, you stay in later matching rounds until you choose to leave.</strong> Matching uses your latest questionnaire. Signing in with an existing account does not import questionnaire answers or contact details from earlier services.</p>
         <p>Your match cannot see your email, full questionnaire or compatibility score. Chat and personalised conversation starters become available after you both show interest.</p>
       </aside>
       <section>
@@ -136,8 +131,8 @@
       </section>
       <section>
         <h2>Can I withdraw or leave?</h2>
-        <p>Before matching, withdraw on the home page to remove your questionnaire for this round. You can choose “not a fit this time”, or leave after confirming, at any time without the other person's permission.</p>
-        <p>If either person declines or leaves, the room closes for both people. We clear the chat history and acceptance records and remove the withdrawing person's questionnaire for this round. We cannot recall delivered emails or erase copies someone made outside the site.</p>
+        <p>Before matching, choose “Leave matching” on the home page to remove your questionnaire for this round and stop automatic entry to later rounds. You can choose “not a fit this time”, or leave after confirming, at any time without the other person's permission. Declining or leaving this chat only leaves the current round. Later rounds continue unless you also leave future matching.</p>
+        <p>If either person declines or leaves, the room closes for both people. We clear the chat history and acceptance records and remove the withdrawing person's entry for this round. We keep the latest questionnaire so later rounds can continue, unless you also leave future matching. We cannot recall delivered emails or erase copies someone made outside the site.</p>
         <p>Leaving does not delete your account, the other person's questionnaire, the pairing record, the closure marker or email delivery status. The 14-day chat expiry does not cover these records.</p>
       </section>
       <section>
@@ -177,7 +172,21 @@
       </section>
     </article>
   </main>
-  <footer>Black Cat Under The Moon</footer>
+  <p class="page-updated"><time datetime="2027-01-01" id="updated">最後更新：2027年1月1日</time></p>
+  <footer class="site-chrome-footer">
+    <nav class="site-chrome-footer__nav" aria-label="法律與聯絡">
+      <a href="/about.html" data-zh="關於我們" data-en="About">關於我們</a>
+      <span class="site-chrome-footer__sep" aria-hidden="true">·</span>
+      <a href="/tos.html" data-zh="使用條款" data-en="Terms">使用條款</a>
+      <span class="site-chrome-footer__sep" aria-hidden="true">·</span>
+      <a href="/privacy.html" data-zh="私隱政策" data-en="Privacy">私隱政策</a>
+      <span class="site-chrome-footer__sep" aria-hidden="true">·</span>
+      <a href="/refund.html" data-zh="退款政策" data-en="Refund">退款政策</a>
+      <span class="site-chrome-footer__sep" aria-hidden="true">·</span>
+      <a href="/contact.html" data-zh="聯絡我們" data-en="Contact">聯絡我們</a>
+    </nav>
+    <p class="site-chrome-footer__meta">© Black Cat Under The Moon</p>
+  </footer>
   <script>
     const byId = id => document.getElementById(id);
     byId('language').addEventListener('click', () => {
@@ -191,12 +200,16 @@
       byId('home').setAttribute('aria-label', english ? 'Home' : '返回主頁');
       byId('heading').textContent = english ? 'Privacy Policy' : '私隱政策';
       byId('bar-title').textContent = english ? 'Privacy' : '私隱政策';
-      byId('updated').textContent = english ? 'Last updated: 31 December 2026' : '最後更新：2026 年 12 月 31 日';
-      document.title = byId('heading').textContent + ' · Black Cat Under The Moon';
+      byId('updated').textContent = english ? 'Last updated: 1 January 2027' : '最後更新：2027年1月1日';
+      document.querySelectorAll('.site-chrome-footer a').forEach(link => {
+        link.textContent = english ? link.dataset.en : link.dataset.zh;
+      });
+      document.querySelector('.site-chrome-footer__nav').setAttribute('aria-label', english ? 'Legal and contact' : '法律與聯絡');
+      document.title = (english ? 'Privacy Policy' : '私隱政策') + ' · Black Cat Under The Moon';
     });
   </script>
   <script src="/js/mobile-document-scroll.js"></script>
   <script src="js/me-cache.js?v=20260706name"></script>
-  <script src="js/auth-nav.js?v=20260729nopresence"></script>
+  <script src="js/auth-nav.js?v=20270101chrome"></script>
 </body>
 </html>

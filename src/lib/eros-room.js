@@ -1,11 +1,12 @@
 import {questions} from './eros-questions.js';
-import {dailyQuestions} from './moon-daily.js';
+import {dailyQuestions,originalDailyQuestions} from './moon-daily.js';
 import {conversation} from './moon-conversation.js';
 import {Redis} from '@upstash/redis';
-import {roundKey} from './eros-store.js';
+import {roundKey, ensureRound} from './eros-store.js';
 
 export async function findRoom(user, db=Redis.fromEnv()) {
   const {eros_test_pair:test,eros_side:side}=user.app_metadata || {};
+  await ensureRound();
   const key=roundKey();
   if(test) {
     if(!/^[a-f0-9-]{36}$/.test(test) || !['a','b'].includes(side)) return null;
@@ -133,6 +134,10 @@ local function messageStats()
       m.attempt=nil m.spoke=nil
     else m.spoke=side end
   end
+  if m.reportAt and m.reportSide~=side and now-m.reportAt<=2*hour then
+    stat('reportReply')
+    m.reportAt=nil
+  end
   if m.promptAt and m.promptSide~=side and now-m.promptAt<=2*hour then
     stat('promptReply')
     m.promptAt=nil
@@ -141,7 +146,14 @@ local function messageStats()
     m.usedPrompt=1 m.promptAt=now m.promptSide=side
   end
   if ARGV[10]=='1' then
-    if ARGV[12]=='report' then stat('reportSend') else stat('topicSend') end
+    if ARGV[12]=='report' then
+      stat('reportSend')
+      if not m.usedReport then
+        m.usedReport=1
+        m.reportAt=now
+        m.reportSide=side
+      end
+    else stat('topicSend') end
   end
   if num('revealed')==0 then
     local slot=math.floor(now/hour)
@@ -273,11 +285,21 @@ if redis.call('HLEN',state)<2 then
   return cjson.encode({intro=intro,status=accepted and 'waiting' or 'invited',side=side,expires=num('notified')>0 and expires or nil,denied=action~='read' and action~='accept' and action~='report' and action~='withdrawStudy'})
 end
 if action=='feature' then
-  local names={topicOpen=true,topicSwap=true,topicInsert=true,reportOpen=true,reportExpand=true,reportInsert=true,dailyOpen=true,appOpen=true}
+  local names={topicOpen=true,topicSwap=true,topicInsert=true,reportOpen=true,reportExpand=true,reportLifeSame=true,reportLifeDifferent=true,reportTalkSame=true,reportTalkDifferent=true,reportCareSame=true,reportCareDifferent=true,reportInsert=true,dailyOpen=true,appOpen=true}
   if not studying() or not names[ARGV[6]] then return deny() end
   if ARGV[6]=='appOpen' then
     stat('appOpen')
     redis.call('HSETNX',research,'appDay'..hk,1)
+  elseif ARGV[6]=='reportOpen' then
+    local firstOpen=tonumber(redis.call('HGET',research,'reportOpen'..side))
+    if firstOpen and now-firstOpen>=60000 then stat('reportReopen') end
+    stat('reportOpen'..side)
+    feature('reportOpen')
+  elseif string.match(ARGV[6],'^report[LTC]') then
+    if get('comparea')~='yes' or get('compareb')~='yes' then return deny() end
+    feature('reportExpand')
+    stat(string.sub(ARGV[6],1,10))
+    stat(string.sub(ARGV[6],11)=='Same' and 'reportSame' or 'reportDifferent')
   else feature(ARGV[6]) end
   return cjson.encode({ok=true})
 end
@@ -291,6 +313,10 @@ if action=='compare' then
 end
 local daily=nil
 if rules.prompts or isTest then
+  -- Existing rooms keep today's question and all previous reveals.
+  if not get('dailyV2From') then
+    put('dailyV2From',get('dailyStart') and hk+1 or hk)
+  end
   first('dailyStart',hk)
   if action=='daily' or (action=='read' and (tonumber(ARGV[11]) or 0)==0) then
     local saved=redis.call('MGET',dailyKey(0),dailyKey(1),dailyKey(2),dailyKey(3),dailyKey(4),dailyKey(5),dailyKey(6))
@@ -316,7 +342,7 @@ if rules.prompts or isTest then
       -- Only signal a pending answer. Keep its contents private until mutual submission.
       local mutual=entry.a and entry.b
       if i==1 or mutual then
-        table.insert(daily,{date=date,index=date-num('dailyStart'),mine=entry[side] or nil,
+        table.insert(daily,{date=date,index=date-num('dailyStart'),legacy=date<num('dailyV2From') or nil,mine=entry[side] or nil,
           partnerReady=i==1 and not mutual and entry[other] and true or nil,
           theirs=mutual and entry[other] or nil})
       end
@@ -519,9 +545,10 @@ export async function roomAction(ctx,action,{id='',text='',after=0,before=0,prom
     result.card.full=full;
     result.card.sharing=result.sharing===true;
   }
-  if(result.daily)result.daily=result.daily.map(({index,...item})=>({
-    ...item,question:dailyQuestions[index%dailyQuestions.length]
-  }));
+  if(result.daily)result.daily=result.daily.map(({index,legacy,...item})=>{
+    const bank=legacy?originalDailyQuestions:dailyQuestions;
+    return {...item,question:bank[index%bank.length]};
+  });
   delete result.answers;
   delete result.sharing;
   delete result.both;

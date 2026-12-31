@@ -839,6 +839,7 @@
     bindProfileSync();
     bindUnreadRefresh();
     if (document.body.hasAttribute('data-no-auth-nav')) return;
+    if (document.querySelector('.mode-top-bar--legal')) return;
     var loggedInOnly = document.body.hasAttribute('data-auth-nav-logged-in-only');
 
     var token = getToken();

@@ -86,7 +86,7 @@ function Study({d,current}){
     </>}
     {tab===2 && <>
       <p>每項計曾使用嘅配對，分母係已接受研究配對。按鈕事件可能因離線而漏記。</p>
-      {groups.map((rows,i)=><div key={names[i]}><h3>{names[i]}</h3><Bars rows={rows}/></div>)}
+      {groups.map((rows,i)=><div key={names[i]}><h3>{names[i]}</h3><Bars rows={rows}/>{i===2 && d.reportDetails && <Bars rows={d.reportDetails}/>}</div>)}
       <p>曾經用主畫面 App 嘅配對，至少兩個香港曆日用 App 進入聊天室　{ratio(d.appReturn,d.appTotal)}</p>
       <h3>有冇帶動對話？</h3>
       <Bars rows={[d.ratios[1],d.ratios[9],{label:'有人作答嘅默契題中，雙方完成',count:d.completed,total:d.started},

@@ -1,6 +1,6 @@
 import {randomUUID,randomInt} from 'node:crypto';
 import {Redis} from '@upstash/redis';
-import {roundKey} from './eros-store.js';
+import {roundKey, ensureRound} from './eros-store.js';
 
 const poses=['舉起兩隻手指','舉起三隻手指','一隻手輕觸耳仔','手掌放喺面旁邊'];
 const script=`
@@ -42,9 +42,11 @@ end
 return cjson.encode({status=check.status or 'none',pose=check.pose,id=check.status=='challenge' and check.id or nil})
 `;
 export async function verification(member,action,id='',path=''){
+  await ensureRound();
   return Redis.fromEnv().eval(script,[roundKey()],[member,action,id,path,Date.now(),randomUUID(),poses[randomInt(poses.length)]]);
 }
 export async function pendingChecks(){
+  await ensureRound();
   const rows=await Redis.fromEnv().hgetall(roundKey()) || {};
   if(rows.batch) return [];
   return Object.entries(rows).flatMap(([member,row])=>{
