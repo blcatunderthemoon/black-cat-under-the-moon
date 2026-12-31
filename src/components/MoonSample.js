@@ -16,7 +16,6 @@ export default function MoonSample() {
   return (
     <section className={s.sample} aria-labelledby="sample-q">
       <h2 id="sample-q">示例題 · 放工好攰，你想對方陪食飯，定畀你靜吓？</h2>
-      {!pick && <p className={s.sampleNote}>揀一個答案。</p>}
       <div className={s.sampleChoices}>
         {CHOICES.map((choice) => (
           <button

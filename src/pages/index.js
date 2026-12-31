@@ -108,7 +108,7 @@ export default function Home({start}) {
       <section aria-live="polite">
         {busy||loading ? <p className={s.wait} role="status">載入中<span aria-hidden="true">…</span></p> : joined ? <>{data.finalized?'多謝你參加，今輪未能安排配對。':'多謝你填好問卷！如果搵到合適嘅人，我哋會用電郵邀請你。你亦可以返嚟睇配對結果。'}{r.selfie && !data.finalized && token && <CheckSelfie token={token}/>}<br/><button onClick={()=>{if(confirm('確定撤回問卷及退出今輪配對？')) register('DELETE');}}>{data.matched?'退出配對':'撤回報名'}</button></>
           : offline ? '暫時未能讀取招募狀態，請稍後再試。'
-          : data.finalized ? '今輪配對已完成' : r.closeAt>0 && now>=r.closeAt ? '今輪問卷已截止，多謝支持。' : r.applications>0 && count>=r.applications ? '今期問卷已額滿' : !r.open ? <><p className={s.closedNote} role="status" aria-label="暫未開放報名">- 暫未開放報名 -</p><div className={s.ctaPair}><MoonNotifySheet defaultEmail={session?.user?.email||''}/>{howDetails}</div>{howOpen && <div className={s.howBody}>{howBody}</div>}</>
+          : data.finalized ? '今輪配對已完成' : r.closeAt>0 && now>=r.closeAt ? '今輪問卷已截止，多謝支持。' : r.applications>0 && count>=r.applications ? '今期問卷已額滿' : !r.open ? <><p className={s.closedNote} role="status" aria-label="暫未開放報名"><span>- 暫未開放報名 -</span></p><div className={s.ctaPair}><MoonNotifySheet defaultEmail={session?.user?.email||''}/>{howDetails}</div>{howOpen && <div className={s.howBody}>{howBody}</div>}</>
           : !token ? <a href="/login?redirect=/">登入參加配對 →</a>
           : <button className={s.mainAction} onClick={()=>{begin(true);tell('');window.scrollTo(0,0);}}>填寫配對問卷 →</button>}
       </section>

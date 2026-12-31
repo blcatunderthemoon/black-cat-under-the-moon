@@ -18,7 +18,6 @@ import MobileKeyboardGuard from '../components/MobileKeyboardGuard.js';
 import PostHogAnalytics from '../components/PostHogAnalytics.js';
 import AppErrorBoundary from '../components/AppErrorBoundary.js';
 import MoonLoading from '../components/MoonLoading.js';
-import MoonBootSplash from '../components/MoonBootSplash.js';
 import MoonAppUpdate from '../components/MoonAppUpdate.js';
 import { LOADING_LABEL } from '../lib/loading-label.js';
 
@@ -204,7 +203,6 @@ export default function App({ Component, pageProps }) {
         <link rel="preload" href="/js/zpix.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </Head>
       <MobileKeyboardGuard />
-      <MoonBootSplash />
       <MoonAppUpdate />
       {!isDashboard && !isAuthPage && process.env.NEXT_PUBLIC_CLASSIC_MODE === '1' && <PostHogAnalytics />}
       {!isDashboard && (
