@@ -10,7 +10,7 @@ function Question({ideas,context,insert,occupied,busy,track}){
     <strong aria-live="polite">{question}</strong>
     <div>
       <button type="button" disabled={busy||occupied} onClick={()=>insert(question)}>放入輸入框</button>
-      <button type="button" className={s.leave} onClick={()=>{track?.('topicSwap');choose((index+1)%ideas.length);}}>換一條 · {index%ideas.length+1}/{ideas.length}</button>
+      <button type="button" onClick={()=>{track?.('topicSwap');choose((index+1)%ideas.length);}}>換一條 · {index%ideas.length+1}/{ideas.length}</button>
     </div>
     {occupied && !busy && <p role="status">聊天室有未發送嘅訊息。請先發送或清空草稿，再放入問題。</p>}
   </div>;

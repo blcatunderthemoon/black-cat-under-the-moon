@@ -10,6 +10,7 @@ import MoonDaily from './MoonDaily';
 import MoonConversation from './MoonConversation';
 import MoonKitten,{ChatTrail,PixelMoon} from './MoonKitten';
 import {Journey,Safety} from './MoonJourney';
+import {HeaderCancelIcon} from './UiIcons';
 
 function ToolMark({name}){
   const marks={
@@ -286,11 +287,13 @@ export default function LiveRoom({token,test}) {
         </nav>
         <dialog className={s.sheet} ref={sheet} aria-label={panel} onClose={()=>selectPanel('')}>
           <div className={s.roomBar}><strong><PixelMoon size={16}/>{panel}</strong>
-            <button className={s.leave} onClick={()=>sheet.current.close()}>關閉</button>
+            <button className={s.leave+' '+s.sheetClose} aria-label="關閉" onClick={()=>sheet.current.close()}>
+              <HeaderCancelIcon size={18}/>
+            </button>
           </div>
           {error && <span role="alert">{error}</span>}
           <div hidden={panel!=='默契題'}><MoonDaily daily={room.daily} busy={busy} patch={patch}/></div>
-          {(panel==='換相'||panel==='進度') && <Journey j={room.journey} token={token} patch={patch} busy={busy}/>}
+          {(panel==='換相'||panel==='進度') && <Journey j={room.journey} token={token} patch={patch} busy={busy} celebrate={panel==='進度'}/>}
           {room.card && (panel==='話題'||panel==='雙人報告') && <MoonConversation card={room.card} test={test} busy={busy} patch={patch}
             track={track} report={panel==='雙人報告'} occupied={!!text}
             insert={question=>{sheet.current.close();prompt.current=panel==='雙人報告'?'report':'topic';track(prompt.current+'Insert');write(question);input.current?.focus();}}/>}

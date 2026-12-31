@@ -100,11 +100,11 @@ function Pulse({stage,patch,study}){
 
 import {CatTrail} from './MoonKitten';
 
-export function Journey({j,token,patch,busy}){
+export function Journey({j,token,patch,busy,celebrate}){
   const [note,set]=useState('');
   if(!j) return null;
   return <fieldset disabled={busy} className={s.journey}>
-    <CatTrail j={j}/>
+    <CatTrail j={j} celebrate={celebrate}/>
     {j.canExtend && (j.extended?<p>你已同意延長交流期。</p>:<button onClick={()=>patch('extend')}>同意延長至 {new Date(j.deadline).toLocaleString('zh-HK',{timeZone:'Asia/Hong_Kong'})}（香港）</button>)}
     {j.reveal && j.start>0 && !j.eligible && Date.now()>=j.deadline && <p>今次未能解鎖相片。你哋可以繼續傾偈。</p>}
     {j.appreciation ? <p>對方欣賞你嘅地方 · {j.appreciation}</p> :
