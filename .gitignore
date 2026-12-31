@@ -83,6 +83,8 @@ scripts/*
 # Internal planning docs
 docs/
 ritual-overhaul.md
+EROS-ALPHA.md
+MOON-CHATROOM-UI.md
 
 # DB schema (internal reference only)
 drift-bottle-setup.sql

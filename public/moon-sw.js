@@ -1,11 +1,21 @@
-/* Network-only worker so Android Chrome can offer install.
+/* Network-only worker so installed apps pick up each deploy.
    Do not cache HTML, API responses, photos, or chat data. */
+const SW_BUILD = '20261231-autoupdate';
+
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((key) => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('fetch', (event) => {

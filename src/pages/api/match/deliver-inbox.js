@@ -12,13 +12,14 @@
 
 import { deliverMatchCard } from '../../../lib/inbox.js';
 import { getDashboardSecret } from '../../../lib/dashboard-secret.js';
+import { secretsEqual } from '../../../lib/timing-safe-equal.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   const dashKey = req.headers['x-dashboard-key'] || '';
   const secret = getDashboardSecret();
-  if (!secret || dashKey !== secret) {
+  if (!secret || !secretsEqual(dashKey, secret)) {
     return res.status(403).json({ error: 'Forbidden' });
   }
 

@@ -1,5 +1,5 @@
 /** Default landing page after login when no return URL is provided. */
-export const DEFAULT_POST_AUTH_PATH = '/index.html';
+export const DEFAULT_POST_AUTH_PATH = process.env.NEXT_PUBLIC_CLASSIC_MODE === '1' ? '/index.html' : '/';
 
 /** Resolve a safe post-login destination from the ?redirect= query param. */
 export function resolvePostAuthDestination(redirect) {

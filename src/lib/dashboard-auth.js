@@ -7,6 +7,7 @@
 import { isProduction } from './production-guard.js';
 import { resolveModerationActor } from './forum-moderation-auth.js';
 import { getDashboardSecret } from './dashboard-secret.js';
+import { secretsEqual } from './timing-safe-equal.js';
 
 export { getDashboardSecret } from './dashboard-secret.js';
 
@@ -24,7 +25,7 @@ export function checkDashboardAuth(req, res) {
   }
 
   const provided = req.headers['x-dashboard-key'] || '';
-  if (provided !== secret) {
+  if (!secretsEqual(provided, secret)) {
     res.status(401).json({
       error: 'Dashboard 金鑰無效',
       code: 'DASHBOARD_KEY_INVALID',
@@ -37,7 +38,7 @@ export function checkDashboardAuth(req, res) {
 export function isDashboardKeyValid(provided) {
   const secret = getDashboardSecret();
   if (!secret) return !isProduction();
-  return (provided || '') === secret;
+  return secretsEqual(provided, secret);
 }
 
 /** Dashboard API: local key, dev bypass, or production forum admin Bearer. */

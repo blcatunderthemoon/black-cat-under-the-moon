@@ -8,6 +8,7 @@
 
 import { adminResolveClaim } from '../../../../../lib/legacy-match-claim.js';
 import { getDashboardSecret } from '../../../../../lib/dashboard-secret.js';
+import { secretsEqual } from '../../../../../lib/timing-safe-equal.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -17,7 +18,7 @@ export default async function handler(req, res) {
   // Re-use existing dashboard auth pattern
   const dashKey = req.headers['x-dashboard-key'] || '';
   const secret = getDashboardSecret();
-  if (!secret || dashKey !== secret) {
+  if (!secret || !secretsEqual(dashKey, secret)) {
     return res.status(403).json({ error: 'Forbidden' });
   }
 

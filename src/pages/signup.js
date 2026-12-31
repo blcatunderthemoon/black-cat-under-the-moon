@@ -16,7 +16,7 @@ import {
   DISPLAY_NAME_PLACEHOLDER,
 } from '../lib/display-name-policy.js';
 import { validateEmail, validatePassword, PASSWORD_MIN_LENGTH, PASSWORD_PLACEHOLDER } from '../lib/auth-credentials-policy.js';
-import { isDuplicateSignupError, DUPLICATE_EMAIL_ERROR } from '../lib/auth-signup-errors.js';
+import { isDuplicateSignupError } from '../lib/auth-signup-errors.js';
 import AppShell from '../components/AppShell.js';
 import AuthBrandHeader from '../components/AuthBrandHeader.js';
 import PasswordRequirementsChecklist from '../components/PasswordRequirementsChecklist.js';
@@ -72,18 +72,14 @@ export default function SignupPage() {
     setSubmitting(true);
 
     try {
-      const availabilityRes = await fetch('/api/auth/check-email', {
+      const emailFormatRes = await fetch('/api/auth/check-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: emailCheck.value }),
       });
-      const availabilityData = await availabilityRes.json().catch(() => ({}));
-      if (!availabilityRes.ok) {
-        setError(availabilityData.error || '無法驗證 Email，請稍後再試。');
-        return;
-      }
-      if (!availabilityData.available) {
-        setError(DUPLICATE_EMAIL_ERROR);
+      const emailFormatData = await emailFormatRes.json().catch(() => ({}));
+      if (!emailFormatRes.ok) {
+        setError(emailFormatData.error || '無法驗證 Email，請稍後再試。');
         return;
       }
 
@@ -110,7 +106,8 @@ export default function SignupPage() {
 
       if (signUpError || isDuplicateSignupError(signUpError, signUpData)) {
         if (isDuplicateSignupError(signUpError, signUpData)) {
-          setError(DUPLICATE_EMAIL_ERROR);
+          setSuccess(true);
+          return;
         } else if (signUpError?.message?.includes('rate limit') || signUpError?.status === 429) {
           setError('系統繁忙，請稍等幾分鐘後再試。（Email 傳送限制）');
         } else if (signUpError?.message?.includes('invalid') && signUpError?.message?.includes('email')) {
@@ -142,9 +139,9 @@ export default function SignupPage() {
             <p className="signup-success__icon" aria-hidden="true"><HeaderMailIcon size={40} /></p>
             <h2 className="auth-success-headline">確認你的 Email</h2>
             <p className="signup-success__body pixel-subtitle">
-              我們已發送確認信至
+              若此 Email 可用，我們會發送確認信至
               <strong className="signup-success__email">{email}</strong>
-              請點擊信中連結完成註冊。
+              請查收並點擊信中連結。如已有帳戶，請直接登入。
             </p>
             <Link href={`/login${redirectQuery}`} className="pixel-btn pixel-btn--primary pixel-btn--signup">
               返回登入

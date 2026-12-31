@@ -72,7 +72,20 @@ const nextConfig = {
           { key: 'Content-Security-Policy', value: csp },
         ],
       },
-      { source: '/', headers: [{ key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=()' }] },
+      { source: '/', headers: [
+        { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=()' },
+        { key: 'Cache-Control', value: 'private, no-store' },
+      ] },
+      { source: '/login', headers: [{ key: 'Cache-Control', value: 'private, no-store' }] },
+      { source: '/signup', headers: [{ key: 'Cache-Control', value: 'private, no-store' }] },
+      { source: '/account', headers: [{ key: 'Cache-Control', value: 'private, no-store' }] },
+      { source: '/forgot-password', headers: [{ key: 'Cache-Control', value: 'private, no-store' }] },
+      { source: '/auth/:path*', headers: [{ key: 'Cache-Control', value: 'private, no-store' }] },
+      { source: '/moon-sw.js', headers: [
+        { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+        { key: 'Service-Worker-Allowed', value: '/' },
+      ] },
+      { source: '/moon.webmanifest', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
       {
         source: '/:file(.*\\.(?:png|jpg|jpeg|webp|gif|svg|ico))',
         headers: corsImageHeaders,

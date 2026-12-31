@@ -7,13 +7,12 @@
  * 2. Burst detect  — counts requests via `burst:{ip}` in a 2-second sliding window.
  *    If >5 requests within 2 seconds, the IP is blocked for 24 hours.
  *
- * Fails open on Redis errors (returns { blocked: false }) so a Redis outage
- * never takes down the platform for legitimate users.
- *
- * Only active when UPSTASH_REDIS_REST_URL is configured.
+ * Production fails closed when Redis is missing or errors, matching login lockout.
+ * Local development still fails open so the site stays usable without Redis.
  */
 
 import { Redis } from '@upstash/redis';
+import { isProduction } from './production-guard.js';
 
 const redis = process.env.UPSTASH_REDIS_REST_URL
   ? Redis.fromEnv()
@@ -25,10 +24,15 @@ const BLOCK_TTL_SECS    = 86400; // 24 hours
 
 /**
  * @param {string} ip
- * @returns {Promise<{ blocked: boolean, reason?: 'banned' | 'burst' }>}
+ * @returns {Promise<{ blocked: boolean, reason?: 'banned' | 'burst' | 'unconfigured' | 'unavailable' }>}
  */
 export async function checkIp(ip) {
-  if (!redis || !ip) return { blocked: false };
+  if (!ip) return { blocked: isProduction(), reason: isProduction() ? 'unconfigured' : undefined };
+  if (!redis) {
+    return isProduction()
+      ? { blocked: true, reason: 'unconfigured' }
+      : { blocked: false };
+  }
 
   try {
     // Layer 1: existing 24h ban
@@ -49,7 +53,16 @@ export async function checkIp(ip) {
 
     return { blocked: false };
   } catch {
-    // Fail open — Redis errors must not block real users
+    if (isProduction()) return { blocked: true, reason: 'unavailable' };
     return { blocked: false };
   }
+}
+
+export function ipGuardResponse(res, guard) {
+  if (guard.reason === 'unconfigured' || guard.reason === 'unavailable') {
+    return res.status(503).json({ error: '暫時無法處理，請稍後再試。' });
+  }
+  return res.status(429).json({
+    error: guard.reason === 'burst' ? '操作太頻繁，已暫時限制訪問。' : '訪問受限，請稍後再試。',
+  });
 }

@@ -84,6 +84,7 @@
   .home:has(.installCard) .landing>h1{font-size:clamp(20px,6.2vw,26px);padding:4px 0 6px}
   .home:has(.installCard) .landing section{margin-top:8px}
   .home:has(.installCard) .how{margin-top:6px}
+  .home:has(.installCard) .ctaPair .how{margin-top:0}
   .home:has(.installCard) footer{margin-top:8px}
 }
 .home .installCard button{font:600 15px system-ui;white-space:nowrap;margin:0;min-height:44px;padding:0 14px;border-radius:24px}
@@ -244,11 +245,19 @@
 .facts{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 0;color:#c8b3de;font:14px/1.6 "Noto Sans TC",system-ui,sans-serif;letter-spacing:.04em}
 .facts span{white-space:nowrap}
 .facts span+span::before{content:"·";margin:0 8px;color:#8d7aa3}
-.landing section{display:flex;flex-direction:column;align-items:center;gap:6px;margin:22px auto 0;color:#d4c4e3;font:500 15px/1.6 "Noto Sans TC",system-ui,sans-serif}
-.home .closedNote,.closedNote{margin:0;padding:3px 10px;border:0;border-radius:999px;background:#ffffff0a;color:#a898b8;font:500 13px/1.4 "Noto Sans TC",system-ui,sans-serif;letter-spacing:.04em}
-.notifyInline{display:flex;flex-direction:column;align-items:center;width:min(100%,340px);gap:10px}
-.landing section>.notifyNext,.home section>.notifyNext,.home button.notifyNext{width:auto;height:auto;min-height:44px;margin:0;padding:0 18px;border:1px solid #8a6eaa66;border-radius:999px;background:#2c2140cc;box-shadow:none;color:#f0e4f6;font:500 14px/1 "Noto Sans TC",system-ui,sans-serif}
-.landing section>.notifyNext:hover,.landing section>.notifyNext:focus-visible,.home section>.notifyNext:hover,.home section>.notifyNext:focus-visible,.home button.notifyNext:hover,.home button.notifyNext:focus-visible{border-color:#c4a6e0;background:#3a2b52;color:#fff6e4}
+.landing section{display:flex;flex-direction:column;align-items:center;gap:10px;margin:22px auto 0;color:#d4c4e3;font:500 15px/1.6 "Noto Sans TC",system-ui,sans-serif}
+.home .closedNote,.closedNote{margin:6px 0;padding:2px 0;border:0;background:none;color:#d4c4e6;font:500 13px/1.4 "Noto Sans TC",system-ui,sans-serif;letter-spacing:.08em;text-shadow:0 0 10px #d8b4f070,0 0 22px #edaec638}
+.ctaPair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:8px;width:min(100%,340px)}
+.ctaPair .notifyInline{display:contents}
+.notifyInline{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:10px}
+.ctaPair .notifyNext{grid-column:1;grid-row:1;width:100%;min-width:0}
+.ctaPair .how{grid-column:2;grid-row:1;min-width:0}
+.ctaPair .notifyInlineForm{grid-column:1 / -1;grid-row:2}
+.ctaPair>.notifyInlineDone{grid-column:1 / -1}
+.howBody{width:min(100%,420px);text-align:left}
+.landing section .notifyNext,.home section .notifyNext,.home button.notifyNext{width:100%;height:auto;min-height:48px;margin:0;padding:8px 12px;border:1px solid #ffe3da;border-radius:999px;background:linear-gradient(110deg,#e7b0e8,#ffcbac);box-shadow:0 3px #95557d,0 6px 24px #f897bf28;color:#29142f;font:600 14px/1.25 "Noto Sans TC",system-ui,sans-serif;white-space:normal}
+.landing section .ctaPair .notifyNext,.home section .ctaPair .notifyNext,.home .ctaPair button.notifyNext{min-height:40px;padding:6px 8px;font:600 13px/1.25 "Noto Sans TC",system-ui,sans-serif;box-shadow:0 2px #95557d,0 4px 16px #f897bf24}
+.landing section .notifyNext:hover,.landing section .notifyNext:focus-visible,.home section .notifyNext:hover,.home section .notifyNext:focus-visible,.home button.notifyNext:hover,.home button.notifyNext:focus-visible{border-color:#fff1e8;background:linear-gradient(110deg,#f0c0ef,#ffd7bc);color:#1d0d24}
 .notifyInlineForm{display:grid;gap:8px;width:100%;padding:14px 14px 12px;border:1px solid #6a528866;border-radius:14px;background:#1b132acc;text-align:left}
 .home .notifyInlineForm p,.home .notifyInlineDone,.home .notifySheetNote,.notifyInlineForm p,.notifyInlineDone,.notifySheetNote{margin:0;color:#d8cce1;font:14px/1.6 "Noto Sans TC",system-ui,sans-serif}
 .home .notifyInlineDone,.notifyInlineDone{color:#d8cce1}
@@ -274,18 +283,23 @@
 .sampleNote{margin:0}
 .formNote{margin:10px 0 0}
 .formNote a{color:#efbad0;margin-right:8px}
-.how{margin:28px auto 0;max-width:430px}
-.how summary{display:inline-flex;cursor:pointer;align-items:center;justify-content:center;list-style:none;min-height:48px;padding:4px;border:1px solid #6a5288;border-radius:999px;background:#161022;box-shadow:inset 0 1px #ffffff12}
+.how{margin:24px auto 0;max-width:430px}
+.ctaPair .how{margin:0;max-width:none;width:100%;align-self:stretch}
+.how summary{display:inline-flex;cursor:pointer;align-items:center;justify-content:center;list-style:none;min-height:48px;padding:0;border:1px solid #8a6eaa88;border-radius:999px;background:transparent;box-shadow:none}
+.ctaPair .how summary{width:100%;min-height:40px;box-sizing:border-box}
 .how summary::-webkit-details-marker{display:none}
-.how summary span{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border:1px solid #8a6eaa;border-radius:999px;background:linear-gradient(180deg,#342448,#241833);color:#f2e8cc;font:500 14px/1 "Noto Sans TC",system-ui,sans-serif;box-shadow:0 2px 0 #120c1c}
-.how summary span::after{content:'＋';color:#ffcfbd;font:16px/1 Zpix,monospace}
+.how summary span{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 16px;border:0;border-radius:999px;background:none;color:#d8c8e4;font:500 14px/1.25 "Noto Sans TC",system-ui,sans-serif;box-shadow:none;white-space:normal}
+.ctaPair .how summary span{width:100%;min-height:38px;padding:6px 8px;font-size:13px;box-sizing:border-box}
+.how summary span::after{content:'＋';color:#cbb6dc;font:16px/1 Zpix,monospace}
 .how[open] summary span::after{content:'－'}
-.how summary:hover span,.how summary:focus-visible span{border-color:#c4a6e0;color:#fff6e4}
+.how summary:hover,.how summary:focus-visible{border-color:#c4a6e0;color:#fff6e4}
+.how summary:hover span,.how summary:focus-visible span{color:#fff6e4}
 .how summary:focus-visible{outline:2px solid #ffe3aa;outline-offset:3px}
 .how:not([open])>:not(summary){display:none}
-.how ol{font:15px/1.65 "Noto Sans TC",system-ui,sans-serif;text-align:left;margin:16px 0 0;padding:16px 20px 16px 38px;border:1px solid #8a6eaa;border-radius:16px;background:#1a1228c7;box-shadow:inset 0 1px #ffffff14;backdrop-filter:blur(8px)}
-.how li+li{margin-top:10px}
-.how li::marker{color:#edaec6}
+.how ol,.howBody ol{font:15px/1.65 "Noto Sans TC",system-ui,sans-serif;text-align:left;margin:16px 0 0;padding:16px 20px 16px 38px;border:1px solid #8a6eaa;border-radius:16px;background:#1a1228c7;box-shadow:inset 0 1px #ffffff14;backdrop-filter:blur(8px)}
+.howBody ol{margin-top:0}
+.how li+li,.howBody li+li{margin-top:10px}
+.how li::marker,.howBody li::marker{color:#edaec6}
 .wizard{text-align:left;background:#171125f2;padding:clamp(17px,5vw,30px);border:1px solid #654d76;border-radius:20px}
 .wizard small{color:#efbad0}
 .wizard progress{width:100%;height:8px;accent-color:#edb7d8;margin:10px 0 24px}
@@ -300,11 +314,14 @@
 @keyframes moonFloat{50%{transform:translateY(-6px)}}
 @keyframes moonBlink{0%,100%{opacity:.25;transform:scale(.62)}50%{opacity:1;transform:scale(1.12)}}
 @keyframes moonRise{from{transform:translateY(8px);opacity:.15}}
+@keyframes closedGlow{0%,100%{transform:translateY(0);color:#c4b3d6;text-shadow:0 0 8px #c9a6e850,0 0 16px #edaec628}50%{transform:translateY(-3px);color:#eadcf6;text-shadow:0 0 12px #e0c4ff90,0 0 24px #f0b8d84a}}
 @media(prefers-reduced-motion:no-preference){
   .scene img{animation:moonFloat 5s ease-in-out infinite}
   .scene i{animation-name:moonBlink;animation-duration:3.8s;animation-iteration-count:infinite}
   .landing,.wizard fieldset,.how[open] ol{animation:moonRise .36s ease-out}
+  .closedNote{animation:closedGlow 3.8s ease-in-out infinite}
 }
+@media(prefers-reduced-motion:reduce){.closedNote{animation:none}}
 @media(max-height:740px){.scene{height:104px}.scene img{height:98px}.brand{margin-bottom:16px;gap:5px}.betaLogo{margin-top:0;padding:4px 8px 3px}.landing{padding-top:2px}}
 @media (max-width:767px) and (max-height:700px){
   .home{padding-block:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom))}
@@ -319,6 +336,8 @@
   .home footer{margin-top:8px}
 }
 @media (max-width:360px){
+  .ctaPair{gap:8px}
+  .home button.notifyNext,.ctaPair .how summary span{font-size:12px;padding-inline:6px}
   .facts{font-size:13px;letter-spacing:.02em}
   .facts span+span::before{margin:0 6px}
 }
@@ -527,14 +546,19 @@
   .sample { margin: 10px 0 0; padding: 10px 12px; }
   .sample h2 { font-size: 14px; margin: 0 0 8px; }
   .sampleChoices button { min-height: 44px; font-size: 13px; }
-  .landing section { margin: 20px auto 0; font-size: 15px; gap: 6px; }
-  .closedNote { padding: 2px 8px; font-size: 12px; }
+  .landing section { margin: 20px auto 0; font-size: 15px; gap: 10px; }
+  .closedNote { margin: 4px 0; padding: 2px 0; font-size: 12px; }
   .landing section > a,
   .landing section > .mainAction { height: 46px; font-size: 16px; }
   .how { margin-top: 24px; }
-  .how summary { min-height: 48px; }
-  .how summary span { font-size: 13px; padding: 0 16px; }
-  .how ol { font-size: 13px; }
+  .ctaPair .how { margin-top: 0; }
+  .how summary { min-height: 46px; }
+  .how summary span { font-size: 13px; padding: 6px 14px; }
+  .ctaPair .how summary { min-height: 38px; }
+  .ctaPair .how summary span { min-height: 36px; padding: 5px 8px; font-size: 12px; }
+  .home button.notifyNext { min-height: 46px; font-size: 13px; }
+  .home .ctaPair button.notifyNext { min-height: 38px; font-size: 12px; padding: 5px 8px; }
+  .how ol, .howBody ol { font-size: 13px; }
   .wizard { padding: 16px 18px; }
   .wizard legend { font-size: 20px; }
   .wizard progress { margin: 8px 0 14px; }

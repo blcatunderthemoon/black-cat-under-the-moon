@@ -31,6 +31,14 @@ export default function LiveRoom({token,test}) {
   const activity=useRef(null),pageRequest=useRef(0);
   const visible=history??messages;
   const [text,write]=useState('');
+  useEffect(()=>{
+    try{
+      const saved=sessionStorage.getItem('moon-chat-draft');
+      if(!saved)return;
+      sessionStorage.removeItem('moon-chat-draft');
+      write(saved);
+    }catch{}
+  },[]);
   const [pledge,agree]=useState(false);
   const prompt=useRef(false);
   const [exitForm,askExit]=useState(false),[reason,pick]=useState('');

@@ -19,6 +19,7 @@ import PostHogAnalytics from '../components/PostHogAnalytics.js';
 import AppErrorBoundary from '../components/AppErrorBoundary.js';
 import MoonLoading from '../components/MoonLoading.js';
 import MoonBootSplash from '../components/MoonBootSplash.js';
+import MoonAppUpdate from '../components/MoonAppUpdate.js';
 import { LOADING_LABEL } from '../lib/loading-label.js';
 
 const AUTH_PATHS = new Set(['/login', '/signup', '/forgot-password', '/auth/confirm', '/auth/reset-password']);
@@ -47,20 +48,14 @@ function LocalDashboardKeyGate({ children }) {
     fetch('/api/dashboard/ping', {
       headers: stored ? { 'x-dashboard-key': stored } : {},
     })
-      .then((r) => r.json())
-      .then(({ secured, valid }) => {
-        if (!secured) {
-          setSecured(false);
+      .then((r) => {
+        setSecured(true);
+        if (r.ok) {
           setAuthed(true);
           return;
         }
-        setSecured(true);
-        if (valid && stored) {
-          setAuthed(true);
-        } else {
-          sessionStorage.removeItem('dashKey');
-          setAuthed(false);
-        }
+        sessionStorage.removeItem('dashKey');
+        setAuthed(false);
       })
       .catch(() => {
         setSecured(true);
@@ -81,17 +76,20 @@ function LocalDashboardKeyGate({ children }) {
       const res = await fetch('/api/dashboard/ping', {
         headers: { 'x-dashboard-key': key },
       });
-      if (!res.ok) {
-        setError(`無法驗證金鑰（HTTP ${res.status}），請確認 dev server 已啟動。`);
+      if (res.status === 429) {
+        setError('嘗試太頻繁，請稍後再試。');
         return;
       }
-      const data = await res.json();
-      if (!data.secured || data.valid) {
-        sessionStorage.setItem('dashKey', key);
-        setAuthed(true);
-      } else {
-        setError('金鑰錯誤，請確認與 .env.local 內 DASHBOARD_SECRET（或 DASHBOARD_PASSWORD）一致。');
+      if (res.status === 503) {
+        setError('後台驗證尚未設定完成，請稍後再試。');
+        return;
       }
+      if (!res.ok) {
+        setError('金鑰錯誤，請確認與 .env.local 內 DASHBOARD_SECRET（或 DASHBOARD_PASSWORD）一致。');
+        return;
+      }
+      sessionStorage.setItem('dashKey', key);
+      setAuthed(true);
     } catch {
       setError('無法驗證金鑰，請重試。');
     }
@@ -181,11 +179,6 @@ export default function App({ Component, pageProps }) {
   const isAuthPage = isAuthPath(router.pathname);
   const noindex = isNoIndexPath(router.pathname);
 
-  useEffect(() => {
-    if (!('serviceWorker' in navigator)) return;
-    navigator.serviceWorker.register('/moon-sw.js').catch(() => {});
-  }, []);
-
   return (
     <AuthProvider>
       <Head>
@@ -212,6 +205,7 @@ export default function App({ Component, pageProps }) {
       </Head>
       <MobileKeyboardGuard />
       <MoonBootSplash />
+      <MoonAppUpdate />
       {!isDashboard && !isAuthPage && process.env.NEXT_PUBLIC_CLASSIC_MODE === '1' && <PostHogAnalytics />}
       {!isDashboard && (
         <Script src="/js/mobile-document-scroll.js?v=20260710a" strategy="afterInteractive" />

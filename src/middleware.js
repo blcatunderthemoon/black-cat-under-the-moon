@@ -5,7 +5,7 @@
  * authorizeDashboardAccess / authorizeStationOrForumAdmin / checkDashboardAuth.
  *
  * Auth paths:
- *   1. /api/dashboard/ping — always pass (key probe)
+ *   1. /api/dashboard/ping — always pass (handler owns 401/rate-limit)
  *   2. Valid x-dashboard-key when DASHBOARD_SECRET is set — pass
  *   3. Authorization Bearer present — pass to Node (handler verifies JWT + forum admin)
  *   4. No secret configured — pass to Node (handlers fail-closed in production)
@@ -17,6 +17,18 @@
 
 import { NextResponse } from 'next/server.js';
 import { getDashboardSecret } from './lib/dashboard-secret.js';
+import { secretsEqual } from './lib/timing-safe-equal.js';
+
+function erosApiAllowed(pathname) {
+  if (pathname === '/api/eros/test-room') return false;
+  if (pathname === '/api/contact-feedback') return true;
+  if (/^\/api\/eros(\/|$)/.test(pathname)) return true;
+  if (/^\/api\/auth(\/|$)/.test(pathname)) return true;
+  if (pathname === '/api/me' || pathname.startsWith('/api/me/')) return true;
+  if (/^\/api\/turnstile(\/|$)/.test(pathname)) return true;
+  if (/^\/api\/billing\/(webhook|status|create-portal-session)$/.test(pathname)) return true;
+  return false;
+}
 
 export function middleware(request) {
   const { pathname } = request.nextUrl;
@@ -31,8 +43,7 @@ export function middleware(request) {
     }
     if (pathname === '/api/cron/forum-hit-topics') return new NextResponse(null,{status:204});
     if (pathname.startsWith('/api/')) {
-      if (/^\/api\/(eros|auth|me|profile|turnstile|contact)(\/|$)/.test(pathname)
-        || /^\/api\/billing\/(webhook|status|create-portal-session)$/.test(pathname)) return NextResponse.next();
+      if (erosApiAllowed(pathname)) return NextResponse.next();
       return NextResponse.json({ error: '此功能暫停開放' }, { status: 404 });
     }
     if (pathname === '/pricing') return NextResponse.redirect(new URL('/tos.html', request.url), 307);
@@ -62,7 +73,7 @@ export function middleware(request) {
   }
 
   const provided = request.headers.get('x-dashboard-key');
-  if (!provided || provided !== secret) {
+  if (!provided || !secretsEqual(provided, secret)) {
     return new NextResponse(JSON.stringify({ error: 'Unauthorised.' }), {
       status: 401,
       headers: { 'content-type': 'application/json' },

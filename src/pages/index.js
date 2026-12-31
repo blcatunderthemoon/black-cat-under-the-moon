@@ -28,6 +28,7 @@ export default function Home({start}) {
   const testPair = session?.user?.app_metadata?.eros_test_pair;
   const token = session?.access_token;
   const [data,set] = useState(start);
+  const [howOpen,setHowOpen]=useState(false);
   const [filling,begin]=useState(false);
   const [busy,wait] = useState(false);
   const [error,tell] = useState('');
@@ -68,6 +69,22 @@ export default function Home({start}) {
     } catch { tell('未能確認結果，請重新載入。'); }
     finally { wait(false); }
   }
+  const closedPair = !busy && !loading && !joined && !offline && !data.finalized
+    && !(r.closeAt > 0 && now >= r.closeAt)
+    && !(r.applications > 0 && count >= r.applications)
+    && !r.open;
+  const howBody = <>
+    <ol>
+      <li>填一次問卷。名額有限，未必人人配到。</li>
+      <li>條件互相符合先配對。成功先寄電郵，{r.inviteHours} 小時內確認。</li>
+      <li>雙方有興趣先開始傾，隨時可以退出。{r.reveal?'傾滿 '+r.days+' 日先可自願換相。':''}</li>
+    </ol>
+    <MoonSample/>
+  </>;
+  const howDetails = <details className={s.how} onToggle={closedPair ? event => setHowOpen(event.currentTarget.open) : undefined}>
+    <summary><span>了解配對玩法</span></summary>
+    {!closedPair && howBody}
+  </details>;
   return <main className={s.home}>
     <Head>
       <title>{'Black Cat Under The Moon · ' + r.title}</title></Head>
@@ -91,20 +108,12 @@ export default function Home({start}) {
       <section aria-live="polite">
         {busy||loading ? <p className={s.wait} role="status">載入中<span aria-hidden="true">…</span></p> : joined ? <>{data.finalized?'多謝你參加，今輪未能安排配對。':'多謝你填好問卷！如果搵到合適嘅人，我哋會用電郵邀請你。你亦可以返嚟睇配對結果。'}{r.selfie && !data.finalized && token && <CheckSelfie token={token}/>}<br/><button onClick={()=>{if(confirm('確定撤回問卷及退出今輪配對？')) register('DELETE');}}>{data.matched?'退出配對':'撤回報名'}</button></>
           : offline ? '暫時未能讀取招募狀態，請稍後再試。'
-          : data.finalized ? '今輪配對已完成' : r.closeAt>0 && now>=r.closeAt ? '今輪問卷已截止，多謝支持。' : r.applications>0 && count>=r.applications ? '今期問卷已額滿' : !r.open ? <><p className={s.closedNote} role="status">暫未開放報名</p><MoonNotifySheet defaultEmail={session?.user?.email||''}/></>
+          : data.finalized ? '今輪配對已完成' : r.closeAt>0 && now>=r.closeAt ? '今輪問卷已截止，多謝支持。' : r.applications>0 && count>=r.applications ? '今期問卷已額滿' : !r.open ? <><p className={s.closedNote} role="status" aria-label="暫未開放報名">- 暫未開放報名 -</p><div className={s.ctaPair}><MoonNotifySheet defaultEmail={session?.user?.email||''}/>{howDetails}</div>{howOpen && <div className={s.howBody}>{howBody}</div>}</>
           : !token ? <a href="/login?redirect=/">登入參加配對 →</a>
           : <button className={s.mainAction} onClick={()=>{begin(true);tell('');window.scrollTo(0,0);}}>填寫配對問卷 →</button>}
       </section>
       {r.closeAt>0 && r.open && <small>香港時間 {new Date(r.closeAt+28800000).toISOString().slice(0,16).replace('T',' ')} 截止</small>}
-      <details className={s.how}>
-        <summary><span>了解配對玩法</span></summary>
-        <ol>
-          <li>填一次問卷。名額有限，未必人人配到。</li>
-          <li>條件互相符合先配對。成功先寄電郵，{r.inviteHours} 小時內確認。</li>
-          <li>雙方有興趣先開始傾，隨時可以退出。{r.reveal?'傾滿 '+r.days+' 日先可自願換相。':''}</li>
-        </ol>
-        <MoonSample/>
-      </details>
+      {!closedPair && howDetails}
       </div></>}
       {error && <p role="alert">{error}</p>}
     </article>}

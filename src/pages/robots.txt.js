@@ -9,6 +9,7 @@ export async function getServerSideProps({ res }) {
   const body = [
     'User-agent: *',
     'Allow: /',
+    'Disallow: /dashboard',
     'Disallow: /dashboard/',
     'Disallow: /api/',
     'Disallow: /account',

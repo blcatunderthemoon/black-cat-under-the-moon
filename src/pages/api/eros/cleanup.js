@@ -2,11 +2,12 @@ import {Redis} from '@upstash/redis';
 import {roundKey} from '../../../lib/eros-store.js';
 import {sweepPhotos} from '../../../lib/moon-media.js';
 import {verification} from '../../../lib/moon-check.js';
+import { bearerEquals } from '../../../lib/timing-safe-equal.js';
 
 export const config={maxDuration:60};
 export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store');
-  if(req.method!=='GET'||!process.env.CRON_SECRET||req.headers.authorization!=='Bearer '+process.env.CRON_SECRET)
+  if(req.method!=='GET'||!process.env.CRON_SECRET||!bearerEquals(req.headers.authorization, process.env.CRON_SECRET))
     return res.status(403).end();
   const db=Redis.fromEnv(),key=roundKey();
   const now=Date.now();

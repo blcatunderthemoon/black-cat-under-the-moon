@@ -17,8 +17,8 @@
  * Response: { decision: 'continue'|'reject', message?, should_logout_user? }
  */
 
-import { timingSafeEqual } from 'crypto';
 import { getAdminClient } from '../../../lib/server-auth.js';
+import { secretsEqual as secretsEqualSafe } from '../../../lib/timing-safe-equal.js';
 import {
   formatLoginLockoutMessage,
   getLoginLockoutBackend,
@@ -36,18 +36,6 @@ function parseBody(req) {
     }
   }
   return req.body || {};
-}
-
-function secretsEqual(a, b) {
-  if (!a || !b) return false;
-  const bufA = Buffer.from(String(a));
-  const bufB = Buffer.from(String(b));
-  if (bufA.length !== bufB.length) return false;
-  try {
-    return timingSafeEqual(bufA, bufB);
-  } catch {
-    return false;
-  }
 }
 
 function extractHookSecret(req) {
@@ -85,7 +73,7 @@ export default async function handler(req, res) {
     });
   }
 
-  if (!secretsEqual(extractHookSecret(req), expected)) {
+  if (!secretsEqualSafe(extractHookSecret(req), expected)) {
     return res.status(401).json({ error: 'Unauthorised.' });
   }
 

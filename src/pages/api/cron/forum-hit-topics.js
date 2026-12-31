@@ -14,6 +14,7 @@ import {
   loadHitTopicConfig,
   rotateHitTopicsIntoBanner,
 } from '../../../lib/forum-hit-topics.js';
+import { secretsEqual } from '../../../lib/timing-safe-equal.js';
 
 function getServiceClient() {
   return createClient(
@@ -33,7 +34,7 @@ function authorizeCron(req) {
   const auth = String(req.headers.authorization || '');
   const bearer = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
   const header = String(req.headers['x-cron-secret'] || '').trim();
-  return bearer === secret || header === secret;
+  return secretsEqual(bearer, secret) || secretsEqual(header, secret);
 }
 
 export default async function handler(req, res) {

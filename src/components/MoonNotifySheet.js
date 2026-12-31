@@ -49,7 +49,7 @@ export default function MoonNotifySheet({defaultEmail = ''}) {
   }
 
   return (
-    <div className={s.notifyInline}>
+    <div className={open ? `${s.notifyInline} ${s.notifyInlineOpen}` : s.notifyInline}>
       <button
         type="button"
         className={s.notifyNext}
