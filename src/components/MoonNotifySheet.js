@@ -61,7 +61,7 @@ export default function MoonNotifySheet({defaultEmail = '', open = false, onOpen
           if (next) setEmail(defaultEmail);
         }}
       >
-        下一期開放前通知我
+        開放時通知我
       </button>
       {open && (
         <form id="notify-next-panel" className={s.notifyInlineForm} onSubmit={submit} noValidate>

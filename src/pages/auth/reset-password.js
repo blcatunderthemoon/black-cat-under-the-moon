@@ -136,29 +136,28 @@ export default function ResetPasswordPage() {
       </Head>
       <AppShell centered hideHeader homeBack>
         <div className="pixel-card pixel-card--auth">
-          <AuthBrandHeader showLoginArt tagline={status==='error'?'重設唔到密碼':'設定新密碼'} />
+          <AuthBrandHeader showLoginArt icon={status==='error' && <UiWarningIcon size={20}/>} tagline={status==='error'?'重設唔到密碼':'設定新密碼'} />
           {status === 'loading' && (
             <MoonLoading />
           )}
 
           {status === 'error' && (
             <>
-              <div style={{ fontSize: 40 }} aria-hidden="true"><UiWarningIcon size={40} /></div>
-              <p className="pixel-subtitle" style={{ lineHeight: 1.8 }}>{errorMsg}</p>
+              <p className="pixel-subtitle" role="alert">{errorMsg}</p>
+              <div className="auth-status-actions">
               <Link
                 href={`/forgot-password${redirectQuery}`}
                 className="pixel-btn pixel-btn--primary"
-                style={{ marginTop: 8, textDecoration: 'none' }}
               >
                 重新申請連結
               </Link>
               <Link
                 href={`/login${redirectQuery}`}
-                className="pixel-btn pixel-btn--ghost"
-                style={{ marginTop: 8, textDecoration: 'none', width: '100%' }}
+                className="pixel-link auth-return"
               >
                 返去登入
               </Link>
+              </div>
             </>
           )}
 

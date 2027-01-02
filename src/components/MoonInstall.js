@@ -2,7 +2,6 @@ import {useEffect,useRef,useState} from 'react';
 import {HeaderCancelIcon} from './UiIcons';
 import s from '../styles/Eros.module.css';
 
-import MoonKitten from './MoonKitten';
 
 const hideKey='moon-hide-install';
 
@@ -77,9 +76,10 @@ export default function MoonInstall(){
   const installLabel=android && !ios ? '安裝應用程式' : '加入主畫面';
   return <div className={s.install}>
     <aside className={s.installCard} aria-label="安裝提示">
-      <MoonKitten/>
-      <button type="button" onClick={install}>{installLabel}</button>
-      <button type="button" aria-label="關閉安裝提示" onClick={dismiss}>×</button>
+      <i className={s.wizardCat} aria-hidden="true"/>
+      <span>帶黑貓返屋企</span>
+      <button type="button" onClick={install} aria-haspopup="dialog">加去主畫面</button>
+      <button type="button" aria-label="關閉安裝提示" onClick={dismiss}><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4 4 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></button>
     </aside>
     <dialog ref={guide} aria-label="安裝到主畫面">
       <button type="button" className={s.popupClose} aria-label="關閉" onClick={()=>guide.current.close()}><HeaderCancelIcon size={19}/></button>

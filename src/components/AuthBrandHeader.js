@@ -17,23 +17,23 @@ export function PixelWords({text,height=14}) {
   return <svg role="img" preserveAspectRatio="none" aria-label={text} viewBox={`0 0 ${width} 7`} width={width*2} height={height} overflow="visible" fill="currentColor" shapeRendering="crispEdges"><path d={path}/></svg>;
 }
 
-// Canonical two-line wordmark. Keep the static About page in sync.
-export function MoonWordmark(){
-  return <svg role="img" aria-label="Black Cat Under The Moon" width="166" height="32" viewBox="0 0 166 32"
-    style={{display:'block',overflow:'visible',filter:'drop-shadow(0 0 6px #ffe3ac44)'}}
+// Canonical pixel wordmark. Keep the static About page in sync.
+export function MoonWordmark({singleLine=false}={}){
+  return <svg role="img" aria-label="Black Cat Under The Moon" width={singleLine?286:166} height={singleLine?11:32} viewBox={singleLine?"0 0 286 11":"0 0 166 32"}
+    style={{display:'block',maxWidth:'100%',overflow:'visible',filter:'drop-shadow(0 0 6px #ffe3ac44)'}}
     stroke="currentColor" strokeWidth=".32">
     <g color="#f2e8cc">
-      <g transform="translate(30 0)"><PixelWords text="Black Cat" height={11}/></g>
-      <g transform="translate(0 21)"><PixelWords text="Under" height={11}/></g>
+      <g transform={singleLine?undefined:"translate(30 0)"}><PixelWords text="Black Cat" height={11}/></g>
+      <g transform={singleLine?"translate(120 0)":"translate(0 21)"}><PixelWords text="Under" height={11}/></g>
     </g>
-    <g color="#e08fa8" transform="translate(72 21)"><PixelWords text="The Moon" height={11}/></g>
+    <g color="#e08fa8" transform={singleLine?"translate(192 0)":"translate(72 21)"}><PixelWords text="The Moon" height={11}/></g>
   </svg>;
 }
 
 /**
  * Auth pages brand — pixel black cat + cream wordmark, matching chatroom.
  */
-export default function AuthBrandHeader({ showLoginArt = false, tagline, subtitle, className = '' }) {
+export default function AuthBrandHeader({ showLoginArt = false, icon, tagline, subtitle, className = '' }) {
   return (
     <header className={`auth-brand${className ? ` ${className}` : ''}`}>
       {showLoginArt ? <div className="login-moon" aria-hidden="true">
@@ -50,7 +50,7 @@ export default function AuthBrandHeader({ showLoginArt = false, tagline, subtitl
         <MoonWordmark/>
       </h1>
       {showLoginArt && <span className="login-beta"><PixelWords text="BETA"/></span>}
-      {tagline ? <p className="auth-welcome-tag">{tagline}</p> : null}
+      {tagline ? <p className="auth-welcome-tag">{icon && <span aria-hidden="true">{icon}</span>}{tagline}</p> : null}
       {subtitle ? <p className="auth-welcome-subtag">{subtitle}</p> : null}
     </header>
   );

@@ -151,10 +151,11 @@ export default function Home({start}) {
           <i/><i/><i/><i/><i/><i/>
           <img src="/BlackCatPixLogo.png" alt="" width="140" height="140"/>
         </div>
-        <MoonWordmark/>
+        <MoonWordmark singleLine/>
+        <span className={s.betaLogo}><PixelWords text="BETA"/></span>
       </div>
       <div className={s.landing}>
-        <small>{r.title}<span aria-hidden="true">·</span><span className={s.betaLogo}><PixelWords text="BETA"/></span></small>
+        <small>{r.title}</small>
         <h1>試吓用 {r.days} 日<br/>慢慢認識一個人</h1>
         <div className={s.facts}><span>{r.minAge}–{r.maxAge} 歲</span><span>最多 {r.limit/2} 對</span><span>一對一匿名傾偈</span></div>
       {invited && !busy && !loading && !data.matched && <p role="status">{token?'呢個帳戶暫時冇有效邀請。請確認用返收到通知嘅帳戶登入，或者配對已結束。':'請用收到通知嘅帳戶登入。'}</p>}

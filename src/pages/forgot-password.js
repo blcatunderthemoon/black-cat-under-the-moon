@@ -62,8 +62,7 @@ export default function ForgotPasswordPage() {
         <Head><title>重設密碼 — Black Cat Under The Moon</title></Head>
         <AppShell centered hideHeader homeBack>
           <div className="pixel-card pixel-card--auth">
-            <AuthBrandHeader showLoginArt tagline="睇吓你嘅電郵" />
-            <div style={{ fontSize: 40 }} aria-hidden="true"><HeaderMailIcon size={40} /></div>
+            <AuthBrandHeader showLoginArt icon={<HeaderMailIcon size={20}/>} tagline="睇吓你嘅電郵" />
             <p className="pixel-subtitle" style={{ lineHeight: 1.8 }}>
               如果你用呢個電郵註冊過，我哋會寄重設連結去<br />
               <strong style={{ color: '#efbad0' }}>{email}</strong><br />

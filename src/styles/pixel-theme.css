@@ -30311,3 +30311,34 @@ a.moon-journey-dropdown-card__checkin--done {
 .pixel-card.pixel-card--auth .pixel-input:focus {
   border-color:#f1b5e2;outline:2px solid #d8abff55;outline-offset:1px;box-shadow:0 0 16px #d99bff30;
 }
+
+/* Shared brand rhythm and result actions across authentication screens. */
+.app-page--centered .pixel-card.pixel-card--auth {
+  padding-block:clamp(36px,5svh,48px);
+  padding-inline:clamp(18px,6vw,40px);
+  box-sizing:border-box;
+}
+.pixel-card--auth .auth-brand {gap:0;margin-bottom:12px}
+.pixel-card--auth .auth-brand .moon-wordmark {margin:14px 0 0}
+.pixel-card--auth .auth-brand .login-beta {margin-top:10px}
+.pixel-card--auth .auth-brand .auth-welcome-tag {
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin:30px 0 0;line-height:1.5;letter-spacing:.02em;
+}
+.auth-brand .auth-welcome-tag span {display:inline-flex;color:#ffc5db}
+.pixel-card--auth .auth-status-actions {
+  display:grid;gap:12px;width:100%;max-width:360px;margin:22px auto 0;
+}
+.pixel-card.pixel-card--auth .pixel-btn--primary {
+  max-width:360px;margin-inline:auto;min-height:46px;
+}
+.pixel-card--auth .auth-status-actions .pixel-btn {margin:0}
+.pixel-card--auth .auth-status-actions .auth-return {
+  display:inline-flex;justify-self:center;align-items:center;
+  min-height:44px;padding-inline:16px;font-size:14px;color:#d4c2e8;
+  text-decoration:underline;text-underline-offset:4px;
+}
+@media(max-height:640px){
+  .app-page--centered .pixel-card.pixel-card--auth{padding-block:24px}
+  .pixel-card--auth .auth-brand .auth-welcome-tag{margin-top:24px}
+}

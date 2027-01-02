@@ -135,8 +135,7 @@ export default function SignupPage() {
         <Head><title>驗證電郵 — Black Cat Under The Moon</title></Head>
         <AppShell centered hideHeader homeBack pageClassName="app-page--signup">
           <div className="pixel-card pixel-card--auth pixel-card--signup pixel-card--signup-success">
-            <AuthBrandHeader showLoginArt tagline="睇吓你嘅電郵" />
-            <p className="signup-success__icon" aria-hidden="true"><HeaderMailIcon size={40} /></p>
+            <AuthBrandHeader showLoginArt icon={<HeaderMailIcon size={20}/>} tagline="睇吓你嘅電郵" />
             <p className="signup-success__body pixel-subtitle">
               如果呢個電郵可以註冊，我哋會寄驗證信去
               <strong className="signup-success__email">{email}</strong>

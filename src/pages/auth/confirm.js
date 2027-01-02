@@ -68,19 +68,20 @@ export default function AuthConfirmPage() {
       </Head>
       <AppShell centered hideHeader homeBack>
         <div className="pixel-card pixel-card--auth">
-          <AuthBrandHeader showLoginArt tagline={status==='loading'?'驗證緊帳戶…':'驗證唔到帳戶'} />
+          <AuthBrandHeader showLoginArt icon={status==='error' && <UiWarningIcon size={20}/>} tagline={status==='loading'?'驗證緊帳戶…':'驗證唔到帳戶'} />
           {status === 'loading' ? (
             <MoonLoading />
           ) : (
             <>
-              <div style={{ fontSize: 40 }} aria-hidden="true"><UiWarningIcon size={40} /></div>
-              <p className="pixel-subtitle" style={{ lineHeight: 1.8 }}>{errorMsg}</p>
-              <Link href="/signup" className="pixel-btn pixel-btn--primary" style={{ marginTop: 8, textDecoration: 'none' }}>
+              <p className="pixel-subtitle" role="alert">{errorMsg}</p>
+              <div className="auth-status-actions">
+              <Link href="/signup" className="pixel-btn pixel-btn--primary">
                 重新註冊
               </Link>
-              <Link href="/login" className="pixel-btn pixel-btn--ghost" style={{ marginTop: 8, textDecoration: 'none', width: '100%' }}>
+              <Link href="/login" className="pixel-link auth-return">
                 返去登入
               </Link>
+              </div>
             </>
           )}
         </div>

@@ -9,7 +9,7 @@ import {exitReasons} from '../lib/moon-insights';
 import MoonInvitation from './MoonInvitation';
 import MoonDaily from './MoonDaily';
 import MoonConversation from './MoonConversation';
-import MoonKitten,{ChatTrail,PixelMoon} from './MoonKitten';
+import {ChatTrail,PixelMoon} from './MoonKitten';
 import {Journey,Safety} from './MoonJourney';
 import {HeaderCancelIcon} from './UiIcons';
 
@@ -365,7 +365,7 @@ export default function LiveRoom({token,test,enrolled}) {
         </nav>}
         <div ref={scroll} role="log" className="ph-no-capture">
           {!messages.length && !pendingMessage && <div className={s.emptyLog}>
-            <MoonKitten/>
+            <span className={s.wizardCat} aria-hidden="true"/>
             <p>你哋都想認識對方。試下問對方，今日有咩小事令你開心？</p>
             {room.card && <button type="button" onClick={()=>open('話題')}>睇今日話題</button>}
           </div>}
