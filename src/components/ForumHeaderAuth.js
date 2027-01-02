@@ -22,6 +22,7 @@ import {
 } from './HeaderNavIcons.js';
 import { isPremiumUser } from '../lib/premium.js';
 import { canModerateForum } from '../lib/forum-roles.js';
+import { isClassicSiteMode } from '../lib/site-mode.js';
 import { readMeCache } from '../lib/me-cache.js';
 
 export default function ForumHeaderAuth({ extra = null, moonJourney = null, redirectPath = '/forum', onBookmarksClick = null }) {
@@ -79,6 +80,7 @@ export default function ForumHeaderAuth({ extra = null, moonJourney = null, redi
   const onGatheringsPage = path === '/gatherings' || path.startsWith('/gatherings/');
   const onWishesPage = path === '/wishes' || path.startsWith('/wishes/');
   const onGuardianPage = path === '/forum/guardian' || path.startsWith('/forum/guardian/');
+  const classicSite = isClassicSiteMode();
 
   return (
     <>
@@ -86,16 +88,17 @@ export default function ForumHeaderAuth({ extra = null, moonJourney = null, redi
       <span className="forum-header-user-bar">
         <span className="forum-header-name-group">
           {profileHydrated && name ? (
-            <NavLink href="/mirror-card/me">{name}</NavLink>
+            <NavLink href={classicSite ? '/mirror-card/me' : '/account'}>{name}</NavLink>
           ) : (
             <span className="forum-header-name-placeholder" aria-hidden="true" />
           )}
-          {isPremium && (
+          {classicSite && isPremium && (
             <HeaderPremiumMoon profile={meData} className="forum-header-moon" />
           )}
         </span>
         <span className="forum-header-actions">
           <HeaderIconScrollGroup>
+            {classicSite && (
             <button
               type="button"
               className="app-header__nav-link app-header__nav-link--icon forum-header-bookmark-btn"
@@ -107,7 +110,8 @@ export default function ForumHeaderAuth({ extra = null, moonJourney = null, redi
                 <HeaderBookmarkIcon />
               </span>
             </button>
-            {!onGatheringsPage && (
+            )}
+            {classicSite && !onGatheringsPage && (
               <Link
                 href="/gatherings"
                 className="app-header__nav-link app-header__nav-link--icon"
@@ -117,7 +121,7 @@ export default function ForumHeaderAuth({ extra = null, moonJourney = null, redi
                 <span className="app-header__nav-icon" aria-hidden="true"><HeaderCalendarIcon /></span>
               </Link>
             )}
-            {!onWishesPage && (
+            {classicSite && !onWishesPage && (
               <Link
                 href="/wishes"
                 className="app-header__nav-link app-header__nav-link--icon"
@@ -127,6 +131,7 @@ export default function ForumHeaderAuth({ extra = null, moonJourney = null, redi
                 <span className="app-header__nav-icon" aria-hidden="true"><HeaderWishIcon /></span>
               </Link>
             )}
+            {classicSite && (
             <Link
               href="/inbox"
               className={`app-header__nav-link app-header__nav-link--icon${unread > 0 ? ' app-header__nav-link--inbox-unread' : ''}`}
@@ -137,12 +142,15 @@ export default function ForumHeaderAuth({ extra = null, moonJourney = null, redi
                 <span data-unread className="auth-nav-badge__unread forum-nav-unread">{unread > 99 ? '99+' : unread}</span>
               )}
             </Link>
+            )}
             <Link href="/account" className="app-header__nav-link app-header__nav-link--icon" title="設定">
               <span className="app-header__nav-icon" aria-hidden="true"><HeaderSettingsIcon /></span>
             </Link>
-            {moonJourney}
+            {classicSite && moonJourney}
+            {classicSite && (
             <HeaderMyCatLink variant="forum" needsFeedBadge={meData?.my_cat?.needs_feed_badge === true} skinId={meData?.my_cat?.skin_id} />
-            {isForumStaff && (
+            )}
+            {classicSite && isForumStaff && (
               <Link
                 href="/forum/guardian"
                 className={`app-header__nav-link app-header__nav-link--icon forum-header-guardian-icon${onGuardianPage ? ' is-active' : ''}`}

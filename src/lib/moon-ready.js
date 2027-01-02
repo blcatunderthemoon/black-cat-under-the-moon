@@ -1,3 +1,4 @@
+import {readyMessage} from './moon-mail.js';
 import {Redis} from '@upstash/redis';
 import {randomUUID} from 'node:crypto';
 import {getGmailTransporter} from './gmail-smtp.js';
@@ -39,7 +40,7 @@ return redis.call('HSETNX',box,ARGV[1],ARGV[3])
 export async function notifyReady(ctx,mailer,db=Redis.fromEnv(),retry=false){
   if(ctx.test || !mailer)return;
   const {key,room,pair}=ctx,box=key+':ready-mail';
-  const link=new URL('/login?redirect=/',mailer.origin);
+
   await Promise.all(pair.map(async(member,i)=>{
     if(!await db.eval(claim,[key,room,box],[member,pair[1-i],randomUUID(),retry?'retry':'new']))return;
     let sending=false;
@@ -53,8 +54,7 @@ export async function notifyReady(ctx,mailer,db=Redis.fromEnv(),retry=false){
         return;
       }
       sending=true;
-      await mailer.send({to:user.email,subject:'月下配對 · 你哋可以開始傾偈喇',
-        text:['你哋都確認想認識對方，聊天室已經準備好。','用報名時嘅帳戶登入，試下由今日一件小事開始。',link.href,'Black Cat Under The Moon'].join('\n\n')});
+      await mailer.send({to:user.email,...readyMessage(mailer.origin)});
       await db.hset(box,{[member]:'sent'});
     }catch(e){
       const failed=!sending || ['EAUTH','EENVELOPE','ECONNECTION'].includes(e.code) || e.responseCode>=400;

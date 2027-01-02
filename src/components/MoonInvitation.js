@@ -1,3 +1,4 @@
+import {useRef,useState} from 'react';
 import s from '../styles/Eros.module.css';
 
 const paths={
@@ -14,6 +15,22 @@ function Icon({name}){
 }
 
 export default function MoonInvitation({room,test,pledge,agree,busy,act,withdraw}){
+  const checkbox=useRef(null);
+  const [hint,setHint]=useState(false);
+  function accept(){
+    if(busy)return;
+    if(pledge)return act('PUT');
+    setHint(true);
+    checkbox.current.focus();
+    if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      checkbox.current.animate?.([
+        {transform:'translateX(0)'},
+        {transform:'translateX(-3px)'},
+        {transform:'translateX(3px)'},
+        {transform:'translateX(0)'}
+      ],{duration:260});
+    }
+  }
   const waiting=room.status==='waiting';
   const i=room.intro||{};
   const facts=[['heart','期望',i.relationship_goal?.split('：')[0]],['star','想一齊',i.interests],['day','週末',i.weekend_mode]].filter(([, ,v])=>v);
@@ -30,11 +47,12 @@ export default function MoonInvitation({room,test,pledge,agree,busy,act,withdraw
     <p role="status"><Icon name="chat"/>{waiting?'已經收到你嘅選擇，等雙方都確認先行下一步。':'雙方都有興趣，就開始對話。'}</p>
     {!test && room.notify && <small>配對確認後會再寄電郵通知</small>}
     {room.expires && <small>香港時間 {new Date(room.expires).toLocaleString('zh-HK',{timeZone:'Asia/Hong_Kong',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 前確認</small>}
-    {!waiting && <label><input type="checkbox" checked={pledge} onChange={e=>agree(e.target.checked)}/>
+    {!waiting && <label id="pledge-copy"><input ref={checkbox} type="checkbox" checked={pledge} aria-invalid={hint} aria-describedby={hint?'pledge-hint':undefined} onChange={e=>{setHint(false);agree(e.target.checked);}}/>
       我會尊重界線，唔冒認、唔索取站外聯絡方法</label>}
+    {!waiting && hint && <small id="pledge-hint" className={s.pledgeHint} role="alert">請先剔選上面嘅承諾，再確認配對。</small>}
     <div className={s.decide}>
       <button type="button" className={s.leave} disabled={busy} onClick={()=>act('DELETE')}><Icon name="no"/>{waiting?'退出今次配對':'今次唔適合'}</button>
-      {!waiting && <button type="button" disabled={busy||!pledge} onClick={()=>act('PUT')}><Icon name="heart"/>我想認識佢</button>}
+      {!waiting && <button type="button" disabled={busy} data-pending={!pledge} aria-describedby={!pledge?"pledge-copy":undefined} onClick={accept}><Icon name="heart"/>我想認識佢</button>}
     </div>
     <details>
       <summary><Icon name="info"/>配對及私隱<Icon name="caret"/></summary>

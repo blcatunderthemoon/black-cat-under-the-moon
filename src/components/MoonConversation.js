@@ -11,7 +11,11 @@ function Question({ideas,context,insert,occupied,busy,track}){
     <strong aria-live="polite">{question}</strong>
     <div>
       <button type="button" disabled={busy||occupied} onClick={()=>insert(question)}>放入輸入框</button>
-      <button type="button" onClick={()=>{track?.('topicSwap');choose((index+1)%ideas.length);}}>換一條 · {index%ideas.length+1}/{ideas.length}</button>
+      <button type="button" className={s.swapIdea} onClick={()=>{track?.('topicSwap');choose((index+1)%ideas.length);}}>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M20 4v6h-6M4 20v-6h6M20 10a8.2 8.2 0 0 0-15-3M4 14a8.2 8.2 0 0 0 15 3"/>
+        </svg>
+        換一條 · {index%ideas.length+1}/{ideas.length}</button>
     </div>
     {occupied && !busy && <p role="status">聊天室有未發送嘅訊息。請先發送或清空草稿，再放入問題。</p>}
   </div>;
@@ -103,7 +107,7 @@ export default function MoonConversation(props){
   const {card,report,track,insert,occupied,busy}=props;
   if(report)return <Report key={String(card.full)} {...props}/>;
   return <div className={s.topic+' ph-no-capture'}>
-    <strong>第 {card.day} 日 · {card.theme}</strong>
+    <span className={s.topicTag}>第 {card.day} 日 · {card.theme}</span>
     <Question track={track} context={card.context} key={card.day+'-'+card.full} ideas={card.prompts} insert={insert} occupied={occupied} busy={busy}/>
   </div>;
 }

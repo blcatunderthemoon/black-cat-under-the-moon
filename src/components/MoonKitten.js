@@ -192,20 +192,6 @@ export function PixelPaw({size=16,className}){
   </svg>;
 }
 
-function PixelCalendar({size=16}){
-  return <svg aria-hidden="true" viewBox="0 0 16 16" width={size} height={size} shapeRendering="crispEdges">
-    <rect x="3" y="1" width="2" height="3" fill="#ffe2b7"/>
-    <rect x="11" y="1" width="2" height="3" fill="#ffe2b7"/>
-    <rect x="2" y="3" width="12" height="11" fill="#c9a36a"/>
-    <rect x="3" y="4" width="10" height="9" fill="#3d2a22"/>
-    <rect x="3" y="4" width="10" height="2" fill="#e8c27a"/>
-    <rect x="5" y="8" width="2" height="2" fill="#ffe2b7"/>
-    <rect x="9" y="8" width="2" height="2" fill="#ffe2b7"/>
-    <rect x="5" y="11" width="2" height="1" fill="#c9a36a"/>
-    <rect x="9" y="11" width="2" height="1" fill="#c9a36a"/>
-  </svg>;
-}
-
 function PixelHello({size=16}){
   return <svg aria-hidden="true" viewBox="0 0 16 16" width={size} height={size} shapeRendering="crispEdges">
     <rect x="2" y="3" width="12" height="8" fill="#c9a36a"/>
@@ -233,16 +219,12 @@ export function ChatTrail({j,onDetails}){
   return <div className={s.chatTrail} data-lift={lift||undefined}>
     {lift && <span className={s.speaker} role="status">相識進度已更新</span>}
     <span className={s.dayMark} aria-label={j.start?'相識第 '+j.day+' 日':'打個招呼'}>
-      {j.start?<><PixelCalendar/><b>{j.day}</b></>:<PixelHello/>}
+      {j.start?<b>相識第 {j.day} 日</b>:<PixelHello/>}
     </span>
     <div className={s.sky} role="progressbar" aria-label={'相識時間，目標 '+j.days+' 日'} aria-valuenow={Math.floor(pct)}>
       <TrailStars className={s.skyStars}/>
-      <div style={{width:width+'%'}}><PixelPaw className={s.trailPaw} size={18}/></div>
-      <span className={s.skyMoon} aria-hidden="true"><PixelMoon size={16}/></span>
+      <div style={{width:width+'%'}}/>
     </div>
-    {j.reveal && <span aria-label={'互相回覆 '+j.mutual+' 日，目標 '+j.minimum+' 日'}>
-      {j.mutual}/{j.minimum}
-    </span>}
     <button type="button" className={s.trailOpen} aria-haspopup="dialog" aria-label={j.stage?'查看進度及回訪':'查看相識進度'} onClick={onDetails}>{j.stage?'回訪':'詳情'} ›</button>
   </div>;
 }
@@ -263,12 +245,15 @@ export function CatTrail({j,celebrate}){
     </div>
     {!j.start && <small>每人講一句就開始計時</small>}
     {j.reveal && <>
-      <div className={s.trailHead}><b>互相回覆</b><span>{j.mutual} / {j.minimum} 日 {j.mutual>=j.minimum?'達標':''}</span></div>
+      <div className={s.trailHead}><b>已互相回覆 {j.mutual} 日</b><span>{j.mutual>=j.minimum?'已達標':'仲差 '+(j.minimum-j.mutual)+' 日'}</span></div>
       <div className={s.paws}>{Array.from({length:j.minimum},(_,i)=>
         <span key={i} data-lit={i<j.mutual} data-fresh={lift && i===j.mutual-1 || undefined} aria-label={'互相回覆第 '+(i+1)+' 日'+(i<j.mutual?'，已完成':'，未完成')}>
-          <PixelPaw size={18}/><small>第 {i+1} 日</small>
+          <PixelPaw size={24}/>{i<j.mutual && <i className={s.pawCheck} aria-hidden="true"/>}
         </span>)}</div>
-      {!j.eligible && <small>兩項都完成，先可以自願換相。<br/>相識滿 {j.days} 日，互相回覆滿 {j.minimum} 日。<br/>互相回覆以香港時間 00:00<br/>計新一日。</small>}
+      {!j.eligible && <div className={s.trailTip}>
+        <div>相識滿 {j.days} 日、互覆滿 {j.minimum} 日，就可以自願換相。</div>
+        <small>雙方當日都有覆就計 1 日，每晚 12 點重新計。</small>
+      </div>}
     </>}
   </div>;
 }

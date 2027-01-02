@@ -1,5 +1,6 @@
 import {useState,useEffect} from 'react';
 import {dashboardFetch} from '../lib/dashboard-fetch';
+import {ConfirmAction} from './MoonConfirm';
 import {ObjectPhoto} from './MoonJourney';
 import s from '../styles/Eros.module.css';
 
@@ -40,7 +41,7 @@ export default function MoonReview(){
       {data.reports.map(r=><details key={r.id}>
         <summary>{r.reason} · {new Date(r.at).toLocaleString('zh-HK')}</summary>
         <p>{r.room} · 提交方 {r.side} · {r.evidence||'無附加訊息'}</p>
-        <button onClick={()=>confirm('處理完成並刪除證據？')&&sync('resolve',r.id)}>結案並刪除</button>
+        <ConfirmAction disabled={busy} title="結案並刪除證據？" info="確認已處理呢宗舉報。刪除後無法再查閱證據。" label="結案並刪除" onConfirm={()=>sync('resolve',r.id)}>結案並刪除</ConfirmAction>
       </details>)}
     </fieldset>}
   </section>;

@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {HeaderCancelIcon} from './UiIcons';
 import s from '../styles/Eros.module.css';
 
 import MoonKitten from './MoonKitten';
@@ -81,6 +82,7 @@ export default function MoonInstall(){
       <button type="button" aria-label="關閉安裝提示" onClick={dismiss}>×</button>
     </aside>
     <dialog ref={guide} aria-label="安裝到主畫面">
+      <button type="button" className={s.popupClose} aria-label="關閉" onClick={()=>guide.current.close()}><HeaderCancelIcon size={19}/></button>
       <strong>{installLabel}</strong>
       {inApp ? <p>而家喺其他 App 入面。請先用 {ios?'Safari':'Chrome'} 開啟呢個網站，再{ios?'加入主畫面':'安裝應用程式'}。</p>
         : ios && !iosSafari ? <ol><li>請改用 Safari 開啟呢個網站。</li><li>撳「分享」，再揀「加入主畫面」。</li><li>如見「以網頁 App 開啟」就開啟，再撳「加入」。</li></ol>

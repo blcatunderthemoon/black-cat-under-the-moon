@@ -95,12 +95,12 @@ export default function LoginPage() {
       <Head><title>登入 — Black Cat Under The Moon</title></Head>
       <AppShell centered hideHeader homeBack>
         <div className="pixel-card pixel-card--auth pixel-card--login">
-          <AuthBrandHeader tagline="歡迎回來" />
+          <AuthBrandHeader showLoginArt tagline="歡迎返嚟" />
 
           <form onSubmit={handleSubmit} className="pixel-form pixel-form--login">
-            <label className="pixel-label">Email</label>
+            <label className="pixel-label" htmlFor="login-email">電郵</label>
             <input
-              type="email"
+              id="login-email" type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
@@ -145,13 +145,12 @@ export default function LoginPage() {
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    style={{ accentColor: 'var(--accent)' }}
                     disabled={submitting}
                   />
-                  <span>記住帳號</span>
+                  <span>記住電郵</span>
                 </label>
                 <Link href={`/forgot-password${redirectQuery}`} className="pixel-link pixel-link--subtle">
-                  忘記密碼？
+                  唔記得密碼？
                 </Link>
               </div>
             </div>
@@ -164,7 +163,7 @@ export default function LoginPage() {
           </form>
 
           <p className="pixel-footer-text">
-            還沒有帳號？{' '}
+            仲未有帳戶？{' '}
             <Link href={`/signup${redirectQuery}`} className="pixel-link">立即註冊</Link>
           </p>
         </div>

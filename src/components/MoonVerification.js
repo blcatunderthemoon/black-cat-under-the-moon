@@ -1,3 +1,5 @@
+import {ForumLockIcon,UiBoltIcon,ForumClockIcon} from './UiIcons';
+import {ConfirmAction} from './MoonConfirm';
 import Script from 'next/script';
 import {useEffect,useRef,useState} from 'react';
 import {resizePhoto} from './MoonJourney';
@@ -52,11 +54,15 @@ export function CheckSelfie({token}){
     return ()=>{stop();document.removeEventListener('visibilitychange',hide);};
   },[token]);
   const done=['verified','pending'].includes(state.status);
-  return <fieldset className={s.journey} disabled={busy}>
-    <legend>即時自拍確認 · 自願</legend>
-    <p>只限指定人員核對當次動作。唔會公開或用作換相。同分時已確認嘅人數較多嘅組合優先，唔保證配對成功。</p>
+  return <fieldset className={s.selfiePanel} disabled={busy} aria-label="自願自拍確認">
+    <div className={s.selfieFacts}>
+      <div><ForumLockIcon size={20}/>唔公開<br/>唔用嚟換相</div>
+      <div><UiBoltIcon size={20}/>同分優先<br/>唔保證配到</div>
+      <div><ForumClockIcon size={20}/>核對後<br/>安排刪除</div>
+    </div>
+    <p>只限指定人員核對動作，最多可查閱 24 小時。</p>
     {done?<p>{state.status==='verified'?'已完成今期自拍確認。':'已收到自拍，等候人工核對。'}</p>:<>
-      <label><input type="checkbox" checked={consent} onChange={e=>{agree(e.target.checked);if(!e.target.checked){stop();show(null);}}}/> 我自願提交自拍。核對後刪除，未核對最長可供查閱 24 小時。詳見私隱政策。</label>
+      <div className={s.selfieConsent}><label><input type="checkbox" checked={consent} onChange={e=>{agree(e.target.checked);if(!e.target.checked){stop();show(null);}}}/> 我自願提交自拍</label><a href="/privacy.html" target="_blank" rel="noopener">私隱政策</a></div>
       {state.status==='rejected' && <p>未能完成確認，可重新嘗試或跳過。</p>}
       {consent && <>
         <p>{state.pose && '請喺三分鐘內'+state.pose}</p>
@@ -70,7 +76,7 @@ export function CheckSelfie({token}){
         <button onClick={()=>act('POST')}>{state.pose?'重拍或換動作':'開啟前置鏡頭'}</button>
       </>}
     </>}
-    {state.status && state.status!=='none' && <button className={s.leave} onClick={()=>{agree(false);show(null);act('DELETE');}}>撤回自拍確認</button>}
+    {state.status && state.status!=='none' && <ConfirmAction className={s.leave} disabled={busy} title="撤回自拍確認？" info="撤回後會取消今次自拍確認，唔影響問卷報名。" label="確認撤回" onConfirm={()=>{agree(false);show(null);act('DELETE');}}>撤回自拍確認</ConfirmAction>}
     <p role="status">{note}</p>
   </fieldset>;
 }

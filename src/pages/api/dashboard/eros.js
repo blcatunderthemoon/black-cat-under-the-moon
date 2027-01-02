@@ -15,7 +15,7 @@ export default async function handler(req,res) {
     } else if(req.method==='POST'){
       data=await batchMatch(req.body?.revision,req.body?.stamp);
     } else if (req.method === 'PUT') {
-      if (!validRules(req.body)) return res.status(400).json({error:'請檢查名稱、人數、年齡上下限（18–120 歲）同日數'});
+      if (!validRules(req.body)) return res.status(400).json({error:'請檢查名稱、人數、年齡上下限（23–40 歲）同日數'});
       const rules = Object.fromEntries(Object.keys(initial).map(k => [k,req.body[k]]));
       data = await experiment('save','',rules);
       if (!data.error && data.rules?.open) await syncAllStanding();

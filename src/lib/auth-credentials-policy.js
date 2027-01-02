@@ -68,13 +68,13 @@ export function getPasswordRequirementStatus(password) {
 export function validateEmail(email) {
   const trimmed = String(email || '').trim();
   if (!trimmed) {
-    return { ok: false, error: '請填寫 Email。' };
+    return { ok: false, error: '請填寫電郵。' };
   }
   if (!trimmed.includes('@')) {
-    return { ok: false, error: 'Email 必須包含 @ 符號。' };
+    return { ok: false, error: '電郵要有 @ 符號。' };
   }
   if (!EMAIL_PATTERN.test(trimmed)) {
-    return { ok: false, error: 'Email 格式不正確，請重新輸入。' };
+    return { ok: false, error: '電郵格式唔啱，請再輸入一次。' };
   }
   return { ok: true, value: trimmed.toLowerCase() };
 }

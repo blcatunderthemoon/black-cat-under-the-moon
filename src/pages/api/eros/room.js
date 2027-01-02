@@ -1,3 +1,4 @@
+import {viewerCode,recordSignal} from '../../../lib/moon-photo-events.js';
 import {chatContext,chatBatch,warmChat} from '../../../lib/moon-fast.js';
 import {readyMailer,notifyReady} from '../../../lib/moon-ready.js';
 import {broadcast,inbox,prepareRelay} from '../../../lib/moon-realtime.js';
@@ -11,7 +12,7 @@ export const config={maxDuration:60,api:{bodyParser:{sizeLimit:'3mb'}}};
 
 export default async function handler(req,res){
   res.setHeader('Cache-Control','private, no-store, no-transform');
-  const allowed=['feature','exitReason','daily','compare','extend','note','undo','decline','choice','survey','report','block','withdrawStudy','photo'];
+  const allowed=['photoSignal','feature','exitReason','daily','compare','extend','note','undo','decline','choice','survey','report','block','withdrawStudy','photo'];
   const action=req.method==='PATCH' && allowed.includes(req.body?.action)?req.body.action:
     {GET:req.query.photo==='1'?'download':'read',PUT:'accept',POST:'send',DELETE:'leave'}[req.method];
   if(!action) return res.status(405).end();
@@ -27,6 +28,14 @@ export default async function handler(req,res){
     const {user,ctx}=await verify();
     const verified=performance.now();
     if(!ctx) return res.status(403).json({error:'呢個帳戶未有配對'});
+    if(action==='photoSignal'){
+      const type=req.body.type;
+      if(!['capture','record'].includes(type))return res.status(400).end();
+      if(await throttle(user,'photoSignal',6))return res.status(429).end();
+      if(!(await roomAction(ctx,'download')).path)return res.status(403).end();
+      await recordSignal(ctx,type);
+      return res.status(204).end();
+    }
     const text=typeof req.body?.text==='string'?req.body.text.trim():'';
     let id=typeof req.body?.id==='string'?req.body.id:'';
     const invalid=()=>res.status(400).json({error:'請檢查填寫內容或選項'});
@@ -74,6 +83,7 @@ export default async function handler(req,res){
       const bytes=await downloadPhoto(data.path);
       if((await roomAction(ctx,'download')).path!==data.path) return res.status(403).end();
       res.setHeader('Content-Type','image/jpeg');
+      res.setHeader('X-Moon-Viewer',viewerCode(ctx));
       return res.send(bytes);
     }
     if(data.limited) return res.status(429).json({error:'請稍後再傳送'});

@@ -1,10 +1,11 @@
 import {blockedEmail,emailWarning} from '../../../lib/email-domain.cjs';
-import { parseAnswers } from '../../../lib/eros-questions';
+import {validateDisplayName} from '../../../lib/display-name-policy';
+import { parseAnswers, questionnaireVersion } from '../../../lib/eros-questions';
 import {moonUser,throttle} from '../../../lib/moon-access';
 import {verifyTurnstile} from '../../../lib/turnstile';
 import {sweepPhotos} from '../../../lib/moon-media';
 import {findRoom,roomAction} from '../../../lib/eros-room';
-import { experiment, syncEnrollment, rememberEnrollment, optOutEnrollment, readEnrollment, ensureRound } from '../../../lib/eros-store';
+import { source, experiment, syncEnrollment, rememberEnrollment, optOutEnrollment, readEnrollment, ensureRound } from '../../../lib/eros-store';
 import {normalizeChannel} from '../../../lib/moon-channel';
 
 export default async function handler(req,res) {
@@ -13,6 +14,12 @@ export default async function handler(req,res) {
   if (!action) return res.status(405).end();
   if (action === 'join' && (req.body?.adult !== true || !Number.isSafeInteger(req.body.age) || !Number.isInteger(req.body.revision)))
     return res.status(400).json({error:'請確認參加條件'});
+  if(action==='join' && (req.body.intro!==true || req.body.profile!==true || req.body.research!==true || req.body.studyVersion!==2))
+    return res.status(400).json({error:'請先同意展示基本資料同參與配對研究。'});
+  if(action==='join' && req.body.questionnaireVersion!==questionnaireVersion)
+    return res.status(409).json({error:'問卷已更新，請重新載入再填。'});
+  const name=validateDisplayName(typeof req.body?.displayName==='string'?req.body.displayName:'');
+  if(action==='join' && !name.ok)return res.status(400).json({error:name.error});
   const answers = action==='join' && parseAnswers(req.body.age,req.body.answers);
   if(action==='join' && !answers) return res.status(400).json({error:'請完成問卷，並檢查接受嘅年齡範圍'});
   try {
@@ -33,10 +40,10 @@ export default async function handler(req,res) {
       const data = await syncEnrollment(user.id);
       return res.status(200).json(data);
     }
-    const data = await experiment(action,user.id,req.body?.revision,req.body?.age,answers,action==='join' && req.body.research===true,action==='join' && req.body.intro===true,req.body?.studyVersion===2?2:0,action==='join' && req.body.profile===true,action==='join'?normalizeChannel(req.body?.channel):'unknown');
+    const data = await experiment(action,user.id,req.body?.revision,req.body?.age,answers,action==='join' && req.body.research===true,action==='join' && req.body.intro===true,req.body?.studyVersion===2?2:0,action==='join' && req.body.profile===true,action==='join'?normalizeChannel(req.body?.channel):'unknown',name.value);
     if(action==='join' && !data.error && data.joined) {
       await rememberEnrollment(user.id, {
-        answers,
+        answers, displayName:name.value, source, version:questionnaireVersion,
         research: req.body.research===true,
         intro: req.body.intro===true,
         profile: req.body.profile===true,

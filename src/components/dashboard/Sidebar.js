@@ -35,6 +35,7 @@ function isNavActive(pathname, href) {
 
 export default function Sidebar() {
   const router = useRouter();
+  const classic = process.env.NEXT_PUBLIC_CLASSIC_MODE === "1";
 
   return (
     <div className={styles.sidebar}>
@@ -47,7 +48,7 @@ export default function Sidebar() {
       </div>
 
       <nav className={styles.nav}>
-        {MAIN_NAV_ITEMS.map((item) => {
+        {MAIN_NAV_ITEMS.filter(item=>classic || item.href==="/dashboard/eros").map((item) => {
           const { href, icon, label } = item;
           const isActive = isNavActive(router.pathname, href);
           return (
@@ -65,7 +66,7 @@ export default function Sidebar() {
         <div className={styles.navDivider} />
 
         <p className={styles.navSectionLabel}>會員管理</p>
-        {MEMBER_NAV_ITEMS.map((item) => {
+        {MEMBER_NAV_ITEMS.filter(item=>classic || item.href==="/dashboard/users").map((item) => {
           const { href, icon, label } = item;
           const isActive = isNavActive(router.pathname, href);
           return (
@@ -82,6 +83,7 @@ export default function Sidebar() {
 
         <div className={styles.navDivider} />
 
+        {classic && <>
         <p className={styles.navSectionLabel}>論壇管理</p>
         {FORUM_DASHBOARD_NAV_ITEMS.map((item) => {
           const { href, icon, label } = item;
@@ -114,6 +116,7 @@ export default function Sidebar() {
           <span className={styles.navIcon}>🛡</span>
           內容審核
         </Link>
+        </>}
       </nav>
 
       <div className={styles.footer}>

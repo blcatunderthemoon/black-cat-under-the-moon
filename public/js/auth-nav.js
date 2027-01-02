@@ -11,6 +11,13 @@
   var NAV_ID = 'auth-nav-badge';
   var MOONLIGHT_PASSPORT_BRAND = 'Moonlight Passport';
 
+  function isClassicSiteMode() {
+    var mode = document.documentElement.getAttribute('data-site-mode');
+    if (mode === 'classic') return true;
+    if (mode === 'eros') return false;
+    return true;
+  }
+
   function getToken() {
     try {
       for (var i = 0; i < localStorage.length; i++) {
@@ -567,6 +574,7 @@
   }
 
   function ensurePremiumMoonButton(group, data) {
+    if (!isClassicSiteMode()) return null;
     if (!group) return null;
     var existingWrap = group.querySelector('.header-premium-moon-wrap');
     if (existingWrap) {
@@ -578,6 +586,7 @@
   }
 
   function updatePremiumMoon(isPremium, data) {
+    if (!isClassicSiteMode()) return;
     var el = document.getElementById(NAV_ID);
     if (!el) return;
     var group = el.querySelector('.auth-nav-badge__name-group');
@@ -648,6 +657,7 @@
   }
 
   function maybeShowFeedReminder(meData) {
+    if (!isClassicSiteMode()) return;
     if (!isIndexLandingPage()) return;
     if (!meData || !meData.my_cat || !meData.my_cat.needs_feed_badge) return;
     var today = hkDateStr();
@@ -664,13 +674,14 @@
     var trimmed = String(displayName || '').trim();
     // Never invent a label from JWT signup metadata; wait for profile.display_name.
     var name = trimmed || (profilePending ? '' : '貓咪');
-    var moon = isPremium ? premiumMoonHtml(meData || meCache) : '';
+    var classicSite = isClassicSiteMode();
+    var moon = classicSite && isPremium ? premiumMoonHtml(meData || meCache) : '';
     var showName = Boolean(trimmed) || (!profilePending && Boolean(name));
     /* Index keeps time greeting; show full name + icon rail (same as app header). */
     var nameBlock = showName
       ? (
         '<span class="auth-nav-badge__name-group">' +
-          '<a href="/mirror-card/me" class="auth-nav-badge__item auth-nav-badge__item--name" title="' + escHtml(name) + '">' + renderAuthNavNameHtml(name) + '</a>' +
+          '<a href="' + (classicSite ? '/mirror-card/me' : '/account') + '" class="auth-nav-badge__item auth-nav-badge__item--name" title="' + escHtml(name) + '">' + renderAuthNavNameHtml(name) + '</a>' +
           moon +
         '</span>'
       )
@@ -680,11 +691,9 @@
       nameBlock +
       (showName || moon ? sep() : '') +
       '<span class="auth-nav-badge__icon-group">' +
-        gatheringsLinkHtml() +
-        wishesLinkHtml() +
-        inboxLinkHtml(unreadCount) +
+        (classicSite ? gatheringsLinkHtml() + wishesLinkHtml() + inboxLinkHtml(unreadCount) : '') +
         settingsLinkHtml() +
-        myCatLinkHtml(meData || meCache) +
+        (classicSite ? myCatLinkHtml(meData || meCache) : '') +
       '</span>' +
       shellEnd();
 

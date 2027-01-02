@@ -43,7 +43,7 @@ export default function ResetPasswordPage() {
     async function initRecoverySession() {
       const client = getBrowserClient();
       if (!client) {
-        setErrorMsg('無法連線，請重新整理頁面。');
+        setErrorMsg('暫時連唔到線，請重新載入。');
         setStatus('error');
         return;
       }
@@ -54,14 +54,14 @@ export default function ResetPasswordPage() {
       const result = await establishSessionFromAuthLink(client, router.query);
       scrubAuthSecretsFromLocation();
       if (!result.ok) {
-        setErrorMsg(result.message || '連結無效或已過期，請重新申請重設密碼。');
+        setErrorMsg(result.message || '呢條連結已經失效，請再申請一次。');
         setStatus('error');
         return;
       }
 
       const { data: { session } } = await client.auth.getSession();
       if (!session) {
-        setErrorMsg('連結無效或已過期，請重新申請重設密碼。');
+        setErrorMsg('呢條連結已經失效，請再申請一次。');
         setStatus('error');
         return;
       }
@@ -89,7 +89,7 @@ export default function ResetPasswordPage() {
       return;
     }
     if (password !== confirm) {
-      setFormError('兩次密碼不一致。');
+      setFormError('兩次輸入嘅密碼唔一樣。');
       return;
     }
 
@@ -98,7 +98,7 @@ export default function ResetPasswordPage() {
       const client = getBrowserClient();
       const { error } = await client.auth.updateUser({ password: passwordCheck.value });
       if (error) {
-        setFormError(error.message || '密碼重設失敗，請重試。');
+        setFormError(error.message || '暫時改唔到密碼，請再試一次。');
         setSubmitting(false);
         return;
       }
@@ -122,7 +122,7 @@ export default function ResetPasswordPage() {
         router.replace(dest);
       }
     } catch {
-      setFormError('網路錯誤，請重試。');
+      setFormError('連線出咗問題，請再試一次。');
       setSubmitting(false);
     }
   }
@@ -136,7 +136,7 @@ export default function ResetPasswordPage() {
       </Head>
       <AppShell centered hideHeader homeBack>
         <div className="pixel-card pixel-card--auth">
-          <AuthBrandHeader />
+          <AuthBrandHeader showLoginArt tagline={status==='error'?'重設唔到密碼':'設定新密碼'} />
           {status === 'loading' && (
             <MoonLoading />
           )}
@@ -144,33 +144,31 @@ export default function ResetPasswordPage() {
           {status === 'error' && (
             <>
               <div style={{ fontSize: 40 }} aria-hidden="true"><UiWarningIcon size={40} /></div>
-              <h1 className="pixel-title">無法重設密碼</h1>
               <p className="pixel-subtitle" style={{ lineHeight: 1.8 }}>{errorMsg}</p>
               <Link
                 href={`/forgot-password${redirectQuery}`}
                 className="pixel-btn pixel-btn--primary"
                 style={{ marginTop: 8, textDecoration: 'none' }}
               >
-                重新申請重設連結
+                重新申請連結
               </Link>
               <Link
                 href={`/login${redirectQuery}`}
                 className="pixel-btn pixel-btn--ghost"
                 style={{ marginTop: 8, textDecoration: 'none', width: '100%' }}
               >
-                返回登入
+                返去登入
               </Link>
             </>
           )}
 
           {status === 'ready' && (
             <>
-              <h1 className="pixel-title">設定新密碼</h1>
-              <p className="pixel-subtitle">請輸入你的新密碼</p>
+
 
               <form onSubmit={handleSubmit} className="pixel-form">
-                <label className="pixel-label">新密碼</label>
-                <input
+                <label className="pixel-label" htmlFor="new-password">新密碼</label>
+                <input id="new-password"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -182,8 +180,8 @@ export default function ResetPasswordPage() {
                 />
                 <PasswordRequirementsChecklist password={password} />
 
-                <label className="pixel-label">確認密碼</label>
-                <input
+                <label className="pixel-label" htmlFor="repeat-password">再輸入一次密碼</label>
+                <input id="repeat-password"
                   type="password"
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
@@ -193,10 +191,10 @@ export default function ResetPasswordPage() {
                   disabled={submitting}
                 />
 
-                {formError && <p className="pixel-error">{formError}</p>}
+                {formError && <p role="alert" className="pixel-error">{formError}</p>}
 
                 <button type="submit" className="pixel-btn pixel-btn--primary" disabled={submitting}>
-                  {submitting ? '更新中…' : '更新密碼'}
+                  {submitting ? '更新緊…' : '更新密碼'}
                 </button>
               </form>
             </>

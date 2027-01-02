@@ -67,8 +67,8 @@ const REL_COMPAT = {
 function softPenalties(a, b) {
   let p = 0;
   const aIdeal = parseCSV(a.ideal_identity), bIdeal = parseCSV(b.ideal_identity);
-  if (aIdeal.size > 0 && !aIdeal.has('\u5514\u6240\u8b02') && !aIdeal.has(b.identity)) p += 6;
-  if (bIdeal.size > 0 && !bIdeal.has('\u5514\u6240\u8b02') && !bIdeal.has(a.identity)) p += 6;
+  if (aIdeal.size > 0 && !aIdeal.has('\u5514\u6240\u8b02') && !aIdeal.has('冇所謂') && !aIdeal.has(b.identity)) p += 6;
+  if (bIdeal.size > 0 && !bIdeal.has('\u5514\u6240\u8b02') && !bIdeal.has('冇所謂') && !bIdeal.has(a.identity)) p += 6;
   const aBP = parseCSV(a.ideal_appearance ?? a.ideal_body_type ?? '');
   const bBP = parseCSV(b.ideal_appearance ?? b.ideal_body_type ?? '');
   if (aBP.size > 0 && !aBP.has('\u5514\u6240\u8b02') && !aBP.has(b.body_type)) p += 4;

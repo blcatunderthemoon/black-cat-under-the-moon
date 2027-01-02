@@ -41,6 +41,9 @@ export function middleware(request) {
       if (pathname.startsWith('/api/eros/') && pathname!=='/api/eros/cleanup') return new NextResponse(null, { status: 404 });
       return NextResponse.next();
     }
+    if (/^\/dashboard(?:\/|$)/.test(pathname) && !/^\/dashboard\/(eros|users)\/?$/.test(pathname)) {
+      return NextResponse.redirect(new URL('/dashboard/eros', request.url), 307);
+    }
     if (pathname === '/api/cron/forum-hit-topics') return new NextResponse(null,{status:204});
     if (pathname.startsWith('/api/')) {
       if (erosApiAllowed(pathname)) return NextResponse.next();

@@ -1,4 +1,5 @@
-import { questions } from './eros-questions.js';
+import {validateDisplayName} from './display-name-policy.js';
+import { parseAnswers, questionnaireVersion as version } from './eros-questions.js';
 import { selectPairs } from './eros-pairing.js';
 import { Redis } from '@upstash/redis';
 import { initial, validRules } from './eros-rules.js';
@@ -16,6 +17,10 @@ rules.applications = rules.applications or defaults.applications
 rules.minScore = rules.minScore or defaults.minScore
 rules.closeAt = rules.closeAt or 0
 local batch = redis.call('HGET',key,'batch')
+if not batch and (rules.minAge<defaults.minAge or rules.maxAge>defaults.maxAge) then
+  rules.minAge=defaults.minAge
+  rules.maxAge=defaults.maxAge
+end
 -- Round 001: migrate legacy settings before matching, never rewrite a finalized pool.
 if not batch and rules.capacityVersion~=2 then
   rules.limit=math.min(rules.limit,20)
@@ -26,9 +31,10 @@ if rules.selfie==nil then rules.selfie=false end
 rules.activeDays=rules.activeDays or math.min(4,rules.days)
 rules.extension=rules.extension or 3
 rules.inviteHours=rules.inviteHours or 24
-local count = redis.call('HLEN',key) - (saved and 1 or 0) - (batch and 1 or 0)
+local admitted=key..':applications:v'..ARGV[8]
+local count=redis.call('SCARD',admitted)
 local member = 'user:' .. ARGV[3]
-local joined = redis.call('HEXISTS',key,member) == 1
+local joined = redis.call('SISMEMBER',admitted,member)==1 and redis.call('HEXISTS',key,member)==1
 local problem = nil
 if batch and ARGV[2] ~= 'read' and ARGV[2] ~= 'leave' then
   problem = '今輪已完成配對'
@@ -44,8 +50,11 @@ elseif ARGV[2] == 'save' then
     rules = nextRules
     redis.call('HSET',key,'rules',cjson.encode(rules))
   end
+elseif ARGV[2]=='join' and joined then
+  problem='你已提交今輪問卷。'
 elseif (ARGV[2] == 'join' or ARGV[2] == 'carry') and not joined then
   local age = tonumber(ARGV[6])
+  local gap = cjson.decode(ARGV[7]).answers.ideal_age_gap
   local carry = ARGV[2] == 'carry'
   if not rules.open or (rules.closeAt>0 and tonumber(ARGV[5])>=rules.closeAt) then
     if not carry then problem = '今輪問卷已截止，多謝你嘅支持。' end
@@ -55,14 +64,32 @@ elseif (ARGV[2] == 'join' or ARGV[2] == 'carry') and not joined then
   elseif not age or age % 1 ~= 0 or age < rules.minAge or age > rules.maxAge then
     if not carry then problem = '你填寫嘅年齡唔符合今輪招募範圍' end
   else
-    redis.call('HSET',key,member,ARGV[7])
-    count = count + 1
-    joined = true
+    if not carry and (age+gap[1]<rules.minAge or age+gap[2]>rules.maxAge) then
+      problem = '請喺今輪年齡範圍內選擇'
+    else
+      local old=redis.call('HGET',key,member)
+      if old then
+        local ok,row=pcall(cjson.decode,old)
+        if ok and type(row)=='table' then
+          if row.check and row.check.path then redis.call('ZADD',key..':garbage',0,row.check.path) end
+          -- Keep previous answers outside the active pool, never move selfie data.
+          if row.answers and row.version~=tonumber(ARGV[8]) then
+            redis.call('HSET',key..':legacy-answers',member,cjson.encode({answers=row.answers,version=row.version,at=row.at,source=row.source}))
+          end
+        end
+      end
+      redis.call('HSET',key,member,ARGV[7])
+      redis.call('SADD',admitted,member)
+      count = count + 1
+      joined = true
+    end
   end
 elseif ARGV[2] == 'leave' and joined then
   local entry=cjson.decode(redis.call('HGET',key,member))
   if type(entry)=='table' and entry.check and entry.check.path then redis.call('ZADD',key..':garbage',0,entry.check.path) end
   redis.call('HDEL',key,member)
+  redis.call('SREM',admitted,member)
+  redis.call('HDEL',key..':legacy-answers',member)
   count = count - 1
   joined = false
 end
@@ -76,13 +103,13 @@ end
 return cjson.encode({rules=rules,count=count,joined=joined,error=problem,matched=matched,previousPair=previousPair,finalized=batch~=false,pairCount=#pairs})
 `;
 
-const source='moon-questionnaire';
-const version=2;
+export const source='moon-questionnaire';
+
 const envName = () => process.env.VERCEL_ENV || 'local';
 let activeRound = '001';
 export let currentRound = activeRound;
 export const roundKey = () => 'eros:' + envName() + ':' + activeRound;
-const rosterKey = () => 'eros:' + envName() + ':roster';
+const rosterKey = () => 'eros:' + envName() + ':roster:v' + version;
 const roundPointer = () => 'eros:' + envName() + ':round';
 
 export async function ensureRound() {
@@ -133,19 +160,15 @@ export async function optOutEnrollment(id) {
   return next;
 }
 
-// Older submissions from this same round predate the explicit source tag.
+// A roster row may move rounds, but must never acquire a new questionnaire version.
 export function currentAnswers(record) {
-  if(!record || !Number.isSafeInteger(record.at)) return null;
-  const tagged=['round','source','version'].some(k=>Object.hasOwn(record,k));
-  if(tagged && (record.round!==activeRound || record.source!==source || record.version!==version)) return null;
-  const a=record.answers;
-  if(!Number.isInteger(a?.age) || !Array.isArray(a.ideal_age_gap) || a.ideal_age_gap.length!==2 ||
-    !a.ideal_age_gap.every(Number.isInteger) || a.ideal_age_gap[0]>a.ideal_age_gap[1]) return null;
-  for(const [k,[,choices]] of Object.entries(questions)){
-    if(!tagged && ['chat_window','opener','comfort'].includes(k) && !(k in a)) continue;
-    if(!choices.includes(a[k])) return null;
-  }
-  return a;
+  if(record?.round!==activeRound || record.source!==source || record.version!==version ||
+    !Number.isSafeInteger(record.at) || typeof record.displayName!=='string' ||
+    !validateDisplayName(record.displayName).ok || record.intro!==true || record.profile!==true ||
+    record.research!==true || record.studyVersion!==2) return null;
+  const {age,ideal_age_gap:gap,...choices}=record.answers||{};
+  if(!Number.isInteger(age)||!Array.isArray(gap)||gap.length!==2||!gap.every(Number.isInteger))return null;
+  return parseAnswers(age,{...choices,youngest:age+gap[0],oldest:age+gap[1]});
 }
 
 export async function applicationStats(){
@@ -153,14 +176,22 @@ export async function applicationStats(){
   const key=roundKey();
   const rows=await Redis.fromEnv().hgetall(key) || {};
   const records=Object.entries(rows).filter(([k])=>k.startsWith('user:'));
-  const complete=records.filter(([,r])=>currentAnswers(r)).length;
-  return {round:activeRound, environment:process.env.VERCEL_ENV || 'local',complete,excluded:records.length-complete};
+  const registrations=records.map(([,r])=>parseRoster(r)).filter(currentAnswers)
+    .map(({displayName,at,submittedAt})=>({displayName,at:submittedAt||at,carried:!!submittedAt && submittedAt!==at}))
+    .sort((a,b)=>b.at-a.at);
+  const complete=registrations.length;
+  return {version,registrations,round:activeRound, environment:process.env.VERCEL_ENV || 'local',complete,excluded:records.length-complete};
 }
-export async function experiment(action = 'read', id = '', input, age, answers, research=false, intro=false, studyVersion=0, profile=false, channel='unknown') {
+export async function experiment(action = 'read', id = '', input, age, answers, research=false, intro=false, studyVersion=0, profile=false, channel='unknown',displayName,submittedAt) {
   await ensureRound();
   const key=roundKey();
+  const row={round:activeRound,source,version,displayName,submittedAt,answers,research,intro,profile,
+    channel:normalizeChannel(channel),studyVersion:research?studyVersion:0,at:Date.now()};
+  if ((action==='join'||action==='carry') && (!id || !currentAnswers(row) || answers.age!==age)) {
+    return {error:'請重新填寫新版問卷及有效英文名字。'};
+  }
   const data = await Redis.fromEnv().eval(script, [key],
-    [JSON.stringify(initial), action, id, JSON.stringify(input ?? null), Date.now(), age ?? "", JSON.stringify({round:activeRound,source,version,answers,research,intro,profile,channel:normalizeChannel(channel),studyVersion:research?studyVersion:0,at:Date.now()})]);
+    [JSON.stringify(initial), action, id, JSON.stringify(input ?? null), Date.now(), age ?? "", JSON.stringify(row),version]);
   if (!validRules(data.rules,data.finalized)) throw Error('Invalid experiment');
   return data;
 }
@@ -209,15 +240,16 @@ return redis.call('HSETNX',key,'batch',ARGV[2])
 function carryRecord(row) {
   return {
     round: activeRound,
-    source,
-    version,
+    source:row.source,
+    version:row.version,
+    displayName:row.displayName,
     answers: row.answers,
     research: row.research === true,
     intro: row.intro === true,
     profile: row.profile === true,
     channel: normalizeChannel(row.channel),
     studyVersion: row.research === true && row.studyVersion === 2 ? 2 : 0,
-    at: Number.isSafeInteger(row.at) ? row.at : Date.now(),
+    at: row.submittedAt || row.at,
   };
 }
 
@@ -236,15 +268,15 @@ export async function syncEnrollment(id) {
     }
   }
   const state = await experiment('read', id);
-  const enrolled = roster?.enrolled === true;
+  const enrolled = roster?.enrolled === true && !!currentAnswers(carryRecord(roster));
   const skipThisRound = enrolled && roster.skipRound === activeRound;
   if (!enrolled || skipThisRound || state.joined || state.finalized) {
     return { ...state, enrolled, skipThisRound };
   }
   const record = carryRecord(roster);
   const answers = currentAnswers(record);
-  if (!answers) return { ...state, enrolled: true, skipThisRound: false };
-  const carried = await experiment('carry', id, state.rules.revision, answers.age, answers, record.research, record.intro, record.studyVersion, record.profile, record.channel);
+  if (!answers) return { ...state, enrolled: false, skipThisRound: false };
+  const carried = await experiment('carry', id, state.rules.revision, answers.age, answers, record.research, record.intro, record.studyVersion, record.profile, record.channel, record.displayName, record.at);
   return { ...carried, enrolled: true, skipThisRound: false };
 }
 
@@ -259,8 +291,9 @@ export async function syncAllStanding() {
     if (typeof raw === 'string') {
       try { row = JSON.parse(raw); } catch { continue; }
     }
+    if (!currentAnswers(row)) continue;
     const roster = await readEnrollment(member.slice(5));
-    if ((!roster || roster.enrolled !== false) && currentAnswers(row)) {
+    if (!roster || roster.enrolled !== false) {
       await rememberEnrollment(member.slice(5), carryRecord(row));
     }
   }

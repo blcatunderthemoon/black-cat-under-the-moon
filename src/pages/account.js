@@ -28,6 +28,9 @@ import PasswordRequirementsChecklist from '../components/PasswordRequirementsChe
 import PageLoadingShell from '../components/PageLoadingShell.js';
 import { patchMeCacheDisplayName } from '../lib/me-cache.js';
 import { HeaderCheckIcon, UiWarningIcon } from '../components/UiIcons.js';
+import { isClassicSiteMode } from '../lib/site-mode.js';
+
+const classicSite = isClassicSiteMode();
 
 export default function AccountPage() {
   const router = useRouter();
@@ -58,7 +61,7 @@ export default function AccountPage() {
   const [notifOk, setNotifOk] = useState(true);
 
   const loadMirrorCard = useCallback(async (token, userId, { silent = false } = {}) => {
-    if (!token || !userId) {
+    if (!classicSite || !token || !userId) {
       setMirrorCard(null);
       setMirrorCardKnown(true);
       return;
@@ -221,9 +224,11 @@ export default function AccountPage() {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({
+        body: JSON.stringify(classicSite ? {
           display_name: nameCheck.value,
           bio,
+        } : {
+          display_name: nameCheck.value,
         }),
       });
       const data = await r.json();
@@ -305,7 +310,7 @@ export default function AccountPage() {
         pageClassName="app-page--account"
         maxWidth="520px"
         backHref="/"
-        nav={<AppHeaderAuth redirectPath="/account" />}
+        nav={<AppHeaderAuth redirectPath="/account" logoutOnly />}
       />
     );
   }
@@ -327,7 +332,7 @@ export default function AccountPage() {
         headerVariant="account"
         pageClassName="app-page--account"
         maxWidth="520px"
-        nav={<AppHeaderAuth redirectPath="/account" />}
+        nav={<AppHeaderAuth redirectPath="/account" logoutOnly />}
       >
         <section className="pixel-card pixel-card--moon">
           <h2 className="pixel-section-title">個人資料</h2>
@@ -382,6 +387,7 @@ export default function AccountPage() {
               )}
             </label>
 
+            {classicSite && (
             <label className="pixel-label">
               自我介紹（選填）
               <textarea
@@ -394,6 +400,7 @@ export default function AccountPage() {
               />
               <span className="pixel-char-count" style={{ textAlign: 'right' }}>{bio.length}/200</span>
             </label>
+            )}
 
             {saveMsg && <p className={saveOk ? 'pixel-success' : 'pixel-error'}>{saveMsg}</p>}
             <button type="submit" disabled={saving} className="pixel-btn pixel-btn--primary account-action-btn">
@@ -429,6 +436,8 @@ export default function AccountPage() {
               )}
             </span>
           </div>
+          {classicSite && (
+          <>
           <div className="pixel-info-row">
             <span style={{ color: 'var(--text-muted)' }}>會員等級</span>
             {tier === 'premium' ? (
@@ -448,6 +457,8 @@ export default function AccountPage() {
                 tier={tier}
               />
             </div>
+          )}
+          </>
           )}
         </section>
 
@@ -485,6 +496,7 @@ export default function AccountPage() {
           </form>
         </section>
 
+        {classicSite && (
         <section className="pixel-card pixel-card--moon">
           <h2 className="pixel-section-title">通知設定</h2>
           <form onSubmit={handleSaveNotifPrefs} className="pixel-form">
@@ -512,6 +524,7 @@ export default function AccountPage() {
             </button>
           </form>
         </section>
+        )}
       </AppShell>
     </>
   );

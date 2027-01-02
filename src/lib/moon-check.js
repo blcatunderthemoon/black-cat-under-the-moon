@@ -1,6 +1,7 @@
 import {randomUUID,randomInt} from 'node:crypto';
 import {Redis} from '@upstash/redis';
-import {roundKey, ensureRound} from './eros-store.js';
+import {questionnaireVersion} from './eros-questions.js';
+import {roundKey, ensureRound,currentAnswers} from './eros-store.js';
 
 const poses=['舉起兩隻手指','舉起三隻手指','一隻手輕觸耳仔','手掌放喺面旁邊'];
 const script=`
@@ -11,7 +12,7 @@ local entry=redis.call('HGET',key,member)
 local rules=cjson.decode(redis.call('HGET',key,'rules') or '{}')
 if not entry or not rules.selfie or redis.call('HEXISTS',key,'batch')==1 then return 'invalid' end
 local row=cjson.decode(entry)
-if type(row)~='table' or not row.answers then return 'invalid' end
+if type(row)~='table' or row.version~=${questionnaireVersion} or not row.answers then return 'invalid' end
 local check=row.check or {}
 local function discard()
   if check.path then redis.call('ZADD',key..':garbage',0,check.path) end
@@ -51,7 +52,7 @@ export async function pendingChecks(){
   if(rows.batch) return [];
   return Object.entries(rows).flatMap(([member,row])=>{
     const c=row?.check;
-    return member.startsWith('user:') && c?.status==='pending' && c.expires>Date.now() ?
+    return member.startsWith('user:') && currentAnswers(row) && c?.status==='pending' && c.expires>Date.now() ?
       [{member,id:c.id,pose:c.pose,expires:c.expires}]:[];
   });
 }

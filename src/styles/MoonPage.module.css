@@ -1,0 +1,38 @@
+.card {
+  --moon-text: #f2e8cc;
+  --moon-muted: #d9cee7;
+  --moon-primary: #ffb4cf;
+  --moon-danger: #fa929e;
+  box-sizing: border-box;
+  width: min(100%, 490px);
+  margin: auto;
+  padding: clamp(16px, 5vw, 28px);
+  border-radius: 20px;
+  border: 1px solid #d4baff36;
+  background: linear-gradient(165deg, #2e2042, #161022);
+  box-shadow: 0 16px 46px #08051155;
+  color: var(--moon-text);
+  font: 16px/1.65 "Noto Sans TC", system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.card :is(h1,h2,section,button,input,textarea,select) {font-family:inherit}
+.card h1 {font:700 24px/1.4 "Noto Sans TC",system-ui,sans-serif;margin:10px 0}
+.card p {color:var(--moon-muted);margin:12px 0}
+.logo {display:block;margin:auto;filter:drop-shadow(0 0 14px #b887ff66)}
+.card label {display:block;text-align:left;margin:12px 0}
+.card :is(input:not([type=checkbox]):not([type=radio]),textarea,select) {
+  box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;
+  font-size:16px;color:var(--moon-text);background:#181126;border:1px solid #745b87;border-radius:10px;
+}
+.actions {display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.card .actions :is(button,a) {
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  flex:1 1 108px;min-height:44px;margin:0;padding:10px 12px;
+  border:1px solid transparent;border-radius:12px;box-shadow:none;
+  font:600 15px/1.4 "Noto Sans TC",system-ui,sans-serif;text-decoration:none;
+  background:var(--moon-primary);color:#29142f;
+}
+.card .actions [data-tone=secondary] {background:#1d162b;color:var(--moon-muted);border-color:#725c89}
+.card .actions [data-tone=danger] {background:var(--moon-danger);color:#350f1c}
+.card .actions button:disabled {background:#3a3046;color:#cdbedc;cursor:not-allowed}
+.card :focus-visible {outline:2px solid #ffe3aa;outline-offset:3px}

@@ -1,4 +1,5 @@
-const identities = ['TB','TBG','Pure','Bi','No Label','仲探索緊'];
+export const questionnaireVersion = 3;
+const identities = ['TB','TBG','Pure','Bi','No Label'];
 export const questions = {
   identity:['你點形容自己？',identities],
   ideal_identity:['你想認識邊類人？',['冇所謂',...identities]],
@@ -21,12 +22,25 @@ export const questions = {
   deal_breakers:['最難接受嘅行為',['冷暴力 / 已讀不回 / 唔溝通','講大話','唔尊重界線']],
 };
 
+export function idealIdentity(value,legacy=false){
+  const options=legacy?[...questions.ideal_identity[1],'仲探索緊']:questions.ideal_identity[1];
+  const values=Array.isArray(value)?value:typeof value==='string'?value.split(',').map(v=>v.trim()):[];
+  if(!values.length || values.length>options.length || new Set(values).size!==values.length ||
+    values.some(v=>!options.includes(v)) || (values.length>1 && values.includes('冇所謂'))) return null;
+  return values.join(', ');
+}
+
 export function parseAnswers(age, input) {
   if (!input || !Number.isInteger(age) || Object.keys(input).length !== Object.keys(questions).length+2) return null;
   const {youngest,oldest}=input;
-  if (![youngest,oldest].every(Number.isInteger) || youngest<18 || oldest>120 || youngest>oldest) return null;
+  if (![youngest,oldest].every(Number.isInteger) || age<23 || age>40 || youngest<23 || oldest>40 || youngest>oldest) return null;
   const result={age,ideal_age_gap:[youngest-age,oldest-age]};
   for (const [key,[,options]] of Object.entries(questions)) {
+    if(key==='ideal_identity'){
+      result[key]=idealIdentity(input[key]);
+      if(!result[key])return null;
+      continue;
+    }
     if (!options.includes(input[key])) return null;
     result[key]=input[key];
   }

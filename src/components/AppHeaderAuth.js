@@ -12,6 +12,7 @@ import HeaderMyCatLink from './HeaderMyCatLink.js';
 import { HeaderCalendarIcon, HeaderWishIcon, HeaderMailIcon, HeaderSettingsIcon } from './HeaderNavIcons.js';
 import { readMeCache } from '../lib/me-cache.js';
 import { isPremiumUser } from '../lib/premium.js';
+import { isClassicSiteMode } from '../lib/site-mode.js';
 
 function NavSep() {
   return <span className="auth-nav-badge__sep" aria-hidden="true" />;
@@ -21,6 +22,7 @@ export default function AppHeaderAuth({
   redirectPath,
   hideInbox: hideInboxProp,
   hideName = false,
+  logoutOnly = false,
   hideGatheringsEntrance: hideGatheringsProp,
   hideWishEntrance: hideWishProp,
 }) {
@@ -34,9 +36,11 @@ export default function AppHeaderAuth({
   const onGatheringsPage = path === '/gatherings' || path.startsWith('/gatherings/');
   const onWishesPage = path === '/wishes' || path.startsWith('/wishes/');
   const useUserToolbar = onInboxPage || onAccountPage || onMirrorCardPage;
-  const hideInbox = hideInboxProp ?? onInboxPage;
-  const hideGatheringsEntrance = hideGatheringsProp ?? onGatheringsPage;
-  const hideWishEntrance = hideWishProp ?? onWishesPage;
+  const classicSite = isClassicSiteMode();
+  const hideToolbar = logoutOnly || (!classicSite && onAccountPage);
+  const hideInbox = !classicSite || (hideInboxProp ?? onInboxPage);
+  const hideGatheringsEntrance = !classicSite || (hideGatheringsProp ?? onGatheringsPage);
+  const hideWishEntrance = !classicSite || (hideWishProp ?? onWishesPage);
 
   async function handleLogout() {
     await signOut();
@@ -58,6 +62,7 @@ export default function AppHeaderAuth({
 
   return (
     <>
+      {!hideToolbar && (
       <div className={`auth-nav-badge auth-nav-badge--in-header${hideName ? ' auth-nav-badge--compact' : ''}${useUserToolbar ? ' auth-nav-badge--user-toolbar' : ''}`}>
         <div className="auth-nav-badge__inner">
           {(!hideName || isPremium) && (
@@ -71,7 +76,7 @@ export default function AppHeaderAuth({
                   />
                 </Link>
               )}
-              {isPremium && (
+              {classicSite && isPremium && (
                 <HeaderPremiumMoon profile={meData} className="auth-nav-badge__moon" />
               )}
             </span>
@@ -113,13 +118,16 @@ export default function AppHeaderAuth({
             <Link href="/account" className="auth-nav-badge__item auth-nav-badge__item--icon" title="設定">
               <span className="auth-nav-badge__icon" aria-hidden="true"><HeaderSettingsIcon /></span>
             </Link>
-            <HeaderMyCatLink
-              needsFeedBadge={meData?.my_cat?.needs_feed_badge === true}
-              skinId={meData?.my_cat?.skin_id}
-            />
+            {classicSite && (
+              <HeaderMyCatLink
+                needsFeedBadge={meData?.my_cat?.needs_feed_badge === true}
+                skinId={meData?.my_cat?.skin_id}
+              />
+            )}
           </span>
         </div>
       </div>
+      )}
       <button
         type="button"
         className="auth-nav-badge__item auth-nav-badge__item--logout app-header-logout-btn"

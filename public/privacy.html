@@ -53,12 +53,12 @@
     <h1 class="sr-only" id="heading">私隱政策</h1>
     <article id="zh" lang="zh-HK">
       <aside>
-        <p><strong>你交過一次問卷之後，會繼續參加之後每一輪配對，直至你喺主頁或配對結束頁揀退出。</strong>配對會用你最近一次提交嘅問卷。舊帳戶登入唔會自動帶入月下配對以前其他服務嘅問卷或聯絡資料。</p>
+        <p><strong>你交過新版問卷之後，會繼續參加之後每一輪配對，直至你喺主頁或配對結束頁揀退出。</strong>新版報名會記錄英文名字、問卷版本、提交時間同答案。英文名字只供獲授權管理員核對報名，唔會向配對對象展示。舊版答案唔會自動帶入新版。舊帳戶登入唔會自動帶入月下配對以前其他服務嘅問卷或聯絡資料。</p>
         <p>配對對象睇唔到你嘅電郵、完整問卷或配對分數。雙方都有興趣，先可以傾偈同睇到按你哋喜好準備嘅話題。</p>
       </aside>
       <section>
         <h2>對方會知道啲咩？</h2>
-        <p>新問卷會向今次配對對象顯示你想一齊做嘅事、理想週末，確認前已可見。另行勾選同意先會一併展示年齡、自我描述（身份）同關係期望。對方會知道配對結果，亦會喺交流開放後睇到你傳送嘅訊息。話題卡可能提到共同興趣、相處節奏或生活喜好，例如你哋都鍾意睇戲。對方有機會從中推斷你部分答案。你可以跳過問題，或者改寫後先發送。</p>
+        <p>新問卷會向今次配對對象顯示你想一齊做嘅事、理想週末，確認前已可見。提交新問卷前，必須另行勾選同意向配對對象展示年齡、自我描述（身份）同關係期望，並勾選同意參與下述配對研究。對方會知道配對結果，亦會喺交流開放後睇到你傳送嘅訊息。話題卡可能提到共同興趣、相處節奏或生活喜好，例如你哋都鍾意睇戲。對方有機會從中推斷你部分答案。你可以跳過問題，或者改寫後先發送。</p>
         <p>「我哋嘅相同與不同」係自願功能。你可以先預覽，雙方都同意後，對方先會見到最多十項選擇，包括活動、週末、社交、旅行、開場方式、日常聯繫、做決定、攰時嘅陪伴、意見唔同時嘅反應同表達心意。系統記錄本次配對嘅分享選擇。任何一方都可以停止分享，雙方下次同步就會收起對照，唔會收回已經睇過或送出嘅內容。</p>
         <p>話題卡只根據問卷生成，唔會分析你哋嘅對話。年齡及身份偏好由參加者自行填寫，配對成功唔代表平台已核實對方嘅真實身份或年齡。</p>
       </section>
@@ -87,8 +87,10 @@
         <h2>邊啲服務會處理資料？</h2>
         <p>我哋使用 Cloudflare Turnstile 防止自動報名、Supabase 處理帳戶、登入、即時訊息傳送及私人相片儲存、Upstash Redis 儲存問卷、配對同訊息、Vercel 運行網站及處理連線，以及 Google 郵件服務寄送配對通知。部分頁面會從 Google Fonts 載入字型。服務供應商可能喺香港以外處理資料。</p>
         <p>自願自拍只供指定管理員核對即時動作，同分時優先，唔會俾對方睇，亦唔代表身份或年齡已核實。核對、取消或鎖定名單時安排刪除，未核對相片 24 小時後停止查閱，由排程清理，失敗會重試。</p>
-        <p>換相要另交相片。單方上載最多等七日，雙方確認上載後互相可見最多七日，退出即停止查閱。系統會安排刪相，但無法阻止截圖。封鎖會記錄雙方帳戶以避免再配對。舉報原因同你主動選取嘅訊息會交管理員處理，保存 30 日。</p>
-        <p>只有雙方都自願同意新版研究，先會按配對代號記錄配對時間、有冇成員通過真人確認、邀請及交流時間、每日訊息數、發言輪替、回覆間隔、使用時段、主畫面開啟、話題、默契題參與、雙人報告、換相及退出事件。回訪評分、換相時間偏好同退出原因都可以跳過。研究唔保存對話文字、默契題答案、舉報證據或相片，亦唔分析內容。後台只顯示匯總統計，細樣本仍可能令人推斷個別情況。由首次記錄起最多保存 90 日，可喺邀請頁、聊天室安全選單或配對結束頁撤回，刪除成對研究紀錄，唔影響聊天。今期配對頁同聊天室冇啟用 PostHog 工作階段錄影。如日後需要將可識別你嘅資料用於另行研究，我哋會先說明用途、保存安排及參與選擇，並按需要取得同意。</p>
+        <p>換相要另交相片。單方上載最多等七日，雙方確認上載後互相可見最多七日，退出即停止查閱。系統會安排刪相。</p>
+        <p>請勿截圖、錄屏或轉發。睇相時會疊上今次配對專用嘅觀看者代碼水印。瀏覽器收到部分截圖或錄屏快捷鍵時會收起相片，並嘗試向管理員報告時間、代碼同訊號類別，供私隱保障及跟進舉報用，最多保存 30 日。呢份紀錄唔包含按鍵內容、相片或對話，亦唔會用作研究。網站無法全面偵測或阻止截圖、錄屏，訊號亦無法證實有截圖或錄屏。</p>
+        <p>封鎖會記錄雙方帳戶以避免再配對。舉報原因同你主動選取嘅訊息會交管理員處理，保存 30 日。</p>
+        <p>只有雙方都明確同意新版研究，先會按配對代號記錄配對時間、有冇成員通過真人確認、邀請及交流時間、每日訊息數、發言輪替、回覆間隔、使用時段、主畫面開啟、話題、默契題參與、雙人報告、換相及退出事件。回訪評分、換相時間偏好同退出原因都可以跳過。研究唔保存對話文字、默契題答案、舉報證據或相片，亦唔分析內容。後台只顯示匯總統計，細樣本仍可能令人推斷個別情況。由首次記錄起最多保存 90 日，可喺邀請頁、聊天室安全選單或配對結束頁撤回，刪除成對研究紀錄，唔影響聊天。今期配對頁同聊天室冇啟用 PostHog 工作階段錄影。如日後需要將可識別你嘅資料用於另行研究，我哋會先說明用途、保存安排及參與選擇，並按需要取得同意。</p>
       </section>
       <section>
         <h2>付款證明點樣處理？</h2>
@@ -118,7 +120,7 @@
       </aside>
       <section>
         <h2>What can my match see?</h2>
-        <p>For new submissions, your match can see your preferred activity, ideal weekend and conversation opener before confirming. Your match sees the pairing result and, once chat is open, the messages you send. Conversation cards can reveal shared interests, routines or preferences, such as a shared love of films. Your match may infer some of your answers. You can skip a prompt or edit it before sending.</p>
+        <p>New applications require separate consent to share your age, identity and relationship goals with your match and to participate in the matching study described below. Your match can see these details, your preferred activity and your ideal weekend before confirming. Your match sees the pairing result and, once chat is open, the messages you send. Conversation cards can reveal shared interests, routines or preferences, such as a shared love of films. Your match may infer some of your answers. You can skip a prompt or edit it before sending.</p>
         <p>Side-by-side sharing is optional. Preview your choices before agreeing. Only after both agree can your match see up to ten choices covering activities, weekends, social energy, travel, conversation starters, staying in touch, decisions, comfort, disagreements and expressions of care. We record your sharing choice for this match. Either person can stop sharing. The comparison disappears for both at the next sync. This cannot recall what was already seen or sent.</p>
         <p>Prompts use questionnaire answers only. We do not analyse chats to generate them. Age and identity preferences are self-reported. A match does not mean we have verified someone's identity or age.</p>
       </section>
@@ -147,8 +149,10 @@
         <h2>Which services process data?</h2>
         <p>Cloudflare Turnstile checks for automated submissions. Supabase handles accounts, sign-in, real-time message delivery and private photo storage. Upstash Redis stores questionnaires, pairings and messages. Vercel runs the site and processes connections. Google email services deliver match invitations. Some pages load fonts from Google Fonts. Providers may process data outside Hong Kong.</p>
         <p>Optional challenge selfies are reviewed by designated admins for tie-breaking only. They are never shown to matches and do not verify identity or age. Deletion is requested on review, cancellation or batch confirmation. Pending photos become inaccessible after 24 hours. Scheduled cleanup retries failed deletions.</p>
-        <p>Exchange photos are separate. A single upload waits up to seven days. When both agree and upload, photos are visible for up to seven days. Leaving ends access and triggers deletion. Screenshots cannot be prevented. Blocks record both accounts to avoid repeat matches. Admins receive the report reason and only the message you select as evidence for 30 days.</p>
-        <p>Only when both members opt into the new study do we record events by pair for up to 90 days from the first event. These include pairing time, whether either member completed verification, invitation and conversation times, daily counts, turns, reply intervals, time bands, home-screen app use, prompts, participation in daily questions, comparison features, photo exchange and exit. Ratings, preferred exchange timing and exit reasons are optional. Research excludes chat text, daily answers, report evidence and photos. The dashboard shows aggregates, but small groups can still allow inferences. Either participant can withdraw on the invitation screen, in chat or on the ended screen to delete the pair’s study record without ending chat. PostHog session recording is disabled on the matching and chat pages for this round. Before using identifiable information for a separate study, we will explain its purpose, retention and participation choices and seek consent where required.</p>
+        <p>Exchange photos are separate. A single upload waits up to seven days. When both agree and upload, photos are visible for up to seven days. Leaving ends access and triggers deletion. </p>
+        <p>Do not capture, record or redistribute photos. A moving watermark displays a viewer code specific to this match. When the browser receives certain capture shortcuts, the site hides the photo and attempts to report the time, viewer code and signal category to admins for privacy protection and report review. These records are kept for up to 30 days, exclude actual keys, photos and conversations, and are separate from research. We cannot reliably detect or prevent captures or recordings. A signal does not confirm a capture.</p>
+        <p>Blocks record both accounts to avoid repeat matches. Admins receive the report reason and only the message you select as evidence for 30 days.</p>
+        <p>Only when both members explicitly agree to the study do we record events by pair for up to 90 days from the first event. These include pairing time, whether either member completed verification, invitation and conversation times, daily counts, turns, reply intervals, time bands, home-screen app use, prompts, participation in daily questions, comparison features, photo exchange and exit. Ratings, preferred exchange timing and exit reasons are optional. Research excludes chat text, daily answers, report evidence and photos. The dashboard shows aggregates, but small groups can still allow inferences. Either participant can withdraw on the invitation screen, in chat or on the ended screen to delete the pair’s study record without ending chat. PostHog session recording is disabled on the matching and chat pages for this round. Before using identifiable information for a separate study, we will explain its purpose, retention and participation choices and seek consent where required.</p>
       </section>
       <section>
         <h2>How are payment proofs handled?</h2>

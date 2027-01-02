@@ -24,7 +24,7 @@ export default function AuthConfirmPage() {
     async function handleConfirm() {
       const client = getBrowserClient();
       if (!client) {
-        setErrorMsg('無法連線，請重新整理頁面。');
+        setErrorMsg('暫時連唔到線，請重新載入。');
         setStatus('error');
         return;
       }
@@ -32,14 +32,14 @@ export default function AuthConfirmPage() {
       const result = await establishSessionFromAuthLink(client, router.query);
       scrubAuthSecretsFromLocation();
       if (!result.ok) {
-        setErrorMsg(result.message || '確認連結無效或已過期，請重新註冊。');
+        setErrorMsg(result.message || '呢條驗證連結已經失效，請重新註冊。');
         setStatus('error');
         return;
       }
 
       const { data: { session } } = await client.auth.getSession();
       if (!session) {
-        setErrorMsg('確認連結無效或已過期，請重新註冊。');
+        setErrorMsg('呢條驗證連結已經失效，請重新註冊。');
         setStatus('error');
         return;
       }
@@ -62,13 +62,13 @@ export default function AuthConfirmPage() {
   return (
     <>
       <Head>
-        <title>確認帳號 — Black Cat Under The Moon</title>
+        <title>驗證帳戶 — Black Cat Under The Moon</title>
         <meta name="referrer" content="no-referrer" />
         <meta name="robots" content="noindex, nofollow" />
       </Head>
       <AppShell centered hideHeader homeBack>
         <div className="pixel-card pixel-card--auth">
-          <AuthBrandHeader />
+          <AuthBrandHeader showLoginArt tagline={status==='loading'?'驗證緊帳戶…':'驗證唔到帳戶'} />
           {status === 'loading' ? (
             <MoonLoading />
           ) : (
@@ -79,7 +79,7 @@ export default function AuthConfirmPage() {
                 重新註冊
               </Link>
               <Link href="/login" className="pixel-btn pixel-btn--ghost" style={{ marginTop: 8, textDecoration: 'none', width: '100%' }}>
-                前往登入
+                返去登入
               </Link>
             </>
           )}

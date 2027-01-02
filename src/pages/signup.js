@@ -66,8 +66,8 @@ export default function SignupPage() {
     if (!emailCheck.ok) { setError(emailCheck.error); return; }
     const passwordCheck = validatePassword(password);
     if (!passwordCheck.ok) { setError(passwordCheck.error); return; }
-    if (password !== confirm) { setError('兩次密碼不一致。'); return; }
-    if (!agreed) { setError('請先同意條款及私隱政策。'); return; }
+    if (password !== confirm) { setError('兩次輸入嘅密碼唔一樣。'); return; }
+    if (!agreed) { setError('請先同意使用條款同私隱政策。'); return; }
 
     setSubmitting(true);
 
@@ -79,7 +79,7 @@ export default function SignupPage() {
       });
       const emailFormatData = await emailFormatRes.json().catch(() => ({}));
       if (!emailFormatRes.ok) {
-        setError(emailFormatData.error || '無法驗證 Email，請稍後再試。');
+        setError(emailFormatData.error || '暫時核對唔到電郵，請稍後再試。');
         return;
       }
 
@@ -90,11 +90,11 @@ export default function SignupPage() {
       });
       const nameAvailabilityData = await nameAvailabilityRes.json().catch(() => ({}));
       if (!nameAvailabilityRes.ok) {
-        setError(nameAvailabilityData.error || '無法驗證名字，請稍後再試。');
+        setError(nameAvailabilityData.error || '暫時核對唔到名字，請稍後再試。');
         return;
       }
       if (!nameAvailabilityData.available) {
-        setError('此名字已被使用，請換一個名字。');
+        setError('呢個名已經有人用，試吓另一個名。');
         return;
       }
 
@@ -109,9 +109,9 @@ export default function SignupPage() {
           setSuccess(true);
           return;
         } else if (signUpError?.message?.includes('rate limit') || signUpError?.status === 429) {
-          setError('系統繁忙，請稍等幾分鐘後再試。（Email 傳送限制）');
+          setError('暫時寄唔到電郵，請等幾分鐘再試。');
         } else if (signUpError?.message?.includes('invalid') && signUpError?.message?.includes('email')) {
-          setError('Email 格式不正確，請重新輸入。');
+          setError('電郵格式唔啱，請再輸入一次。');
         } else {
           setError('註冊失敗：' + (signUpError?.message || '請稍後再試。'));
         }
@@ -132,19 +132,18 @@ export default function SignupPage() {
   if (success) {
     return (
       <>
-        <Head><title>確認 Email — Black Cat Under The Moon</title></Head>
+        <Head><title>驗證電郵 — Black Cat Under The Moon</title></Head>
         <AppShell centered hideHeader homeBack pageClassName="app-page--signup">
           <div className="pixel-card pixel-card--auth pixel-card--signup pixel-card--signup-success">
-            <AuthBrandHeader />
+            <AuthBrandHeader showLoginArt tagline="睇吓你嘅電郵" />
             <p className="signup-success__icon" aria-hidden="true"><HeaderMailIcon size={40} /></p>
-            <h2 className="auth-success-headline">確認你的 Email</h2>
             <p className="signup-success__body pixel-subtitle">
-              若此 Email 可用，我們會發送確認信至
+              如果呢個電郵可以註冊，我哋會寄驗證信去
               <strong className="signup-success__email">{email}</strong>
-              請查收並點擊信中連結。如已有帳戶，請直接登入。
+              撳信入面嘅連結就可以驗證帳戶。已經有帳戶？直接登入就得。
             </p>
             <Link href={`/login${redirectQuery}`} className="pixel-btn pixel-btn--primary pixel-btn--signup">
-              返回登入
+              返去登入
             </Link>
           </div>
         </AppShell>
@@ -157,7 +156,7 @@ export default function SignupPage() {
       <Head><title>註冊 — Black Cat Under The Moon</title></Head>
       <AppShell centered hideHeader homeBack pageClassName="app-page--signup">
         <div className="pixel-card pixel-card--auth pixel-card--signup">
-          <AuthBrandHeader />
+          <AuthBrandHeader showLoginArt tagline="建立帳戶" />
 
           <form onSubmit={handleSubmit} className="pixel-form pixel-form--signup" noValidate>
             <label className="pixel-label pixel-label--with-meta" htmlFor="signup-display-name">
@@ -193,7 +192,7 @@ export default function SignupPage() {
               </p>
             ) : null}
 
-            <label className="pixel-label" htmlFor="signup-email">Email</label>
+            <label className="pixel-label" htmlFor="signup-email">電郵</label>
             <input
               id="signup-email"
               type="email"
@@ -219,7 +218,7 @@ export default function SignupPage() {
             />
             <PasswordRequirementsChecklist password={password} className="password-requirements--signup" />
 
-            <label className="pixel-label" htmlFor="signup-confirm">確認密碼</label>
+            <label className="pixel-label" htmlFor="signup-confirm">再輸入一次密碼</label>
             <input
               id="signup-confirm"
               type="password"
@@ -241,21 +240,21 @@ export default function SignupPage() {
               />
               <span>
                 我同意{' '}
-                <a href="/tos.html" target="_blank" rel="noopener" className="pixel-link">服務條款</a>
-                {' '}及{' '}
+                <a href="/tos.html" target="_blank" rel="noopener" className="pixel-link">使用條款</a>
+                {' '}同{' '}
                 <a href="/privacy.html" target="_blank" rel="noopener" className="pixel-link">私隱政策</a>
               </span>
             </label>
 
-            {error && <p className="pixel-error">{error}</p>}
+            {error && <p role="alert" className="pixel-error">{error}</p>}
 
             <button type="submit" className="pixel-btn pixel-btn--primary pixel-btn--signup" disabled={submitting}>
-              {submitting ? '處理中…' : '立即註冊'}
+              {submitting ? '註冊緊…' : '立即註冊'}
             </button>
           </form>
 
           <p className="pixel-footer-text">
-            已有帳號？{' '}
+            已經有帳戶？{' '}
             <Link href={`/login${redirectQuery}`} className="pixel-link">登入</Link>
           </p>
         </div>

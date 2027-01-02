@@ -22,10 +22,13 @@ function Today({item,busy,patch}){
       e.preventDefault();
       if(text && !contact && !busy)patch('daily',{id:String(item.date),text});
     }}>
-      <textarea aria-label="今日默契題答案" placeholder="寫低你嘅答案…" value={draft}
+      <div className={s.answerBox}>
+        <textarea aria-label="今日默契題答案" aria-describedby="daily-count" placeholder="寫低你嘅答案…" value={draft}
         maxLength={160} rows={3} required disabled={busy} onChange={e=>write(e.target.value)}/>
       {contact && <p role="alert">請避免提及 IG、Telegram 或 @帳號。</p>}
-      <div><small>{draft.length} / 160</small>
+        <small id="daily-count">{draft.length} / 160</small>
+      </div>
+      <div className={s.answerActions}>
         <button type="submit" disabled={busy || !text || contact}>交答案</button>
       </div>
     </form>}

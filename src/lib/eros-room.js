@@ -1,4 +1,4 @@
-import {questions} from './eros-questions.js';
+import {questions,questionnaireVersion} from './eros-questions.js';
 import {dailyQuestions,originalDailyQuestions} from './moon-daily.js';
 import {conversation} from './moon-conversation.js';
 import {Redis} from '@upstash/redis';
@@ -258,7 +258,12 @@ if action=='leave' or action=='block' or expired then
   redis.call('SET',room,'ended')
   redis.call('DEL',state,log,dedup,room..':messages',
     dailyKey(0),dailyKey(1),dailyKey(2),dailyKey(3),dailyKey(4),dailyKey(5),dailyKey(6))
-  if not expired and ARGV[3]~='' then redis.call('HDEL',root,side=='a' and ARGV[3] or ARGV[4]) end
+  if not expired and ARGV[3]~='' then
+    local leaving=side=='a' and ARGV[3] or ARGV[4]
+    redis.call('HDEL',root,leaving)
+    redis.call('HDEL',root..':legacy-answers',leaving)
+    redis.call('SREM',root..':applications:v${questionnaireVersion}',leaving)
+  end
   return cjson.encode({status='ended',side=side,askExit=ask})
 end
 if action=='accept' then redis.call('HSETNX',state,side,ARGV[5]) markSide('accept') if studying() then stat('oneAccept') end end

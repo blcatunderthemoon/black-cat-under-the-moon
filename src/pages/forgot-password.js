@@ -44,11 +44,11 @@ export default function ForgotPasswordPage() {
 
     if (resetError) {
       if (resetError.message?.includes('rate limit') || resetError.status === 429) {
-        setError('系統繁忙，請稍等幾分鐘後再試。（Email 傳送限制）');
+        setError('暫時寄唔到電郵，請等幾分鐘再試。');
       } else if (resetError.message?.includes('invalid') && resetError.message?.includes('email')) {
-        setError('Email 格式不正確，請重新輸入。');
+        setError('電郵格式唔啱，請再輸入一次。');
       } else {
-        setError('無法寄出重設連結，請稍後再試。');
+        setError('暫時寄唔到重設連結，請稍後再試。');
       }
       return;
     }
@@ -62,20 +62,19 @@ export default function ForgotPasswordPage() {
         <Head><title>重設密碼 — Black Cat Under The Moon</title></Head>
         <AppShell centered hideHeader homeBack>
           <div className="pixel-card pixel-card--auth">
-            <AuthBrandHeader />
+            <AuthBrandHeader showLoginArt tagline="睇吓你嘅電郵" />
             <div style={{ fontSize: 40 }} aria-hidden="true"><HeaderMailIcon size={40} /></div>
-            <h1 className="pixel-title">請檢查 Email</h1>
             <p className="pixel-subtitle" style={{ lineHeight: 1.8 }}>
-              如果此 Email 有註冊帳號，我們已寄出重設密碼連結至<br />
+              如果你用呢個電郵註冊過，我哋會寄重設連結去<br />
               <strong style={{ color: '#efbad0' }}>{email}</strong><br />
-              請檢查收件匣（及垃圾郵件），並在連結過期前完成重設。
+              撳信入面嘅連結重設密碼。收唔到？試吓睇埋垃圾郵件。
             </p>
             <Link
               href={`/login${redirectQuery}`}
               className="pixel-btn pixel-btn--primary"
               style={{ textDecoration: 'none' }}
             >
-              返回登入
+              返去登入
             </Link>
           </div>
         </AppShell>
@@ -85,15 +84,15 @@ export default function ForgotPasswordPage() {
 
   return (
     <>
-      <Head><title>忘記密碼 — Black Cat Under The Moon</title></Head>
+      <Head><title>唔記得密碼 — Black Cat Under The Moon</title></Head>
       <AppShell centered hideHeader homeBack>
         <div className="pixel-card pixel-card--auth">
-          <AuthBrandHeader tagline="忘記密碼" />
-          <p className="pixel-subtitle">輸入註冊 Email，我們會寄送重設連結給你</p>
+          <AuthBrandHeader showLoginArt tagline="唔記得密碼？" />
+          <p className="pixel-subtitle">輸入註冊時用嘅電郵，我哋會寄重設密碼連結畀你。</p>
 
           <form onSubmit={handleSubmit} className="pixel-form">
-            <label className="pixel-label">Email</label>
-            <input
+            <label className="pixel-label" htmlFor="recovery-email">電郵</label>
+            <input id="recovery-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -103,15 +102,15 @@ export default function ForgotPasswordPage() {
               disabled={submitting}
             />
 
-            {error && <p className="pixel-error">{error}</p>}
+            {error && <p role="alert" className="pixel-error">{error}</p>}
 
             <button type="submit" className="pixel-btn pixel-btn--primary" disabled={submitting}>
-              {submitting ? '寄送中…' : '寄送重設連結'}
+              {submitting ? '寄緊…' : '寄出重設連結'}
             </button>
           </form>
 
           <p className="pixel-footer-text">
-            <Link href={`/login${redirectQuery}`} className="pixel-link">返回登入</Link>
+            <Link href={`/login${redirectQuery}`} className="pixel-link">返去登入</Link>
           </p>
         </div>
       </AppShell>

@@ -2,7 +2,7 @@ import { Html, Head, Main, NextScript } from 'next/document';
 
 export default function Document() {
   return (
-    <Html lang="zh-Hant">
+    <Html lang="zh-Hant" data-site-mode={process.env.NEXT_PUBLIC_CLASSIC_MODE === '1' ? 'classic' : 'eros'}>
       <Head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
